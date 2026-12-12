@@ -2,20 +2,20 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { compilePattern } from '../song/compile';
 import { createNote, createSong } from '../song/factory';
-import { type ExportMessage, runExport } from './exportRun';
+import { type ExportMessage, type ExportRequest, runExport } from './exportRun';
 import { renderLoop } from './renderLoop';
 import { encodeWav } from './wav';
 import { createEngine } from './wasm';
 
 const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
 
-function request(rate = 44100) {
+function request(rate = 44100): ExportRequest {
   const song = createSong();
   song.bpm = 240;
   song.patterns[0]!.bars = 1;
   song.patterns[0]!.notes.push(createNote({ trackId: song.tracks[0]!.id, start: 0, length: 96, pitch: 72 }));
   const { words } = compilePattern(song, song.patterns[0]!.id, { loop: true });
-  return { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) as ArrayBuffer, words, loopTicks: 384, bpm: 240, sampleRate: rate };
+  return { format: 'wav', wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) as ArrayBuffer, words, loopTicks: 384, bpm: 240, sampleRate: rate };
 }
 
 async function run(req = request()) {
@@ -32,8 +32,8 @@ describe('runExport (lo que hace el Web Worker)', () => {
     expect(kinds.slice(0, -1).every((k) => k === 'progress')).toBe(true);
     const done = posted.at(-1)!;
     const message = done.message as Extract<ExportMessage, { type: 'done' }>;
-    expect(done.transfer).toEqual([message.wav]);
-    const header = new Uint8Array(message.wav, 0, 4);
+    expect(done.transfer).toEqual([message.bytes]);
+    const header = new Uint8Array(message.bytes, 0, 4);
     expect(String.fromCharCode(...header)).toBe('RIFF');
   });
 
@@ -45,9 +45,23 @@ describe('runExport (lo que hace el Web Worker)', () => {
       sampleRate: 48000,
       loop: true,
     });
-    expect(new Uint8Array(message.wav)).toEqual(expected);
+    expect(new Uint8Array(message.bytes)).toEqual(expected);
     // 384 ticks a 240 bpm: 1 s a 48 kHz, más 44 de cabecera y 68 de smpl.
-    expect(message.wav.byteLength).toBe(48000 * 4 + 44 + 68);
+    expect(message.bytes.byteLength).toBe(48000 * 4 + 44 + 68);
+  });
+
+  test('format mp3 entrega un MP3', async () => {
+    const message = (await run({ ...request(), format: 'mp3' })).at(-1)!.message as Extract<ExportMessage, { type: 'done' }>;
+    const bytes = new Uint8Array(message.bytes);
+    expect(bytes[0]).toBe(0xff);
+    expect(bytes[1]! & 0xe0).toBe(0xe0);
+  });
+
+  test('format wav sigue entregando el WAV de siempre', async () => {
+    const message = (await run({ ...request(), format: 'wav' })).at(-1)!.message as Extract<ExportMessage, { type: 'done' }>;
+    const bytes = new Uint8Array(message.bytes);
+    expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('RIFF');
+    expect(new TextDecoder('latin1').decode(bytes)).toContain('smpl');
   });
 
   test('una canción que el motor rechaza llega como error, con el motivo', async () => {

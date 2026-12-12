@@ -3,6 +3,7 @@ import { es } from '../i18n/es';
 export const FILE_EXTENSION = 'pulso8';
 export const PACK_EXTENSION = 'pulso8pack';
 export const WAV_EXTENSION = 'wav';
+export const MP3_EXTENSION = 'mp3';
 
 /** Los archivos de texto que se abren: canciones y paquetes de sonidos. */
 export type TextKind = 'song' | 'pack';
@@ -24,6 +25,7 @@ export function hasExtension(name: string, extension: string): boolean {
 /** Cómo se presenta cada tipo de archivo binario en los selectores y las descargas. */
 export const BINARY_TYPES: Record<string, { mime: string; description: string }> = {
   [WAV_EXTENSION]: { mime: 'audio/wav', description: es.export.fileDescription },
+  [MP3_EXTENSION]: { mime: 'audio/mpeg', description: es.export.mp3Description },
 };
 
 /** Tipo de un archivo binario según la extensión de su nombre; sin ella o desconocido, null. */
@@ -126,7 +128,7 @@ export function songFileName(title: string): string {
   return safeFileName(title, FILE_EXTENSION);
 }
 
-/** «título - patrón.wav» */
-export function exportFileName(title: string, pattern: string): string {
-  return safeFileName(`${title} - ${pattern}`, WAV_EXTENSION);
+/** «título - patrón.wav» (o «.mp3») */
+export function exportFileName(title: string, pattern: string, format: 'wav' | 'mp3' = 'wav'): string {
+  return safeFileName(`${title} - ${pattern}`, format === 'mp3' ? MP3_EXTENSION : WAV_EXTENSION);
 }

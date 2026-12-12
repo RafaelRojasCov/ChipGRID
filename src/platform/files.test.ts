@@ -44,6 +44,7 @@ describe('safeFileName', () => {
 describe('exportFileName', () => {
   test('es «título - patrón.wav»', () => {
     expect(exportFileName('Bosque', 'Estribillo')).toBe('Bosque - Estribillo.wav');
+    expect(exportFileName('Bosque', 'Estribillo', 'mp3')).toBe('Bosque - Estribillo.mp3');
   });
 
   test('no deja nada que algún sistema no admita, ni trae la extensión de canción', () => {
