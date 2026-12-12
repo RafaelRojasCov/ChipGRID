@@ -66,6 +66,7 @@ export const es = {
       permissionDenied: 'el sistema no deja escribir en esa carpeta',
       notFound: 'la carpeta ya no existe',
       readOnly: 'el disco es de solo lectura',
+      exists: 'ya hay algo con ese nombre en esa carpeta',
     },
     rescued:
       'El autoguardado anterior estaba dañado y no se pudo recuperar, así que se empezó con la canción de ejemplo. Las canciones que guardaste en archivos no se han tocado.',
