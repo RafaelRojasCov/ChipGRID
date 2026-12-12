@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { createNote, createSong } from './factory';
 import { bytesToBase64 } from './base64';
 import { MAX_SONG_SAMPLES, parseSong, serializeSong } from './file';
@@ -198,5 +199,18 @@ describe('parseSong', () => {
     const text = serializeSong(song).replace('"overrides":{', '"overrides":{"__proto__":{},');
     expect(parseSong(text)).toEqual(DAMAGED);
     expect(({} as Record<string, unknown>).kind).toBeUndefined();
+  });
+});
+
+describe('canción de ejemplo', () => {
+  test('examples/Aventura.pulso8 se abre y tiene notas en las cinco pistas', () => {
+    const text = readFileSync(new URL('../../examples/Aventura.pulso8', import.meta.url), 'utf8');
+    const result = parseSong(text);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const { song } = result;
+    expect(song.title).toBe('Aventura');
+    const pattern = song.patterns[0]!;
+    for (const track of song.tracks) expect(pattern.notes.some((n) => n.trackId === track.id)).toBe(true);
   });
 });
