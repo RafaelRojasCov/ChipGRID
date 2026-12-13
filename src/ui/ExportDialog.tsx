@@ -142,7 +142,7 @@ export function ExportDialog() {
       const wasm = await loadWasmBytes();
       if (turn.current !== mine) return;
       const started = startExport(
-        { wasm, words: plan.words, loopTicks: plan.loopTicks, bpm: plan.bpm, sampleRate: rate },
+        { format: 'wav', wasm, words: plan.words, loopTicks: plan.loopTicks, bpm: plan.bpm, sampleRate: rate },
         (fraction) => turn.current === mine && setPhase({ kind: 'working', fraction }),
       );
       job.current = started;

@@ -80,6 +80,7 @@ class FakeWorker implements WorkerLike {
 }
 
 const REQUEST: ExportRequest = {
+  format: 'wav',
   wasm: new ArrayBuffer(4),
   words: new Int32Array([1]),
   loopTicks: 384,
@@ -105,7 +106,7 @@ describe('startExport', () => {
     const { worker, onProgress, job } = start();
     worker.emit({ type: 'progress', fraction: 0.5 });
     const wav = new Uint8Array([1, 2, 3]).buffer;
-    worker.emit({ type: 'done', wav });
+    worker.emit({ type: 'done', bytes: wav });
     expect(onProgress).toHaveBeenCalledWith(0.5);
     expect(await job.result).toEqual(new Uint8Array([1, 2, 3]));
     expect(worker.terminated).toBe(true);
@@ -130,14 +131,14 @@ describe('startExport', () => {
     job.cancel();
     expect(worker.terminated).toBe(true);
     worker.emit({ type: 'progress', fraction: 0.9 });
-    worker.emit({ type: 'done', wav: new ArrayBuffer(8) });
+    worker.emit({ type: 'done', bytes: new ArrayBuffer(8) });
     expect(onProgress).not.toHaveBeenCalled();
     await expect(job.result).rejects.toMatchObject({ name: 'AbortError' });
   });
 
   test('cancelar dos veces, o después de terminar, no hace nada', async () => {
     const { worker, job } = start();
-    worker.emit({ type: 'done', wav: new ArrayBuffer(8) });
+    worker.emit({ type: 'done', bytes: new ArrayBuffer(8) });
     await job.result;
     job.cancel();
     job.cancel();

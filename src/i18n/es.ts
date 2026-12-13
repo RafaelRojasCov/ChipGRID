@@ -22,6 +22,7 @@ export const es = {
   export: {
     button: 'Exportar',
     fileDescription: 'Audio WAV',
+    mp3Description: 'Audio MP3',
     title: 'Exportar el loop en WAV',
     summary: (pattern: string, bars: number, seconds: string) =>
       `«${pattern}» · ${bars === 1 ? '1 compás' : `${bars} compases`} · ${seconds} s`,

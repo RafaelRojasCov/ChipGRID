@@ -33,7 +33,7 @@ export function prepareExport(song: Song, patternId: string): ExportPlan | { err
     bpm: song.bpm,
     bars: pattern.bars,
     patternName: pattern.name,
-    fileName: exportFileName(song.title, pattern.name),
+    fileName: exportFileName(song.title, pattern.name, 'wav'),
   };
 }
 
@@ -64,7 +64,7 @@ function createExportWorker(): WorkerLike {
 }
 
 export interface ExportJob {
-  /** Los bytes del WAV. Si se cancela, rechaza con un `AbortError`. */
+  /** Los bytes del archivo (WAV o MP3). Si se cancela, rechaza con un `AbortError`. */
   result: Promise<Uint8Array>;
   /** Termina el worker: después no llega ningún aviso. */
   cancel(): void;
@@ -75,7 +75,7 @@ export function startExport(
   onProgress: (fraction: number) => void,
   createWorker: () => WorkerLike = createExportWorker,
 ): ExportJob {
-  let resolve!: (wav: Uint8Array) => void;
+  let resolve!: (bytes: Uint8Array) => void;
   let reject!: (error: Error) => void;
   const result = new Promise<Uint8Array>((res, rej) => ((resolve = res), (reject = rej)));
   // Un rechazo por cancelar no debe quedar como error sin atender si nadie lo espera.
@@ -99,7 +99,7 @@ export function startExport(
     worker = createWorker();
     worker.onmessage = ({ data }) => {
       if (data.type === 'progress') onProgress(data.fraction);
-      else if (data.type === 'done') end(() => resolve(new Uint8Array(data.wav)));
+      else if (data.type === 'done') end(() => resolve(new Uint8Array(data.bytes)));
       else fail(data.message);
     };
     worker.onerror = () => fail(es.export.workerFailed);
