@@ -33,7 +33,7 @@ function mp3Header(bytes: Uint8Array) {
     version: (b1 >> 3) & 3,
     /** 1 = Layer III. */
     layer: (b1 >> 1) & 3,
-    /** Índice de la tabla de MPEG-1 Layer III: 10 = 192 kbps. */
+    /** Índice de la tabla de MPEG-1 Layer III: 11 = 192 kbps (10 sería 160). */
     bitrate: b2 >> 4,
     /** 0 = 44 100 Hz, 1 = 48 000 Hz. */
     rate: (b2 >> 2) & 3,
@@ -89,7 +89,8 @@ test('un MP3 desde Exportar: cabecera de 192 kbps en estéreo, su tamaño, y Exp
   const mp3 = await saveWith(page, { via: 'Exportar', format: 'MP3', name: 'Aventura.wav' });
   expect(fileName(mp3.file)).toBe('Aventura.mp3');
   const header = mp3Header(mp3.bytes);
-  expect(header).toEqual({ sync: true, version: 3, layer: 1, bitrate: 10, rate: 0, mode: header.mode });
+  const KBPS_192 = 11;
+  expect(header).toEqual({ sync: true, version: 3, layer: 1, bitrate: KBPS_192, rate: 0, mode: header.mode });
   expect(header.mode, 'estéreo').not.toBe(3);
   // «Bosque»: 6,86 s a 192 kbps son unos 164 600 bytes, más el retardo del codificador.
   const expected = (loopFrames(4, 4, 140, 44_100) / 44_100) * (192_000 / 8);

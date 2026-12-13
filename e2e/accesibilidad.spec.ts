@@ -241,7 +241,7 @@ test.describe('accesibilidad', () => {
     await axe(page, info, 'el aviso de archivo dañado');
     await page.getByRole('button', { name: 'Entendido' }).click();
 
-    // La ventana de guardado, desde Exportar (con WAV y sus opciones) y desde Guardar como (canción).
+    // La ventana de guardado desde Exportar, con WAV y luego con MP3 (desde Guardar como la mira guardar.spec.ts).
     await page.getByRole('button', { name: 'Exportar' }).click();
     const dialog = saveWindow(page);
     await expect(dialog).toBeVisible();
