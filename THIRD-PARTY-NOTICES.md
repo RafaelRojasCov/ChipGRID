@@ -24,6 +24,10 @@ Pulso8 se distribuye con la licencia GNU AGPL v3 o posterior (`AGPL-3.0-or-later
 
 El texto completo de la licencia está en `public/licenses/atkinson-hyperlegible-next-OFL-1.1.txt` y se copia junto a la fuente en la web (`dist/licenses/`) y en la aplicación.
 
+## Codificador MP3
+
+`@breezystack/lamejs` es un port a JavaScript de LAME (https://lame.sourceforge.io/), publicado bajo la LGPL-3.0. Se carga como un módulo aparte, solo al exportar en MP3, y se puede sustituir por otra versión del mismo paquete: el código fuente completo de Pulso8 está publicado con la AGPL. Los textos de las licencias están en `public/licenses/LGPL-3.0.txt` y `public/licenses/GPL-3.0.txt` (la LGPL-3.0 se apoya en la GPL-3.0) y se copian junto a la fuente en la web (`dist/licenses/`) y en la aplicación.
+
 ## Aplicación de escritorio (Rust)
 
 | Dependencia | Licencia |
