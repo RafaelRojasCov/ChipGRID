@@ -81,6 +81,8 @@ export function createSession(deps: SessionDeps) {
     let written: unknown = null;
     const plan = prepareExport(song, selectedPatternId);
     const pattern = song.patterns.find((p) => p.id === selectedPatternId);
+    // Un solo ejecutor de audio por petición: así un reintento reutiliza lo calculado.
+    const audio = 'error' in plan ? null : audioPerformer(plan, files);
     const audioName = pattern ? withoutExtension(exportFileName(song.title, pattern.name)) : undefined;
     const request: SaveRequest = {
       formats: mode.formats,
@@ -89,8 +91,8 @@ export function createSession(deps: SessionDeps) {
       audioDisabled: 'error' in plan,
       perform(target, onProgress, signal) {
         if (target.format === 'song') return songPerformer(text, files, (next) => (written = next))(target, onProgress, signal);
-        if ('error' in plan) return Promise.reject(new Error(es.export.nothing));
-        return audioPerformer(plan, files)(target, onProgress, signal);
+        if (audio === null) return Promise.reject(new Error(es.export.nothing));
+        return audio(target, onProgress, signal);
       },
     };
     const target = await deps.askSave(request);

@@ -50,9 +50,9 @@ export function audioPerformer(plan: ExportPlan, files: FilePort): Perform {
       if (signal.aborted) return;
       throw new Error(es.export.failed(reasonOf(error)));
     }
-    computed = { format, sampleRate: target.sampleRate, bytes };
     // Se canceló justo cuando terminaba: lo calculado no se escribe.
     if (signal.aborted) return;
+    computed = { format, sampleRate: target.sampleRate, bytes };
     await files.writeTarget(target, bytes, BINARY_TYPES[format].mime);
     computed = null;
   };

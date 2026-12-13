@@ -7,6 +7,17 @@ import { createSession, type UnsavedChoice } from './session';
 import { serializeSong } from './file';
 import { createStudioStore } from './store';
 
+/** El cálculo del audio, contado: lo demás de exportClient es lo de verdad. */
+const render = vi.hoisted(() => ({ started: 0 }));
+vi.mock('../audio/exportClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../audio/exportClient')>()),
+  loadWasmBytes: async () => new ArrayBuffer(8),
+  startExport: () => {
+    render.started++;
+    return { result: Promise.resolve(new Uint8Array([1, 2, 3])), cancel: () => {} };
+  },
+}));
+
 /** Una promesa que se resuelve a mano, para controlar cuánto tarda un guardado. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -350,6 +361,22 @@ describe('la ventana de guardado', () => {
     expect(t.askSave).toHaveBeenCalledTimes(1);
     expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), '/docs/Aventura.pulso8');
     expect(t.state().dirty).toBe(false);
+  });
+
+  test('si escribir el audio falla, reintentar con la misma petición no lo calcula otra vez', async () => {
+    const t = setup();
+    await t.session.openFile(file(serializeSong(other())));
+    render.started = 0;
+    t.files.writeTarget.mockRejectedValueOnce(new Error('disco lleno'));
+    t.choose(audioTarget('wav'));
+    await t.session.saveAs();
+    const { perform } = t.request();
+    const signal = new AbortController().signal;
+    await expect(perform(audioTarget('wav'), () => {}, signal)).rejects.toThrow('disco lleno');
+    const retry = { ...audioTarget('wav'), path: '/otra/Aventura.wav' };
+    await perform(retry, () => {}, signal);
+    expect(render.started).toBe(1);
+    expect(t.files.writeTarget).toHaveBeenLastCalledWith(retry, new Uint8Array([1, 2, 3]), 'audio/wav');
   });
 
   test('guardar un WAV o MP3 no quita el punto ni cambia el archivo', async () => {
