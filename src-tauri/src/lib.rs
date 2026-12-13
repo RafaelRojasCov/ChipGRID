@@ -1,3 +1,4 @@
+mod folders;
 #[cfg(target_os = "macos")]
 mod menu;
 mod opened;
@@ -65,14 +66,14 @@ fn body_bytes(request: &tauri::ipc::Request<'_>) -> Option<Vec<u8>> {
     }
 }
 
-/// Guarda una canción o un WAV sin dejarlo a medias (ver `save`). Solo en rutas que la aplicación
-/// puede tocar: las que el usuario eligió en un diálogo o abrió desde el sistema.
+/// Guarda una canción, un paquete, un WAV o un MP3 sin dejarlo a medias (ver `save`), en la ruta
+/// que la ventana de guardado eligió. Solo escribe esas cuatro extensiones.
 #[tauri::command]
-async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), SaveError> {
+async fn save_file(request: tauri::ipc::Request<'_>) -> Result<(), SaveError> {
     let path = header_path(&request).ok_or_else(SaveError::not_allowed)?;
     let bytes = body_bytes(&request).ok_or_else(SaveError::not_allowed)?;
     tauri::async_runtime::spawn_blocking(move || {
-        save::save_checked(&path, &bytes, |p| app.fs_scope().is_allowed(p))
+        save::save_checked(&path, &bytes, save::allowed_extension)
     })
     .await
     .unwrap_or_else(|e| {
@@ -83,6 +84,53 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(
     })
 }
 
+/// Corre un trabajo de disco fuera del hilo de la interfaz.
+async fn blocking<T: Send + 'static>(
+    job: impl FnOnce() -> Result<T, SaveError> + Send + 'static,
+) -> Result<T, SaveError> {
+    tauri::async_runtime::spawn_blocking(job)
+        .await
+        .unwrap_or_else(|e| {
+            Err(SaveError {
+                kind: "other",
+                message: e.to_string(),
+            })
+        })
+}
+
+/// Los sitios de siempre y los discos, los que existan.
+#[tauri::command]
+fn places(app: AppHandle) -> Vec<folders::Place> {
+    let path = app.path();
+    folders::places(
+        path.home_dir().ok(),
+        path.desktop_dir().ok(),
+        path.document_dir().ok(),
+        path.download_dir().ok(),
+        path.audio_dir().ok(),
+    )
+}
+
+#[tauri::command]
+async fn list_dir(path: String) -> Result<folders::Listing, SaveError> {
+    blocking(move || folders::list_dir(Path::new(&path))).await
+}
+
+#[tauri::command]
+async fn make_dir(parent: String, name: String) -> Result<String, SaveError> {
+    blocking(move || {
+        let made = folders::make_dir(Path::new(&parent), &name)?;
+        Ok(made.to_string_lossy().into_owned())
+    })
+    .await
+}
+
+/// Lo pregunta al sistema de archivos, que sabe si el disco distingue mayúsculas.
+#[tauri::command]
+async fn file_exists(path: String) -> Result<bool, SaveError> {
+    blocking(move || Ok(Path::new(&path).exists())).await
+}
+
 pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "macos")]
@@ -91,7 +139,14 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .manage(Pending::default())
-        .invoke_handler(tauri::generate_handler![frontend_ready, save_file])
+        .invoke_handler(tauri::generate_handler![
+            frontend_ready,
+            save_file,
+            places,
+            list_dir,
+            make_dir,
+            file_exists
+        ])
         .setup(|app| {
             // macOS: salir desde el Dock o al cerrar la sesión pasa por el cierre de la ventana.
             #[cfg(target_os = "macos")]

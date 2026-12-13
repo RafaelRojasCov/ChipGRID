@@ -25,9 +25,25 @@ impl SaveError {
             message: String::new(),
         }
     }
+
+    pub fn exists() -> Self {
+        Self {
+            kind: "exists",
+            message: String::new(),
+        }
+    }
 }
 
-fn describe(error: &io::Error) -> SaveError {
+/// Solo se escriben canciones, paquetes de sonidos, WAV y MP3.
+pub fn allowed_extension(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        ["pulso8", "pulso8pack", "wav", "mp3"]
+            .iter()
+            .any(|ok| e.eq_ignore_ascii_case(ok))
+    })
+}
+
+pub(crate) fn describe(error: &io::Error) -> SaveError {
     let kind = match error.kind() {
         io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded => "storageFull",
         io::ErrorKind::PermissionDenied => "permissionDenied",
@@ -278,6 +294,24 @@ mod tests {
         );
         assert_eq!(fs::read(&real).unwrap(), b"nueva");
         assert_eq!(names(&dir), vec!["enlace.pulso8", "real.pulso8"]);
+    }
+
+    #[test]
+    fn solo_extensiones_permitidas() {
+        for ok in ["x.pulso8", "x.PULSO8PACK", "x.wav", "x.Mp3"] {
+            assert!(allowed_extension(Path::new(ok)), "{ok}");
+        }
+        for no in ["x.sh", "x", "x.wav.command"] {
+            assert!(!allowed_extension(Path::new(no)), "{no}");
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn file_exists_no_distingue_mayusculas_si_el_disco_no_lo_hace() {
+        let dir = folder();
+        fs::write(dir.join("aventura.WAV"), b"x").unwrap();
+        assert!(dir.join("Aventura.wav").exists());
     }
 
     #[test]

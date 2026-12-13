@@ -60,7 +60,7 @@ async function readText(path: string): Promise<OpenedFile> {
  * Escribe con el comando `save_file` de la aplicación: una copia al lado, forzada al disco y
  * cambiada por el archivo de una vez. Un fallo o un cierre a mitad deja el archivo de antes.
  */
-function writeBytes(path: string, bytes: Uint8Array): Promise<void> {
+export function writeFileAt(path: string, bytes: Uint8Array): Promise<void> {
   return inSpanish(() => invoke<void>('save_file', bytes, { headers: { path: encodeURIComponent(path) } }));
 }
 
@@ -86,7 +86,7 @@ const files: FilePort = {
     const path =
       typeof handle === 'string' ? handle : await inSpanish(() => save({ defaultPath: name, filters: [filterOf(textKindOf(name))] }));
     if (path === null) return null;
-    await writeBytes(path, new TextEncoder().encode(text));
+    await writeFileAt(path, new TextEncoder().encode(text));
     return path;
   },
 
@@ -99,7 +99,7 @@ const files: FilePort = {
       }),
     );
     if (path === null) return false;
-    await writeBytes(path, bytes);
+    await writeFileAt(path, bytes);
     return true;
   },
 };
