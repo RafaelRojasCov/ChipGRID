@@ -2,11 +2,20 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { es } from '../i18n/es';
+import type { SaveRequest } from './save/saveTypes';
 import { examplePackText } from '../song/fixtures/examplePack';
 import { findPreset } from '../song/presets';
 
-const files = vi.hoisted(() => ({ open: vi.fn(), save: vi.fn() }));
-vi.mock('./appSession', () => ({ files }));
+const files = vi.hoisted(() => ({ open: vi.fn(), save: vi.fn(), openBinary: vi.fn(), writeTarget: vi.fn() }));
+/** La ventana de guardado: guarda el paquete con el nombre propuesto. */
+const askSave = vi.hoisted(() =>
+  vi.fn(async (request: SaveRequest) => {
+    const target = { format: 'pack', fileName: `${request.names.pack}.pulso8pack`, path: null, sampleRate: 44100 } as const;
+    await request.perform(target, () => {}, new AbortController().signal);
+    return target;
+  }),
+);
+vi.mock('./appSession', () => ({ files, askSave }));
 
 const { PacksDialog } = await import('./PacksDialog');
 const { packLibrary, userSounds } = await import('./packActions');
@@ -152,7 +161,6 @@ test('con el formulario de exportar abierto, el diálogo sigue teniendo nombre',
 });
 
 test('Exportar paquete abre el formulario; guardar vuelve a la lista y lo dice', async () => {
-  files.save.mockResolvedValue({});
   await addSound();
   show();
   fireEvent.click(screen.getByRole('button', { name: es.exportPack.button }));
@@ -160,7 +168,8 @@ test('Exportar paquete abre el formulario; guardar vuelve a la lista y lo dice',
   fireEvent.change(screen.getByLabelText(es.exportPack.name), { target: { value: 'Mi paquete' } });
   fireEvent.change(screen.getByLabelText(es.exportPack.author), { target: { value: 'Ana' } });
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: es.exportPack.save })));
-  expect(files.save).toHaveBeenCalledWith(expect.any(String), 'Mi paquete.pulso8pack');
+  expect(askSave).toHaveBeenCalledWith(expect.objectContaining({ formats: ['pack'], names: { pack: 'Mi paquete' } }));
+  expect(files.writeTarget).toHaveBeenCalledWith(expect.objectContaining({ fileName: 'Mi paquete.pulso8pack' }), expect.any(Uint8Array), 'application/json');
   expect(screen.queryByRole('heading', { name: es.exportPack.title })).toBeNull();
   expect(screen.getByTestId('packs-status').textContent).toBe(es.exportPack.saved('Mi paquete.pulso8pack', 1));
   await clearSounds();

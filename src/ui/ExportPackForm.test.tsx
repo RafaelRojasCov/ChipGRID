@@ -4,9 +4,18 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { es } from '../i18n/es';
 import { parsePack } from '../song/pack';
 import type { Instrument } from '../song/types';
+import type { SaveRequest, SaveTarget } from './save/saveTypes';
 
-const files = vi.hoisted(() => ({ open: vi.fn(), save: vi.fn() }));
-vi.mock('./appSession', () => ({ files }));
+const files = vi.hoisted(() => ({ open: vi.fn(), save: vi.fn(), openBinary: vi.fn(), writeTarget: vi.fn() }));
+/** La ventana de guardado: escribe (llama a `perform`) con el destino elegido; null = Cancelar. */
+const chooser = vi.hoisted(() => ({ pick: null as SaveTarget | null }));
+const askSave = vi.hoisted(() =>
+  vi.fn(async (request: SaveRequest) => {
+    if (chooser.pick) await request.perform(chooser.pick, () => {}, new AbortController().signal);
+    return chooser.pick;
+  }),
+);
+vi.mock('./appSession', () => ({ files, askSave }));
 
 const { ExportPackForm } = await import('./ExportPackForm');
 const { userSounds, exportUserPack } = await import('./packActions');
@@ -29,8 +38,11 @@ const pulse = (name: string) => {
   return { category: 'melodias' as const, instrument, pitch: 60 };
 };
 
+const packTarget = (fileName: string): SaveTarget => ({ format: 'pack', fileName, path: `/docs/${fileName}`, sampleRate: 44100 });
+
 beforeEach(async () => {
   vi.clearAllMocks();
+  chooser.pick = packTarget('Mi paquete.pulso8pack');
   await userSounds.add(pulse('Chispa'));
   await userSounds.add(pulse('Zumbido'));
 });
@@ -63,26 +75,35 @@ test('el id se sugiere con el nombre mientras no se edite a mano', () => {
   expect((screen.getByLabelText(t.id) as HTMLInputElement).value).toBe('mio');
 });
 
-test('al guardar exporta los sonidos marcados y llama a files.save con el nombre del archivo', async () => {
-  files.save.mockResolvedValue({});
+test('al guardar abre la ventana solo con Paquete y escribe los sonidos marcados', async () => {
   show();
   fill();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Zumbido' }));
   await save();
-  expect(files.save).toHaveBeenCalledTimes(1);
-  const [text, name] = files.save.mock.calls[0] as [string, string];
-  expect(name).toBe('Mi paquete.pulso8pack');
-  const parsed = parsePack(text);
+  expect(askSave).toHaveBeenCalledTimes(1);
+  expect(askSave.mock.calls[0]![0]).toMatchObject({ formats: ['pack'], initial: 'pack', names: { pack: 'Mi paquete' } });
+  expect(files.writeTarget).toHaveBeenCalledTimes(1);
+  const [target, bytes] = files.writeTarget.mock.calls[0] as [SaveTarget, Uint8Array];
+  expect(target.fileName).toBe('Mi paquete.pulso8pack');
+  const parsed = parsePack(new TextDecoder().decode(bytes));
   expect(parsed.ok && parsed.pack.sounds.map((s) => s.instrument.name)).toEqual(['Chispa']);
   expect(onSaved).toHaveBeenCalledWith(t.saved('Mi paquete.pulso8pack', 1));
 });
 
-test('un error de exportPack se muestra junto al formulario y no guarda nada', async () => {
+test('el aviso dice el nombre elegido en la ventana', async () => {
+  chooser.pick = packTarget('Otro nombre.pulso8pack');
+  show();
+  fill();
+  await save();
+  expect(onSaved).toHaveBeenCalledWith(t.saved('Otro nombre.pulso8pack', 2));
+});
+
+test('un error de exportPack se muestra junto al formulario y no abre la ventana', async () => {
   show();
   type(t.name, 'Mi paquete'); // sin autor
   await save();
   expect(screen.getByRole('alert').textContent).toMatch(/[a-záéíóú]/i);
-  expect(files.save).not.toHaveBeenCalled();
+  expect(askSave).not.toHaveBeenCalled();
   expect(onSaved).not.toHaveBeenCalled();
 });
 
@@ -95,17 +116,8 @@ test('sin ningún sonido marcado dice que elijas uno', async () => {
   expect(screen.getByRole('alert').textContent).toBe(es.userSounds.exportNothing);
 });
 
-test('si falla el guardado se muestra el motivo', async () => {
-  files.save.mockRejectedValue(new Error('disco lleno'));
-  show();
-  fill();
-  await save();
-  expect(screen.getByRole('alert').textContent).toBe(t.saveFailed('disco lleno'));
-  expect(onSaved).not.toHaveBeenCalled();
-});
-
-test('si se cancela el selector, no pasa nada', async () => {
-  files.save.mockResolvedValue(null);
+test('si se cancela la ventana, no pasa nada', async () => {
+  chooser.pick = null;
   show();
   fill();
   await save();
@@ -114,10 +126,10 @@ test('si se cancela el selector, no pasa nada', async () => {
 });
 
 test('exportUserPack devuelve null si se cancela', async () => {
-  files.save.mockResolvedValue(null);
+  chooser.pick = null;
   const meta = { id: 'p', name: 'P', version: '1.0', author: 'A', description: '' };
   expect(await exportUserPack(['chispa'], meta)).toBeNull();
-  files.save.mockResolvedValue({});
+  chooser.pick = packTarget('P.pulso8pack');
   expect(await exportUserPack(['chispa'], meta)).toBe(t.saved('P.pulso8pack', 1));
 });
 

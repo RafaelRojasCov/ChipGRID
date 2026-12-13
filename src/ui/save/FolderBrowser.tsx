@@ -194,6 +194,12 @@ function ListBox<T>({ label, items, keyOf, render, isSelected, isDisabled, onCho
   const optionId = (index: number) => `${id}-${index}`;
   const current = Math.max(0, Math.min(active, items.length - 1));
 
+  // La elegida cambia por otros caminos (una carpeta de la lista, una miga, subir...): la activa la sigue.
+  const selectedIndex = isSelected ? items.findIndex(isSelected) : -1;
+  useEffect(() => {
+    if (selectedIndex >= 0) setActive(selectedIndex);
+  }, [selectedIndex]);
+
   // La opción activa, siempre a la vista.
   useLayoutEffect(() => {
     document.getElementById(`${id}-${current}`)?.scrollIntoView?.({ block: 'nearest' });

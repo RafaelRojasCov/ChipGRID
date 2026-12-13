@@ -290,6 +290,25 @@ describe('navegar', () => {
     expect(here()).toBe('Inicio');
   });
 
+  test('la opción activa de los lugares sigue a la carpeta de ahora', async () => {
+    await open({ initial: 'song' });
+    expect(here()).toBe('Documentos');
+    const activeName = () =>
+      document.getElementById(placesList().getAttribute('aria-activedescendant')!)?.textContent;
+    expect(activeName()).toBe('Documentos');
+    fireEvent.click(screen.getByRole('button', { name: es.save.up }));
+    await flush();
+    expect(activeName()).toBe('Inicio');
+    fireEvent.click(option('Music'));
+    await flush();
+    expect(here()).toBe('Música');
+    expect(activeName()).toBe('Música');
+    // Intro en los lugares va a la carpeta marcada, no a una vieja.
+    fireEvent.keyDown(placesList(), { key: 'Enter' });
+    await flush();
+    expect(here()).toBe('Música');
+  });
+
   test('un lugar lleva a su carpeta', async () => {
     await open();
     fireEvent.click(within(placesList()).getByRole('option', { name: 'Documentos' }));

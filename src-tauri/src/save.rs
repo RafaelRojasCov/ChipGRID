@@ -66,6 +66,10 @@ pub fn save_checked(
     if !path.is_absolute() || !allowed(path) {
         return Err(SaveError::not_allowed());
     }
+    // Un enlace llevaría la escritura a otro archivo, que podría no tener una extensión permitida.
+    if fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_symlink()) {
+        return Err(SaveError::not_allowed());
+    }
     write_atomic(path, bytes).map_err(|e| describe(&e))
 }
 
@@ -294,6 +298,19 @@ mod tests {
         );
         assert_eq!(fs::read(&real).unwrap(), b"nueva");
         assert_eq!(names(&dir), vec!["enlace.pulso8", "real.pulso8"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn save_checked_rechaza_un_enlace_aunque_su_extension_sea_buena() {
+        let dir = folder();
+        let real = dir.join("script.sh");
+        let link = dir.join("x.wav");
+        fs::write(&real, b"intacto").unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let err = save_checked(&link, b"pisado", allowed_extension).unwrap_err();
+        assert_eq!(err.kind, "notAllowed");
+        assert_eq!(fs::read(&real).unwrap(), b"intacto");
     }
 
     #[test]

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { download, listen, openApp, playheadX, test } from './support';
+import { listen, openApp, playheadX, saveWith, test } from './support';
 
 /**
  * Reproducir, pausar, reanudar y parar con el navegador de verdad: el cabezal y la salida de audio
@@ -167,16 +167,8 @@ test.describe('reproducir, pausar, reanudar y parar', () => {
     await afterMoving(page);
     await pause(page).click();
     const paused = await settled(page);
-    await page.getByRole('button', { name: 'Exportar' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Exportar el loop en WAV' });
-    await expect(dialog).toBeVisible();
-    const result = await download(page, async () => {
-      await dialog.getByRole('button', { name: 'Exportar' }).click();
-      const again = dialog.getByRole('button', { name: 'Guardar' });
-      void again.waitFor({ timeout: 20_000 }).then(() => again.click()).catch(() => {});
-    });
+    const result = await saveWith(page, { via: 'Exportar', format: 'WAV' });
     expect(result.bytes.length).toBeGreaterThan(1000);
-    await expect(dialog).toBeHidden();
     await expect(resume(page)).toBeVisible();
     expect(await playheadX(page)).toBe(paused);
     await resume(page).click();

@@ -1,13 +1,11 @@
 import {
   BINARY_OPEN_TYPES,
   type BinaryKind,
-  binaryTypeOf,
   type FilePort,
   type Host,
   type HostHooks,
   type OpenedFile,
   TEXT_TYPES,
-  textKindOf,
   type TextKind,
 } from './files';
 
@@ -29,18 +27,20 @@ interface PickerOptions {
 }
 type FsWindow = Window & {
   showOpenFilePicker?: (options?: PickerOptions) => Promise<FileHandle[]>;
-  showSaveFilePicker?: (options?: PickerOptions) => Promise<FileHandle>;
 };
 
-/** Lo que ofrece el selector para abrir o guardar cada tipo de archivo de texto. */
+/** Lo que ofrece el selector para abrir cada tipo de archivo de texto. */
 const pickerTypes = (kind: TextKind) => [
   { description: TEXT_TYPES[kind].description, accept: { 'application/json': [`.${TEXT_TYPES[kind].extension}`] } },
 ];
 
-/** Lo que `save` devuelve cuando solo se pudo descargar: no hay dónde volver a escribir. */
+/** El handle de lo que solo se pudo descargar: no hay dónde volver a escribir, se descarga otra vez. */
 const DOWNLOAD = Object.freeze({ download: true });
 
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
+
+const isFileHandle = (handle: unknown): handle is FileHandle =>
+  typeof handle === 'object' && handle !== null && typeof (handle as FileHandle).createWritable === 'function';
 
 async function writeTo(handle: FileHandle, data: string | Uint8Array<ArrayBuffer>): Promise<void> {
   // La escritura no toca el archivo hasta `close`: si falla, queda lo anterior.
@@ -76,10 +76,12 @@ function pickWithInput(win: Window, extensions: string[]): Promise<File | null> 
   });
 }
 
+/**
+ * En el navegador, la ventana de guardado siempre descarga: una página no puede elegir carpeta.
+ * Una canción abierta con `showOpenFilePicker` sí conserva su archivo, y Guardar escribe en él.
+ */
 export function createWebHost(win: FsWindow = window): Host {
   const files: FilePort = {
-    binaryNeedsGesture: true,
-
     async open(kind: TextKind = 'song'): Promise<OpenedFile | null> {
       if (win.showOpenFilePicker) {
         let handle: FileHandle | undefined;
@@ -104,45 +106,19 @@ export function createWebHost(win: FsWindow = window): Host {
     },
 
     async save(text, name, handle) {
-      if (!win.showSaveFilePicker) {
-        download(win, text, name, 'application/json');
-        return DOWNLOAD;
-      }
-      let target = handle as FileHandle | undefined;
-      if (!target || typeof target.createWritable !== 'function') {
-        try {
-          target = await win.showSaveFilePicker({ suggestedName: name, types: pickerTypes(textKindOf(name)) });
-        } catch (error) {
-          if (isAbort(error)) return null;
-          throw error;
-        }
-      }
-      await writeTo(target, text);
-      return target;
+      if (isFileHandle(handle)) await writeTo(handle, text);
+      else download(win, text, name, 'application/json');
     },
 
-    async saveBinary(bytes, name) {
-      const data = bytes as Uint8Array<ArrayBuffer>;
-      const type = binaryTypeOf(name);
-      if (!win.showSaveFilePicker) {
-        download(win, data, name, type?.mime ?? 'application/octet-stream');
-        return true;
-      }
-      const types = type
-        ? [{ description: type.description, accept: { [type.mime]: [`.${type.extension}`] } }]
-        : undefined;
-      try {
-        await writeTo(await win.showSaveFilePicker({ suggestedName: name, types }), data);
-        return true;
-      } catch (error) {
-        if (isAbort(error)) return false;
-        throw error;
-      }
+    async writeTarget(target, bytes, mime) {
+      download(win, bytes as Uint8Array<ArrayBuffer>, target.fileName, mime);
+      return DOWNLOAD;
     },
   };
 
   return {
     files,
+    folders: null,
     attach({ isDirty }: HostHooks) {
       const onBeforeUnload = (event: BeforeUnloadEvent) => {
         if (!isDirty()) return;

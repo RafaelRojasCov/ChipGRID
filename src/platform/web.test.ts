@@ -22,9 +22,21 @@ function fakeHandle(name: string, text = '') {
 
 const abort = () => new DOMException('cancelado', 'AbortError');
 
-test('el selector del navegador solo se abre poco después de un clic', () => {
-  expect(createWebHost(window).files.binaryNeedsGesture).toBe(true);
+test('el navegador no tiene carpetas: la ventana de guardado descarga', () => {
+  expect(createWebHost(window).folders).toBeNull();
 });
+
+/** Las descargas que se piden: nombre, tipo y contenido. */
+function captureDownloads() {
+  const blobs: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => (blobs.push(blob as Blob), 'blob:x'));
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  const names: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    names.push(this.download);
+  });
+  return { blobs, names };
+}
 
 describe('con File System Access', () => {
   test('abre con el selector y devuelve el handle', async () => {
@@ -68,55 +80,32 @@ describe('con File System Access', () => {
     await expect(createWebHost(win).files.open()).rejects.toThrow('sin permiso');
   });
 
-  test('guarda en un archivo nuevo y devuelve su handle', async () => {
+  test('una canción abierta con el selector se vuelve a escribir en su archivo', async () => {
     const handle = fakeHandle('b.pulso8');
-    const picker = vi.fn(async () => handle);
-    const win = Object.assign(window, { showSaveFilePicker: picker });
-    const result = await createWebHost(win).files.save('texto', 'Bosque.pulso8');
-    expect(result).toBe(handle);
-    expect(picker).toHaveBeenCalledWith(expect.objectContaining({ suggestedName: 'Bosque.pulso8' }));
+    const downloads = captureDownloads();
+    await createWebHost(window).files.save('texto', 'x.pulso8', handle);
     expect(handle.writes).toEqual(['texto']);
     expect(handle.writable.close).toHaveBeenCalled();
-  });
-
-  test('un paquete se guarda con el filtro de paquetes, no el de canciones', async () => {
-    const handle = fakeHandle('b.pulso8pack');
-    const picker = vi.fn(async () => handle);
-    const win = Object.assign(window, { showSaveFilePicker: picker });
-    await createWebHost(win).files.save('texto', 'Mis sonidos.pulso8pack');
-    expect(picker).toHaveBeenCalledWith(
-      expect.objectContaining({
-        suggestedName: 'Mis sonidos.pulso8pack',
-        types: [expect.objectContaining({ accept: { 'application/json': ['.pulso8pack'] } })],
-      }),
-    );
-  });
-
-  test('con un handle conocido no vuelve a preguntar', async () => {
-    const handle = fakeHandle('b.pulso8');
-    const picker = vi.fn();
-    const win = Object.assign(window, { showSaveFilePicker: picker });
-    expect(await createWebHost(win).files.save('texto', 'x.pulso8', handle)).toBe(handle);
-    expect(picker).not.toHaveBeenCalled();
-    expect(handle.writes).toEqual(['texto']);
-  });
-
-  test('AbortError al guardar es cancelar', async () => {
-    const win = Object.assign(window, {
-      showSaveFilePicker: vi.fn(async () => {
-        throw abort();
-      }),
-    });
-    expect(await createWebHost(win).files.save('t', 'x.pulso8')).toBeNull();
+    expect(downloads.names).toEqual([]);
   });
 
   test('si falla al escribir, aborta la escritura y propaga el error', async () => {
     const handle = fakeHandle('b.pulso8');
     handle.writable.write.mockRejectedValue(new Error('disco lleno'));
-    const win = Object.assign(window, { showSaveFilePicker: vi.fn(async () => handle) });
-    await expect(createWebHost(win).files.save('t', 'x.pulso8')).rejects.toThrow('disco lleno');
+    await expect(createWebHost(window).files.save('t', 'x.pulso8', handle)).rejects.toThrow('disco lleno');
     expect(handle.writable.abort).toHaveBeenCalled();
     expect(handle.writable.close).not.toHaveBeenCalled();
+  });
+
+  test('guardar ya no abre el selector de guardar del navegador', async () => {
+    const picker = vi.fn();
+    const win = Object.assign(window, { showSaveFilePicker: picker });
+    const downloads = captureDownloads();
+    const target = { format: 'song', fileName: 'Bosque.pulso8', path: null, sampleRate: 44100 } as const;
+    await createWebHost(win).files.writeTarget(target, new Uint8Array([123, 125]), 'application/json');
+    expect(picker).not.toHaveBeenCalled();
+    expect(downloads.names).toEqual(['Bosque.pulso8']);
+    delete (window as unknown as Record<string, unknown>).showSaveFilePicker;
   });
 });
 
@@ -124,7 +113,6 @@ describe('sin File System Access', () => {
   const plain = () => {
     const win = window as unknown as Record<string, unknown>;
     delete win.showOpenFilePicker;
-    delete win.showSaveFilePicker;
     return window;
   };
 
@@ -160,19 +148,31 @@ describe('sin File System Access', () => {
     expect(await createWebHost(win).files.open()).toBeNull();
   });
 
-  test('guardar: descarga y devuelve una señal que no es nula', async () => {
+  test('writeTarget descarga con el nombre elegido y devuelve una señal con la que Guardar descarga otra vez', async () => {
     const win = plain();
-    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
-    let download = '';
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      download = this.download;
-    });
-    const token = await createWebHost(win).files.save('t', 'Bosque.pulso8');
-    expect(download).toBe('Bosque.pulso8');
+    const downloads = captureDownloads();
+    const target = { format: 'song', fileName: 'Bosque.pulso8', path: null, sampleRate: 44100 } as const;
+    const token = await createWebHost(win).files.writeTarget(target, new TextEncoder().encode('t'), 'application/json');
+    expect(downloads.names).toEqual(['Bosque.pulso8']);
+    expect(downloads.blobs[0]!.type).toBe('application/json');
     expect(token).not.toBeNull();
     expect(token).not.toBeUndefined();
-    // Volver a guardar con ese token descarga otra vez, sin preguntar.
-    expect(await createWebHost(win).files.save('t', 'Bosque.pulso8', token)).not.toBeNull();
+    // Cmd+S con esa señal descarga otra vez, sin ventana, con el nombre de la canción.
+    await createWebHost(win).files.save('t2', 'Bosque!.pulso8', token);
+    expect(downloads.names).toEqual(['Bosque.pulso8', 'Bosque!.pulso8']);
+    expect(await downloads.blobs[1]!.text()).toBe('t2');
+  });
+
+  test('una canción abierta con el campo de archivo se descarga al guardarla', async () => {
+    const win = plain();
+    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+      Object.defineProperty(this, 'files', { value: [new File(['{}'], 'c.pulso8')] });
+      this.dispatchEvent(new Event('change'));
+    });
+    const opened = await createWebHost(win).files.open();
+    const downloads = captureDownloads();
+    await createWebHost(win).files.save('t', 'c.pulso8', opened!.handle);
+    expect(downloads.names).toEqual(['c.pulso8']);
   });
 });
 
@@ -199,50 +199,18 @@ describe('beforeunload', () => {
   });
 });
 
-describe('saveBinary: WAV', () => {
-  const bytes = new Uint8Array([82, 73, 70, 70]);
-
-  test('el selector ofrece solo archivos WAV, sin extensión de canción', async () => {
-    const handle = fakeHandle('a.wav');
-    const picker = vi.fn(async () => handle);
-    const win = Object.assign(window, { showSaveFilePicker: picker });
-    expect(await createWebHost(win).files.saveBinary(bytes, 'Bosque - Patrón.wav')).toBe(true);
-    const options = (picker.mock.calls as unknown as Array<[Record<string, unknown>]>)[0]![0];
-    expect(options.suggestedName).toBe('Bosque - Patrón.wav');
-    expect(options.types).toEqual([{ description: 'Audio WAV', accept: { 'audio/wav': ['.wav'] } }]);
-    expect(JSON.stringify(options)).not.toContain('pulso8');
-    expect(handle.writes).toEqual([bytes]);
-  });
-
-  test('AbortError es cancelar y devuelve false', async () => {
-    const win = Object.assign(window, {
-      showSaveFilePicker: vi.fn(async () => {
-        throw abort();
-      }),
-    });
-    expect(await createWebHost(win).files.saveBinary(bytes, 'a.wav')).toBe(false);
-  });
-
-  test('otros errores, como SecurityError, se propagan para que se vean', async () => {
-    const win = Object.assign(window, {
-      showSaveFilePicker: vi.fn(async () => {
-        throw new DOMException('hace falta un clic', 'SecurityError');
-      }),
-    });
-    await expect(createWebHost(win).files.saveBinary(bytes, 'a.wav')).rejects.toMatchObject({ name: 'SecurityError' });
-  });
-
-  test('sin selector, descarga un audio/wav con ese nombre', async () => {
-    const blobs: Blob[] = [];
-    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => (blobs.push(blob as Blob), 'blob:x'));
-    const link = document.createElement('a');
-    const click = vi.spyOn(link, 'click').mockImplementation(() => {});
-    vi.spyOn(document, 'createElement').mockReturnValue(link);
-    const win = Object.assign(window, { showSaveFilePicker: undefined });
-    expect(await createWebHost(win).files.saveBinary(bytes, 'a.wav')).toBe(true);
-    expect(link.download).toBe('a.wav');
-    expect(click).toHaveBeenCalled();
-    expect(blobs[0]!.type).toBe('audio/wav');
+describe('writeTarget: audio', () => {
+  test.each([
+    ['wav', 'audio/wav'],
+    ['mp3', 'audio/mpeg'],
+  ] as const)('descarga el %s con su tipo y el nombre elegido', async (format, mime) => {
+    const downloads = captureDownloads();
+    const bytes = new Uint8Array([82, 73, 70, 70]);
+    const target = { format, fileName: `Bosque - Patrón.${format}`, path: null, sampleRate: 48000 } as const;
+    await createWebHost(window).files.writeTarget(target, bytes, mime);
+    expect(downloads.names).toEqual([`Bosque - Patrón.${format}`]);
+    expect(downloads.blobs[0]!.type).toBe(mime);
+    expect(new Uint8Array(await downloads.blobs[0]!.arrayBuffer())).toEqual(bytes);
   });
 });
 

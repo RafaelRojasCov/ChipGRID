@@ -1,10 +1,10 @@
-import { ChevronsUpDown, Menu as MenuIcon, Pause, Play, Redo2, Repeat, Square, Undo2 } from 'lucide-react';
+import { ChevronsUpDown, Download, Menu as MenuIcon, Pause, Play, Redo2, Repeat, Square, Undo2 } from 'lucide-react';
 import { playback, usePlayback } from '../audio/playback';
 import { es } from '../i18n/es';
 import { useStudio } from '../song/store';
 import type { ScaleKind } from '../song/types';
 import { Field } from './components/Field';
-import { IconButton } from './components/Button';
+import { Button, IconButton } from './components/Button';
 import { Logo } from './components/Logo';
 import { Menu } from './components/Menu';
 import { NumberField } from './components/NumberField';
@@ -12,8 +12,7 @@ import { Segmented } from './components/Segmented';
 import { Select } from './components/Select';
 import { TextField } from './components/TextField';
 import { Tooltip } from './components/Tooltip';
-import { session } from './appSession';
-import { ExportDialog } from './ExportDialog';
+import { exportAudio, session } from './appSession';
 import { TimeDisplay } from './TimeDisplay';
 import { SHORTCUTS } from './keys';
 
@@ -55,7 +54,9 @@ export function TopBar() {
       </div>
       <div className="flex items-center justify-end gap-1">
         <History />
-        <ExportDialog />
+        <Button variant="primary" icon={Download} onClick={() => void exportAudio()}>
+          {es.export.button}
+        </Button>
       </div>
     </header>
   );

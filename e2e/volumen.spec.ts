@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { download, listen, openApp, parseWav, test } from './support';
+import { listen, openApp, parseWav, saveWith, test } from './support';
 
 /**
  * El volumen de cada pista: un mando en su cabecera que se mueve con el ratón, la rueda y el
@@ -12,15 +12,7 @@ const knob = (page: Page, track: string) => page.getByRole('slider', { name: `Vo
 const percent = (value: number) => `${value} %`;
 
 async function exportWav(page: Page) {
-  await page.getByRole('button', { name: 'Exportar' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Exportar el loop en WAV' });
-  await expect(dialog).toBeVisible();
-  const result = await download(page, async () => {
-    await dialog.getByRole('button', { name: 'Exportar' }).click();
-    const again = dialog.getByRole('button', { name: 'Guardar' });
-    void again.waitFor({ timeout: 20_000 }).then(() => again.click()).catch(() => {});
-  });
-  await expect(dialog).toBeHidden();
+  const result = await saveWith(page, { via: 'Exportar', format: 'WAV' });
   return parseWav(result.bytes);
 }
 

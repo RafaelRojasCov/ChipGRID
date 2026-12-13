@@ -1,13 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { open, save } from '@tauri-apps/plugin-dialog';
+import { open } from '@tauri-apps/plugin-dialog';
 import { readFile, readTextFile } from '@tauri-apps/plugin-fs';
 import { es } from '../i18n/es';
 import {
   BINARY_OPEN_TYPES,
   type BinaryKind,
-  binaryTypeOf,
   type FilePort,
   hasExtension,
   type Host,
@@ -15,41 +14,17 @@ import {
   type OpenedFile,
   PACK_EXTENSION,
   TEXT_TYPES,
-  textKindOf,
   type TextKind,
 } from './files';
+import { FolderError } from './folders';
+import { describeError, inSpanish, toFolderError } from './tauriErrors';
+import { createTauriFolders } from './tauriFolders';
 
 const filterOf = (kind: TextKind) => ({ name: TEXT_TYPES[kind].description, extensions: [TEXT_TYPES[kind].extension] });
 
 /** Nombre de archivo de una ruta, con `/` o `\`. */
 export function baseName(path: string): string {
   return path.split(/[\\/]/).pop() || path;
-}
-
-type WriteErrorKind = keyof typeof es.file.writeErrors;
-
-/** Un error cuyo mensaje ya está en español. */
-class SpanishError extends Error {}
-
-/** Un error de Tauri hecho texto en español: los conocidos traducidos, el resto con una explicación delante. */
-export function describeError(error: unknown): string {
-  if (error instanceof SpanishError) return error.message;
-  if (typeof error === 'object' && error !== null && 'kind' in error) {
-    const { kind, message } = error as { kind: unknown; message?: unknown };
-    if (typeof kind === 'string' && kind in es.file.writeErrors) return es.file.writeErrors[kind as WriteErrorKind];
-    if (typeof message === 'string' && message) return es.file.systemError(message);
-  }
-  const detail = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
-  return detail ? es.file.systemError(detail) : es.file.unknownError;
-}
-
-/** Corre una llamada a Tauri; si falla, lanza un Error con el motivo en español. */
-async function inSpanish<T>(call: () => Promise<T>): Promise<T> {
-  try {
-    return await call();
-  } catch (error) {
-    throw new SpanishError(describeError(error));
-  }
 }
 
 async function readText(path: string): Promise<OpenedFile> {
@@ -59,15 +34,18 @@ async function readText(path: string): Promise<OpenedFile> {
 /**
  * Escribe con el comando `save_file` de la aplicación: una copia al lado, forzada al disco y
  * cambiada por el archivo de una vez. Un fallo o un cierre a mitad deja el archivo de antes.
+ * Rechaza con un `FolderError`, con el motivo en español.
  */
-export function writeFileAt(path: string, bytes: Uint8Array): Promise<void> {
-  return inSpanish(() => invoke<void>('save_file', bytes, { headers: { path: encodeURIComponent(path) } }));
+export async function writeFileAt(path: string, bytes: Uint8Array): Promise<void> {
+  try {
+    await invoke<void>('save_file', bytes, { headers: { path: encodeURIComponent(path) } });
+  } catch (error) {
+    throw toFolderError(error);
+  }
 }
 
-/** En escritorio, el handle de un archivo es su ruta. Los diálogos dan permiso sobre la que se elige. */
+/** En escritorio, el handle de un archivo es su ruta: la que dio Abrir o la elegida en la ventana de guardado. */
 const files: FilePort = {
-  binaryNeedsGesture: false,
-
   async open(kind: TextKind = 'song') {
     const path = await inSpanish(() => open({ multiple: false, directory: false, filters: [filterOf(kind)] }));
     return path === null ? null : readText(path);
@@ -82,25 +60,16 @@ const files: FilePort = {
     return { name: baseName(path), bytes: await inSpanish(() => readFile(path)) };
   },
 
-  async save(text, name, handle) {
-    const path =
-      typeof handle === 'string' ? handle : await inSpanish(() => save({ defaultPath: name, filters: [filterOf(textKindOf(name))] }));
-    if (path === null) return null;
-    await writeFileAt(path, new TextEncoder().encode(text));
-    return path;
+  async save(text, _name, handle) {
+    if (typeof handle !== 'string') throw new FolderError('other', es.file.unknownError);
+    await writeFileAt(handle, new TextEncoder().encode(text));
   },
 
-  async saveBinary(bytes, name) {
-    const type = binaryTypeOf(name);
-    const path = await inSpanish(() =>
-      save({
-        defaultPath: name,
-        filters: type ? [{ name: type.description, extensions: [type.extension] }] : undefined,
-      }),
-    );
-    if (path === null) return false;
-    await writeFileAt(path, bytes);
-    return true;
+  async writeTarget(target, bytes) {
+    // La ventana siempre da una ruta en el escritorio; sin ella no hay dónde escribir.
+    if (target.path === null) throw new FolderError('other', es.file.unknownError);
+    await writeFileAt(target.path, bytes);
+    return target.path;
   },
 };
 
@@ -195,5 +164,5 @@ function attach({ requestClose, beforeClose, openRequested, openFailed, packsDro
 }
 
 export function createTauriHost(): Host {
-  return { files, attach };
+  return { files, folders: createTauriFolders(), attach };
 }

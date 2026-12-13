@@ -12,6 +12,7 @@ import { PatternBar } from './pattern/PatternBar';
 import { PatternView } from './pattern/PatternView';
 import { PIANO_ROLL_ID, PianoRoll } from './piano/PianoRoll';
 import { RollTools } from './piano/RollTools';
+import { SaveWindow } from './save/SaveWindow';
 import { SoundLibrary } from './SoundLibrary';
 import { TopBar } from './TopBar';
 import { UnsavedDialog } from './UnsavedDialog';
@@ -96,6 +97,7 @@ export function App() {
       <PlaybackError />
       <FileNotice />
       <UnsavedDialog />
+      <SaveWindow />
       <CreatorDialog />
     </div>
   );

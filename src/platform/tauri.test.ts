@@ -11,7 +11,6 @@ const mocks = vi.hoisted(() => {
     state,
     destroy: vi.fn(async () => {}),
     open: vi.fn(),
-    save: vi.fn(),
     readTextFile: vi.fn(),
     readFile: vi.fn(),
     invoke: vi.fn(async (command: string, ..._args: unknown[]): Promise<unknown> =>
@@ -40,10 +39,12 @@ vi.mock('@tauri-apps/api/window', () => ({
     },
   }),
 }));
-vi.mock('@tauri-apps/plugin-dialog', () => ({ open: mocks.open, save: mocks.save }));
+// Sin `save`: guardar ya no pasa por el diálogo nativo (solo abrir).
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: mocks.open }));
 vi.mock('@tauri-apps/plugin-fs', () => ({ readTextFile: mocks.readTextFile, readFile: mocks.readFile }));
 
 const { createTauriHost } = await import('./tauri');
+const { FolderError } = await import('./folders');
 const { es } = await import('../i18n/es');
 
 /** Lo que se pidió guardar con `save_file`: la ruta y el texto. */
@@ -60,8 +61,8 @@ beforeEach(() => {
 });
 
 describe('archivos', () => {
-  test('el diálogo nativo de guardar no necesita un clic reciente', () => {
-    expect(createTauriHost().files.binaryNeedsGesture).toBe(false);
+  test('el escritorio tiene carpetas para la ventana de guardado', () => {
+    expect(createTauriHost().folders).not.toBeNull();
   });
 
   test('abrir lee la ruta elegida y la usa de handle', async () => {
@@ -86,31 +87,32 @@ describe('archivos', () => {
     expect(await createTauriHost().files.open()).toBeNull();
   });
 
-  test('guardar pregunta la ruta la primera vez y la devuelve', async () => {
-    mocks.save.mockResolvedValue('C:\\música\\a.pulso8');
-    const handle = await createTauriHost().files.save('texto', 'a.pulso8');
-    expect(handle).toBe('C:\\música\\a.pulso8');
-    expect(saved()).toEqual({ path: 'C:\\música\\a.pulso8', text: 'texto' });
-  });
-
-  test('un paquete se guarda con el filtro de paquetes', async () => {
-    mocks.save.mockResolvedValue('/x/a.pulso8pack');
-    await createTauriHost().files.save('texto', 'a.pulso8pack');
-    expect(mocks.save).toHaveBeenCalledWith(
-      expect.objectContaining({ defaultPath: 'a.pulso8pack', filters: [expect.objectContaining({ extensions: ['pulso8pack'] })] }),
-    );
-  });
-
-  test('guardar con una ruta conocida no pregunta', async () => {
+  test('guardar con una ruta conocida escribe ahí sin preguntar', async () => {
     await createTauriHost().files.save('texto', 'a.pulso8', '/x/a.pulso8');
-    expect(mocks.save).not.toHaveBeenCalled();
     expect(saved()).toEqual({ path: '/x/a.pulso8', text: 'texto' });
   });
 
-  test('cancelar el guardado no escribe nada', async () => {
-    mocks.save.mockResolvedValue(null);
-    expect(await createTauriHost().files.save('texto', 'a.pulso8')).toBeNull();
+  test('guardar sin ruta no escribe nada', async () => {
+    await expect(createTauriHost().files.save('texto', 'a.pulso8', null)).rejects.toBeInstanceOf(FolderError);
     expect(saveCalls()).toHaveLength(0);
+  });
+
+  test('writeTarget escribe los bytes en la ruta elegida en la ventana y la devuelve', async () => {
+    const bytes = new Uint8Array([0xff, 0xfb, 0x90]);
+    const target = { format: 'mp3', fileName: 'Aventura.mp3', path: 'C:\\música\\Aventura.mp3', sampleRate: 44100 } as const;
+    expect(await createTauriHost().files.writeTarget(target, bytes, 'audio/mpeg')).toBe(target.path);
+    const [, sent, options] = saveCalls()[0]! as unknown as [string, Uint8Array, { headers: { path: string } }];
+    expect(sent).toEqual(bytes);
+    expect(decodeURIComponent(options.headers.path)).toBe(target.path);
+  });
+
+  test('un fallo de writeTarget es un FolderError con su kind, para la ventana', async () => {
+    mocks.invoke.mockRejectedValueOnce({ kind: 'notFound', message: 'No such file or directory (os error 2)' });
+    const target = { format: 'wav', fileName: 'a.wav', path: '/x/a.wav', sampleRate: 44100 } as const;
+    const error = await createTauriHost().files.writeTarget(target, new Uint8Array(1), 'audio/wav').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(FolderError);
+    expect((error as InstanceType<typeof FolderError>).kind).toBe('notFound');
+    expect((error as Error).message).toBe(es.file.writeErrors.notFound);
   });
 
   test('guarda con save_file, que escribe aparte y cambia el archivo de una vez', async () => {
@@ -139,9 +141,9 @@ describe('archivos', () => {
     await expect(createTauriHost().files.save('t', 'a.pulso8', '/x')).rejects.toThrow(
       es.file.systemError('Input/output error (os error 5)'),
     );
-    mocks.save.mockResolvedValueOnce('/x/a.wav');
     mocks.invoke.mockRejectedValueOnce('forbidden path');
-    await expect(createTauriHost().files.saveBinary(new Uint8Array(1), 'a.wav')).rejects.toThrow(
+    const target = { format: 'wav', fileName: 'a.wav', path: '/x/a.wav', sampleRate: 44100 } as const;
+    await expect(createTauriHost().files.writeTarget(target, new Uint8Array(1), 'audio/wav')).rejects.toThrow(
       es.file.systemError('forbidden path'),
     );
   });
@@ -152,20 +154,6 @@ describe('archivos', () => {
     await expect(createTauriHost().files.open()).rejects.toThrow(es.file.systemError('forbidden path'));
   });
 
-  test('guardar binario usa el diálogo y escribe los bytes', async () => {
-    mocks.save.mockResolvedValue('/x/a.wav');
-    const bytes = new Uint8Array([1, 2]);
-    expect(await createTauriHost().files.saveBinary(bytes, 'a.wav')).toBe(true);
-    expect(mocks.save).toHaveBeenLastCalledWith({
-      defaultPath: 'a.wav',
-      filters: [{ name: 'Audio WAV', extensions: ['wav'] }],
-    });
-    const [, sent, options] = saveCalls()[0]! as unknown as [string, Uint8Array, { headers: { path: string } }];
-    expect(sent).toEqual(bytes);
-    expect(decodeURIComponent(options.headers.path)).toBe('/x/a.wav');
-    mocks.save.mockResolvedValue(null);
-    expect(await createTauriHost().files.saveBinary(bytes, 'a.wav')).toBe(false);
-  });
 });
 
 describe('openBinary: audio', () => {

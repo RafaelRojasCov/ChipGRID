@@ -4,7 +4,9 @@ import { es } from '../i18n/es';
 import { hasExtension, PACK_EXTENSION } from '../platform/files';
 import { createPackLibrary } from '../song/packLibrary';
 import { createUserSounds, type PackMeta, type UserSound } from '../song/userSounds';
-import { files } from './appSession';
+import { askSave, files } from './appSession';
+import { baseNameOf } from './save/fileNames';
+import { songPerformer } from './save/performers';
 
 /** Los paquetes de sonidos instalados en este equipo (IndexedDB, en la web y en el escritorio). */
 export const packLibrary = createPackLibrary();
@@ -71,17 +73,23 @@ export interface ExportOutcome {
   message: string;
 }
 
-/** Crea el paquete con los sonidos elegidos y pide dónde guardarlo; null si se canceló. */
+/**
+ * Crea el paquete con los sonidos elegidos y lo guarda con la ventana de guardado; null si se
+ * canceló. Un fallo al escribir se ve dentro de la ventana, que sigue abierta.
+ */
 export async function runUserPackExport(ids: readonly string[], meta: PackMeta): Promise<ExportOutcome | null> {
   const result = userSounds.exportPack(ids, meta);
   if (!result.ok) return { ok: false, message: result.error };
-  try {
-    const saved = await files.save(result.text, result.fileName);
-    if (saved === null) return null;
-  } catch (error) {
-    return { ok: false, message: es.exportPack.saveFailed(reasonOf(error)) };
-  }
-  return { ok: true, message: es.exportPack.saved(result.fileName, ids.length) };
+  const target = await askSave({
+    formats: ['pack'],
+    initial: 'pack',
+    names: { pack: baseNameOf(result.fileName, 'pack') ?? result.fileName },
+    audioDisabled: false,
+    // Un paquete se escribe como la canción, pero no hay que recordar dónde.
+    perform: songPerformer(result.text, files, () => {}),
+  });
+  if (target === null) return null;
+  return { ok: true, message: es.exportPack.saved(target.fileName, ids.length) };
 }
 
 /** Exporta Mis sonidos como paquete: el mensaje de lo que pasó, o null si se canceló. */

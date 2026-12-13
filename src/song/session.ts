@@ -1,6 +1,9 @@
 import type { StoreApi } from 'zustand/vanilla';
+import { prepareExport } from '../audio/exportClient';
 import { es } from '../i18n/es';
-import { type FilePort, type OpenedFile, songFileName } from '../platform/files';
+import { exportFileName, type FilePort, type OpenedFile, songFileName } from '../platform/files';
+import { audioPerformer, songPerformer } from '../ui/save/performers';
+import type { AskSave, SaveFormat, SaveRequest } from '../ui/save/saveTypes';
 import { createSong } from './factory';
 import { parseSong, serializeSong } from './file';
 import type { StudioState } from './store';
@@ -11,6 +14,8 @@ export type UnsavedChoice = 'save' | 'discard' | 'cancel';
 export interface SessionDeps {
   studio: Pick<StoreApi<StudioState>, 'getState'>;
   files: FilePort;
+  /** La ventana de guardado: dónde y en qué formato; null si se canceló. */
+  askSave: AskSave;
   stopPlayback(): void;
   /** Confirma el texto que se está escribiendo, para que entre en lo que se guarda. */
   commitEdits(): void;
@@ -26,6 +31,20 @@ function reasonOf(error: unknown): string {
   return typeof error === 'string' && error ? error : es.file.unknownError;
 }
 
+/** Lo que ofrece la ventana: todo, o solo la canción cuando hay que guardarla para seguir (cerrar, Nueva, Abrir). */
+const EVERYTHING: readonly SaveFormat[] = ['song', 'wav', 'mp3'];
+const SONG_ONLY: readonly SaveFormat[] = ['song'];
+
+/** Cómo se guarda: si `always`, siempre con la ventana; si no, solo cuando la canción aún no tiene archivo. */
+interface SaveMode {
+  always: boolean;
+  formats: readonly SaveFormat[];
+  initial: SaveFormat;
+}
+
+/** «Aventura» de «Aventura.pulso8»: la ventana enseña la extensión aparte. */
+const withoutExtension = (fileName: string) => fileName.slice(0, fileName.lastIndexOf('.'));
+
 /** Guardar, abrir y crear canciones. Sin React: lo usa la interfaz y lo prueban los tests. */
 export function createSession(deps: SessionDeps) {
   const { studio, files } = deps;
@@ -37,38 +56,68 @@ export function createSession(deps: SessionDeps) {
   /** Hay una pregunta o una apertura a medias: no se empieza otra. */
   let busy = false;
 
-  async function writeSong(forceAsk: boolean, requested: number): Promise<boolean> {
+  async function writeSong(mode: SaveMode, requested: number): Promise<boolean> {
     // Pedido para otra canción que ya no está: no hay nada que guardar.
     if (requested !== generation) return false;
     deps.commitEdits();
     // Lo que se guarda y lo que se da por guardado es esta misma canción.
-    const song = studio.getState().song;
-    let result: unknown;
-    try {
-      result = await files.save(
-        serializeSong(song),
-        songFileName(song.title),
-        forceAsk || handle === null ? undefined : handle,
-      );
-    } catch (error) {
-      if (requested === generation) deps.notify(es.file.saveFailed(reasonOf(error)));
+    const { song, selectedPatternId } = studio.getState();
+    const text = serializeSong(song);
+
+    if (!mode.always && handle !== null) {
+      // Ya tiene archivo: se escribe ahí, sin ventana.
+      try {
+        await files.save(text, songFileName(song.title), handle);
+      } catch (error) {
+        if (requested === generation) deps.notify(es.file.saveFailed(reasonOf(error)));
+        return false;
+      }
+      // La canción cambió mientras se escribía: ese archivo no es el de la actual.
+      if (requested !== generation) return false;
+      studio.getState().markSaved(song);
+      return true;
+    }
+
+    let written: unknown = null;
+    const plan = prepareExport(song, selectedPatternId);
+    const pattern = song.patterns.find((p) => p.id === selectedPatternId);
+    // Un solo ejecutor de audio por petición: así un reintento reutiliza lo calculado.
+    const audio = 'error' in plan ? null : audioPerformer(plan, files);
+    const audioName = pattern ? withoutExtension(exportFileName(song.title, pattern.name)) : undefined;
+    const request: SaveRequest = {
+      formats: mode.formats,
+      initial: mode.initial,
+      names: { song: withoutExtension(songFileName(song.title)), wav: audioName, mp3: audioName },
+      audioDisabled: 'error' in plan,
+      perform(target, onProgress, signal) {
+        if (target.format === 'song') return songPerformer(text, files, (next) => (written = next))(target, onProgress, signal);
+        if (audio === null) return Promise.reject(new Error(es.export.nothing));
+        return audio(target, onProgress, signal);
+      },
+    };
+    const target = await deps.askSave(request);
+    if (target === null) return false;
+    if (target.format !== 'song') {
+      // Un WAV o un MP3 no es la canción: ni la da por guardada ni cambia su archivo.
+      deps.notify(es.export.saved(target.fileName));
       return false;
     }
-    if (result === null || result === undefined) return false;
-    // La canción cambió mientras se escribía: ese archivo no es el de la actual.
     if (requested !== generation) return false;
-    handle = result;
+    handle = written;
     studio.getState().markSaved(song);
     return true;
   }
 
   /** Los guardados se hacen de uno en uno, en el orden pedido. */
-  function save(forceAsk: boolean): Promise<boolean> {
+  function save(mode: SaveMode): Promise<boolean> {
     const requested = generation;
-    const run = saves.then(() => writeSong(forceAsk, requested));
+    const run = saves.then(() => writeSong(mode, requested));
     saves = run.catch(() => {});
     return run;
   }
+
+  /** Para seguir con lo que se iba a hacer solo vale guardar la canción. */
+  const saveToGoOn = () => save({ always: false, formats: SONG_ONLY, initial: 'song' });
 
   /** ¿Se puede seguir con lo que iba a reemplazar la canción? Pregunta si hay cambios. */
   async function canReplace(): Promise<boolean> {
@@ -77,7 +126,7 @@ export function createSession(deps: SessionDeps) {
     const choice = await deps.askUnsaved();
     if (choice === 'cancel') return false;
     if (choice === 'discard') return true;
-    if (!(await save(false))) return false;
+    if (!(await saveToGoOn())) return false;
     // Si algo cambió mientras se guardaba, esos cambios no están en el archivo.
     return !studio.getState().dirty;
   }
@@ -111,11 +160,15 @@ export function createSession(deps: SessionDeps) {
   }
 
   return {
-    save: () => save(false),
+    /** Cmd+S: en su archivo si lo tiene; si no, la ventana. */
+    save: () => save({ always: false, formats: EVERYTHING, initial: 'song' }),
 
     /** Termina cuando acaban los guardados en curso (sirve a quien va a cerrar). */
     settled: () => saves.then(() => {}),
-    saveAs: () => save(true),
+    saveAs: () => save({ always: true, formats: EVERYTHING, initial: 'song' }),
+
+    /** El botón Exportar: la ventana con ese audio elegido. */
+    exportAudio: (initial: 'wav' | 'mp3') => save({ always: true, formats: EVERYTHING, initial }),
 
     newSong: () =>
       exclusive(async () => {
@@ -144,7 +197,7 @@ export function createSession(deps: SessionDeps) {
         if (!studio.getState().dirty) return true;
         const choice = await deps.askUnsaved();
         if (choice === 'cancel') return false;
-        if (choice === 'save') return (await save(false)) && !studio.getState().dirty;
+        if (choice === 'save') return (await saveToGoOn()) && !studio.getState().dirty;
         await deps.discardAutosave();
         return true;
       }, false),

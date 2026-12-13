@@ -2,6 +2,8 @@ import { idbKeyValue, type KeyValue } from '../../song/autosave';
 import type { FolderMemory, SaveFormat } from './saveTypes';
 
 export const FOLDERS_KEY = 'pulso8:carpetas';
+/** El último formato de audio guardado: el que Exportar propone. */
+export const AUDIO_KEY = 'pulso8:ultimo-audio';
 /** Cuánto se espera al almacén: si no responde, la ventana abre en la carpeta de siempre. */
 const READ_TIMEOUT = 1000;
 
@@ -16,24 +18,32 @@ function isStored(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** La última carpeta en que se guardó cada tipo, en IndexedDB. Si el almacén falla, no se recuerda. */
+/**
+ * La última carpeta en que se guardó cada tipo, y el último audio, en IndexedDB. Si el almacén
+ * falla, no se recuerda.
+ */
 export function createLastFolders(kv: KeyValue = idbKeyValue, readTimeout = READ_TIMEOUT) {
   /** Las escrituras van una tras otra: dos seguidas no se pisan. */
   let queue: Promise<void> = Promise.resolve();
 
-  const read = async (): Promise<Stored> => {
+  /** Lo guardado con esa clave; undefined si no hay, si falla o si el almacén no responde. */
+  const readKey = async (key: string): Promise<unknown> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timedOut = new Promise<undefined>((resolve) => {
       timer = setTimeout(() => resolve(undefined), readTimeout);
     });
     try {
-      const value: unknown = await Promise.race([kv.get(FOLDERS_KEY), timedOut]);
-      return isStored(value) ? (value as Stored) : {};
+      return await Promise.race([kv.get(key), timedOut]);
     } catch {
-      return {};
+      return undefined;
     } finally {
       clearTimeout(timer);
     }
+  };
+
+  const read = async (): Promise<Stored> => {
+    const value = await readKey(FOLDERS_KEY);
+    return isStored(value) ? (value as Stored) : {};
   };
 
   return {
@@ -58,6 +68,19 @@ export function createLastFolders(kv: KeyValue = idbKeyValue, readTimeout = READ
         }
       });
       return queue;
+    },
+
+    /** El formato de audio que se guardó la última vez; WAV la primera. */
+    async lastAudio(): Promise<'wav' | 'mp3'> {
+      return (await readKey(AUDIO_KEY)) === 'mp3' ? 'mp3' : 'wav';
+    },
+
+    async setLastAudio(format: 'wav' | 'mp3'): Promise<void> {
+      try {
+        await kv.set(AUDIO_KEY, format);
+      } catch {
+        // Como las carpetas: si no se puede recordar, Exportar propone WAV.
+      }
     },
   };
 }

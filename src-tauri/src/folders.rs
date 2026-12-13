@@ -30,6 +30,25 @@ pub struct Place {
     pub path: String,
 }
 
+/// Carpetas que macOS trata como un solo archivo (paquetes): se enseñan como archivos, sin entrar.
+const PACKAGE_EXTENSIONS: [&str; 9] = [
+    "app",
+    "band",
+    "logicx",
+    "bundle",
+    "framework",
+    "plugin",
+    "pkg",
+    "photoslibrary",
+    "musiclibrary",
+];
+
+fn is_package(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| PACKAGE_EXTENSIONS.iter().any(|p| e.eq_ignore_ascii_case(p)))
+}
+
 /// Las carpetas primero y luego los archivos, por nombre sin mayúsculas; sin lo oculto (`.algo`).
 /// Un enlace cuenta como lo que hay al otro lado; un elemento que no se puede leer se salta.
 pub fn list_dir(path: &Path) -> Result<Listing, SaveError> {
@@ -44,7 +63,11 @@ pub fn list_dir(path: &Path) -> Result<Listing, SaveError> {
             let meta = fs::metadata(entry.path()).ok()?;
             Some(Entry {
                 name,
-                kind: if meta.is_dir() { "dir" } else { "file" },
+                kind: if meta.is_dir() && !is_package(&entry.path()) {
+                    "dir"
+                } else {
+                    "file"
+                },
             })
         })
         .collect();
@@ -103,13 +126,22 @@ pub fn places(
 
 #[cfg(target_os = "macos")]
 fn volumes() -> Vec<Place> {
-    let Ok(read) = fs::read_dir("/Volumes") else {
+    volumes_in(Path::new("/Volumes"))
+}
+
+/// Los discos montados dentro de `root`, sin los ocultos (`.timemachine`...).
+#[cfg(target_os = "macos")]
+fn volumes_in(root: &Path) -> Vec<Place> {
+    let Ok(read) = fs::read_dir(root) else {
         return Vec::new();
     };
     let mut volumes: Vec<Place> = read
         .filter_map(|e| {
             let e = e.ok()?;
             let name = e.file_name().to_string_lossy().into_owned();
+            if name.starts_with('.') {
+                return None;
+            }
             place("volume", &name, Some(e.path()))
         })
         .collect();
@@ -213,6 +245,32 @@ mod tests {
             listed(&dir),
             vec![("enlace".into(), "dir"), ("real".into(), "dir")]
         );
+    }
+
+    #[test]
+    fn los_paquetes_de_macos_se_listan_como_archivos() {
+        let dir = folder();
+        for name in ["Pulso8.app", "Canción.band", "Mix.LOGICX", "Plug.plugin", "Mac.pkg"] {
+            fs::create_dir(dir.join(name)).unwrap();
+        }
+        fs::create_dir(dir.join("Carpeta")).unwrap();
+        fs::create_dir(dir.join("app")).unwrap();
+        let kinds = listed(&dir);
+        assert!(kinds.contains(&("Carpeta".into(), "dir")));
+        assert!(kinds.contains(&("app".into(), "dir")));
+        for name in ["Pulso8.app", "Canción.band", "Mix.LOGICX", "Plug.plugin", "Mac.pkg"] {
+            assert!(kinds.contains(&(name.into(), "file")), "{name}");
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn los_discos_ocultos_no_son_lugares() {
+        let dir = folder();
+        fs::create_dir(dir.join(".timemachine")).unwrap();
+        fs::create_dir(dir.join("Disco")).unwrap();
+        let names: Vec<String> = volumes_in(&dir).into_iter().map(|p| p.name).collect();
+        assert_eq!(names, vec!["Disco"]);
     }
 
     #[cfg(unix)]

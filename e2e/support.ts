@@ -66,14 +66,13 @@ declare global {
 }
 
 /**
- * Antes de cargar la página: sin selectores nativos de archivos (así se prueba el camino de
- * descarga y de campo de archivo, el mismo de los navegadores que no los tienen), y una
- * sonda en la salida de audio que mide lo que de verdad llega al destino.
+ * Antes de cargar la página: sin el selector nativo de abrir (así se prueba el campo de archivo, el
+ * de los navegadores que no lo tienen; guardar siempre descarga), y una sonda en la salida de audio
+ * que mide lo que de verdad llega al destino.
  */
 function prepare(): void {
   const w = window as unknown as Record<string, unknown>;
   delete w.showOpenFilePicker;
-  delete w.showSaveFilePicker;
 
   let peak = 0;
   let outputs = 0;
@@ -152,6 +151,39 @@ export async function download(page: Page, action: () => Promise<void>): Promise
   const [file] = await Promise.all([page.waitForEvent('download'), action()]);
   const path = await file.path();
   return { file, bytes: await readFile(path) };
+}
+
+/** La ventana de guardado de Pulso8, abierta. */
+export const saveWindow = (page: Page) => page.getByRole('dialog', { name: 'Guardar', exact: true });
+
+export interface SaveWith {
+  /** Cómo se abre la ventana: una entrada del menú Archivo o el botón Exportar. Por omisión, Guardar como…. */
+  via?: 'Guardar' | 'Guardar como…' | 'Exportar';
+  format?: 'Canción' | 'WAV' | 'MP3';
+  /** Lo que se escribe en Nombre; sin él, el propuesto. */
+  name?: string;
+  rate?: '44,1 kHz' | '48 kHz';
+}
+
+/**
+ * Guarda con la ventana de Pulso8: la abre, elige el formato (y la frecuencia), escribe el nombre y
+ * pulsa Guardar. En el navegador se descarga: devuelve la descarga, con la ventana ya cerrada.
+ */
+export async function saveWith(page: Page, { via = 'Guardar como…', format, name, rate }: SaveWith = {}) {
+  if (via === 'Exportar') {
+    await page.getByRole('button', { name: 'Exportar' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Archivo' }).click();
+    await page.getByRole('menuitem').filter({ has: page.getByText(via, { exact: true }) }).click();
+  }
+  const dialog = saveWindow(page);
+  await expect(dialog).toBeVisible();
+  if (format) await dialog.getByRole('radio', { name: format }).click();
+  if (rate) await dialog.getByRole('radio', { name: rate }).click();
+  if (name !== undefined) await dialog.getByRole('textbox', { name: 'Nombre', exact: true }).fill(name);
+  const result = await download(page, () => dialog.getByRole('button', { name: 'Guardar', exact: true }).click());
+  await expect(dialog).toBeHidden();
+  return result;
 }
 
 /** Elige un archivo en el selector que abre «Abrir…». */
