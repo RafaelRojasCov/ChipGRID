@@ -18,28 +18,12 @@ export const es = {
     },
     songErrorUnknown: (code: number) => `código ${code}`,
   },
-  /** Exportar el loop en WAV. */
+  /** Exportar el patrón en WAV o MP3 (lo demás está en la ventana de guardado, `save`). */
   export: {
     button: 'Exportar',
-    fileDescription: 'Audio WAV',
-    mp3Description: 'Audio MP3',
-    title: 'Exportar el loop en WAV',
-    summary: (pattern: string, bars: number, seconds: string) =>
-      `«${pattern}» · ${bars === 1 ? '1 compás' : `${bars} compases`} · ${seconds} s`,
-    intro:
-      'El archivo suena como lo oyes ahora y se repite sin cortes. Lleva marcado el punto de loop para que tu motor de juego lo use tal cual.',
-    rate: 'Frecuencia de muestreo',
     rates: { 44100: '44,1 kHz', 48000: '48 kHz' },
-    progress: 'Progreso de la exportación',
-    working: 'Preparando el audio…',
-    ready: 'Listo',
-    readyHint: 'Elige dónde guardar el archivo.',
-    nothingTitle: 'No hay nada que exportar',
     nothing:
       'Este patrón no tiene ninguna nota que suene. Añade notas, quita el silencio o el solo de las pistas, o sube su volumen, y vuelve a exportar.',
-    cancel: 'Cancelar',
-    run: 'Exportar',
-    save: 'Guardar',
     failed: (reason: string) => `No se pudo exportar: ${reason}.`,
     workerFailed: 'no se pudo iniciar el trabajo en segundo plano',
     saved: (name: string) => `Se guardó «${name}».`,
@@ -339,7 +323,6 @@ export const es = {
     cancel: 'Cancelar',
     saved: (fileName: string, count: number) =>
       `Paquete «${fileName}» guardado con ${count === 1 ? '1 sonido' : `${count} sonidos`}.`,
-    saveFailed: (reason: string) => `No se pudo guardar el paquete. ${reason}`,
   },
   userSounds: {
     /** Nombre fijo del paquete local de sonidos propios. */

@@ -31,7 +31,7 @@ const session = vi.hoisted(() => ({
   save: vi.fn(),
   saveAs: vi.fn(),
 }));
-vi.mock('./appSession', () => ({ session }));
+vi.mock('./appSession', () => ({ session, exportAudio: vi.fn(async () => {}) }));
 
 MotionGlobalConfig.skipAnimations = true;
 const { App } = await import('./App');
@@ -273,4 +273,19 @@ describe('archivo', () => {
     act(() => studio().markSaved(studio().song));
     expect(screen.queryByRole('img', { name: 'Cambios sin guardar' })).toBeNull();
   });
+});
+
+test('la ventana de guardado está montada: se abre al pedírsela', async () => {
+  const { saveUi } = await import('./save/saveUi');
+  const asked = saveUi.ask({
+    formats: ['song'],
+    initial: 'song',
+    names: { song: 'Bosque' },
+    audioDisabled: false,
+    perform: async () => {},
+  });
+  const dialog = await screen.findByRole('dialog', { name: es.save.title });
+  expect((dialog as HTMLDialogElement).open).toBe(true);
+  act(() => fireEvent.click(within(dialog).getByRole('button', { name: es.save.cancel })));
+  expect(await asked).toBeNull();
 });

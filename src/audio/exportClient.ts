@@ -1,5 +1,4 @@
 import { es } from '../i18n/es';
-import { exportFileName } from '../platform/files';
 import { compilePattern } from '../song/compile';
 import type { Song } from '../song/types';
 import { patternTicks } from '../song/types';
@@ -14,7 +13,6 @@ export interface ExportPlan {
   bpm: number;
   bars: number;
   patternName: string;
-  fileName: string;
 }
 
 /**
@@ -33,7 +31,6 @@ export function prepareExport(song: Song, patternId: string): ExportPlan | { err
     bpm: song.bpm,
     bars: pattern.bars,
     patternName: pattern.name,
-    fileName: exportFileName(song.title, pattern.name, 'wav'),
   };
 }
 

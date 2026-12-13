@@ -1,4 +1,6 @@
 import { es } from '../i18n/es';
+import type { SaveTarget } from '../ui/save/saveTypes';
+import type { FolderPort } from './folders';
 
 export const FILE_EXTENSION = 'pulso8';
 export const PACK_EXTENSION = 'pulso8pack';
@@ -12,29 +14,16 @@ export const TEXT_TYPES: Record<TextKind, { extension: string; description: stri
   pack: { extension: PACK_EXTENSION, description: es.packs.pickerDescription },
 };
 
-/** Qué tipo de archivo de texto es por su nombre: paquete si acaba en `.pulso8pack`; si no, canción. */
-export function textKindOf(name: string): TextKind {
-  return hasExtension(name, PACK_EXTENSION) ? 'pack' : 'song';
-}
-
 /** ¿Tiene el nombre esa extensión? Sin distinguir mayúsculas. */
 export function hasExtension(name: string, extension: string): boolean {
   return name.toLowerCase().endsWith(`.${extension}`);
 }
 
-/** Cómo se presenta cada tipo de archivo binario en los selectores y las descargas. */
-export const BINARY_TYPES: Record<string, { mime: string; description: string }> = {
-  [WAV_EXTENSION]: { mime: 'audio/wav', description: es.export.fileDescription },
-  [MP3_EXTENSION]: { mime: 'audio/mpeg', description: es.export.mp3Description },
+/** Cómo se presenta cada tipo de archivo de audio en las descargas. */
+export const BINARY_TYPES: Record<string, { mime: string }> = {
+  [WAV_EXTENSION]: { mime: 'audio/wav' },
+  [MP3_EXTENSION]: { mime: 'audio/mpeg' },
 };
-
-/** Tipo de un archivo binario según la extensión de su nombre; sin ella o desconocido, null. */
-export function binaryTypeOf(name: string): { extension: string; mime: string; description: string } | null {
-  const dot = name.lastIndexOf('.');
-  const extension = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
-  const known = BINARY_TYPES[extension];
-  return known ? { extension, ...known } : null;
-}
 
 /** Los archivos binarios que se abren: audio para hacer un sample. */
 export type BinaryKind = 'audio';
@@ -64,17 +53,19 @@ export interface OpenedFile {
 export interface FilePort {
   /** Pide un archivo de ese tipo (por omisión, una canción); null si se canceló. */
   open(kind?: TextKind): Promise<OpenedFile | null>;
-  /** Con `handle` escribe ahí sin preguntar; sin él pide dónde. Devuelve el handle, o null si se canceló. */
-  save(text: string, name: string, handle?: unknown): Promise<unknown | null>;
+  /**
+   * Vuelve a escribir en el archivo de `handle` (el de uno abierto o ya guardado), sin preguntar.
+   * En el navegador, si no hay dónde volver a escribir, descarga otra vez con `name`.
+   */
+  save(text: string, name: string, handle: unknown): Promise<void>;
   /** Pide un archivo binario de ese tipo y lo lee entero; null si se canceló. */
   openBinary(kind: BinaryKind): Promise<OpenedBinary | null>;
-  /** false si se canceló. */
-  saveBinary(bytes: Uint8Array, name: string): Promise<boolean>;
   /**
-   * ¿El selector de `saveBinary` solo se abre poco después de un clic? En el navegador sí; el
-   * diálogo nativo del escritorio no. Sin decir nada, se supone que sí.
+   * Escribe en el sitio elegido en la ventana de guardado. Devuelve el handle con que `save` vuelve
+   * a escribir ahí: en el escritorio la ruta; en el navegador, que descarga, una señal de descarga.
+   * En el escritorio rechaza con un `FolderError`.
    */
-  readonly binaryNeedsGesture?: boolean;
+  writeTarget(target: SaveTarget, bytes: Uint8Array, mime: string): Promise<unknown>;
 }
 
 /** Lo que la interfaz le pide a cada plataforma además de los archivos. */
@@ -99,6 +90,8 @@ export interface HostHooks {
 
 export interface Host {
   files: FilePort;
+  /** Las carpetas para la ventana de guardado; null en el navegador, que descarga. */
+  folders: FolderPort | null;
   /** Engancha el cierre y la apertura desde fuera; devuelve cómo soltarlos. */
   attach(hooks: HostHooks): () => void;
 }

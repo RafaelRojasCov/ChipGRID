@@ -9,25 +9,35 @@ import { studioHooks, useStudio } from '../song/store';
 import { commitEdits } from './commitEdits';
 import { fileUi } from './fileUi';
 import { installPackFiles, usePackDrag } from './packActions';
+import { lastFolders } from './save/lastFolders';
+import type { AskSave } from './save/saveTypes';
+import { saveUi } from './save/saveUi';
 
 let hostLoading: Promise<Host> | null = null;
-let loadedHost: Host | null = null;
+/** La plataforma, que se carga la primera vez que hace falta; con ella la ventana de guardado sabe si hay carpetas. */
 const host = () =>
   (hostLoading ??= loadHost().then((loaded) => {
-    loadedHost = loaded;
+    saveUi.setFolders(loaded.folders);
     return loaded;
   }));
 
-/** Los archivos de la plataforma, que se carga la primera vez que hace falta. */
+/** Los archivos de la plataforma. */
 export const files: FilePort = {
   open: async (kind) => (await host()).files.open(kind),
   save: async (text, name, handle) => (await host()).files.save(text, name, handle),
   openBinary: async (kind) => (await host()).files.openBinary(kind),
-  saveBinary: async (bytes, name) => (await host()).files.saveBinary(bytes, name),
-  // Mientras no se sepa la plataforma, lo prudente: que haga falta un clic.
-  get binaryNeedsGesture() {
-    return loadedHost?.files.binaryNeedsGesture ?? true;
-  },
+  writeTarget: async (target, bytes, mime) => (await host()).files.writeTarget(target, bytes, mime),
+};
+
+/**
+ * La ventana de guardado, una vez se sabe la plataforma (en el escritorio, con carpetas). Recuerda
+ * el último audio guardado: es el que Exportar propone la próxima vez.
+ */
+export const askSave: AskSave = async (request) => {
+  await host();
+  const target = await saveUi.ask(request);
+  if (target?.format === 'wav' || target?.format === 'mp3') void lastFolders.setLastAudio(target.format);
+  return target;
 };
 
 // Una edición que pasaría del límite de notas no se hace: se dice por qué.
@@ -42,12 +52,18 @@ export const autosave = createAutosave({
 export const session = createSession({
   studio: useStudio,
   files,
+  askSave,
   stopPlayback: playback.stop,
   commitEdits,
   askUnsaved: () => fileUi.askUnsaved(useStudio.getState().song.title),
   notify: fileUi.notify,
   discardAutosave: () => autosave.clear(),
 });
+
+/** El botón Exportar: la ventana con el último audio que se guardó (WAV la primera vez). */
+export async function exportAudio(): Promise<void> {
+  await session.exportAudio(await lastFolders.lastAudio());
+}
 
 /** Antes de mostrar nada: recupera lo autoguardado y empieza a autoguardar. */
 export async function startAutosave(): Promise<void> {

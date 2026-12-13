@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { KeyValue } from '../../song/autosave';
-import { createLastFolders, FOLDERS_KEY, memoryOf } from './lastFolders';
+import { AUDIO_KEY, createLastFolders, FOLDERS_KEY, memoryOf } from './lastFolders';
 
 /** IndexedDB falso: un Map, con los mismos métodos que usa la aplicación. */
 function fakeKv(initial: Record<string, unknown> = {}) {
@@ -63,4 +63,35 @@ test('si el almacén falla, se sigue sin recordar', async () => {
   const folders = createLastFolders(broken);
   expect(await folders.get('song')).toBeNull();
   await expect(folders.set('song', '/a')).resolves.toBeUndefined();
+  expect(await folders.lastAudio()).toBe('wav');
+  await expect(folders.setLastAudio('mp3')).resolves.toBeUndefined();
+});
+
+describe('el último audio, para Exportar', () => {
+  test('la clave es pulso8:ultimo-audio', () => {
+    expect(AUDIO_KEY).toBe('pulso8:ultimo-audio');
+  });
+
+  test('WAV la primera vez; luego el último que se guardó', async () => {
+    const kv = fakeKv();
+    const folders = createLastFolders(kv);
+    expect(await folders.lastAudio()).toBe('wav');
+    await folders.setLastAudio('mp3');
+    expect(kv.data.get(AUDIO_KEY)).toBe('mp3');
+    expect(await folders.lastAudio()).toBe('mp3');
+    await folders.setLastAudio('wav');
+    expect(await folders.lastAudio()).toBe('wav');
+  });
+
+  test('un valor dañado es WAV', async () => {
+    expect(await createLastFolders(fakeKv({ [AUDIO_KEY]: 'ogg' })).lastAudio()).toBe('wav');
+  });
+
+  test('no toca las carpetas', async () => {
+    const kv = fakeKv();
+    const folders = createLastFolders(kv);
+    await folders.set('audio', '/m');
+    await folders.setLastAudio('mp3');
+    expect(await folders.get('audio')).toBe('/m');
+  });
 });

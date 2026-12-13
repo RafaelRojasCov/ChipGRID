@@ -1,15 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
-import { FolderError, type FolderErrorKind, type FolderListing, type FolderPort, type Place } from './folders';
-import { describeError } from './tauri';
-
-const KINDS: readonly FolderErrorKind[] = ['notAllowed', 'storageFull', 'permissionDenied', 'notFound', 'readOnly', 'exists', 'other'];
-
-/** Un rechazo de Tauri (`SaveError`) hecho `FolderError`: el kind conocido y el texto en español. */
-function toFolderError(error: unknown): FolderError {
-  const raw = typeof error === 'object' && error !== null && 'kind' in error ? (error as { kind: unknown }).kind : undefined;
-  const kind = KINDS.find((known) => known === raw) ?? 'other';
-  return new FolderError(kind, describeError(error));
-}
+import type { FolderListing, FolderPort, Place } from './folders';
+import { toFolderError } from './tauriErrors';
 
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {

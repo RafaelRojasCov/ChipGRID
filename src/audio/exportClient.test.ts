@@ -5,13 +5,12 @@ import { type ExportRequest, type WorkerLike, prepareExport, startExport } from 
 import type { ExportMessage } from './exportRun';
 
 describe('prepareExport', () => {
-  test('un patrón con notas: palabras de la canción con loop, largo y nombre del archivo', () => {
+  test('un patrón con notas: palabras de la canción con loop, largo y nombre del patrón', () => {
     const song = demoSong();
     const plan = prepareExport(song, song.patterns[0]!.id);
     if ('error' in plan) throw new Error('debía poder exportarse');
     expect(plan.loopTicks).toBe(4 * 4 * 96);
     expect(plan.bpm).toBe(140);
-    expect(plan.fileName).toBe('Bosque - Bosque.wav');
     expect(plan.patternName).toBe('Bosque');
     expect(plan.bars).toBe(4);
     expect(plan.words[9]! & 2).toBe(2); // loop encendido

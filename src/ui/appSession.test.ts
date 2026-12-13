@@ -1,12 +1,23 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Host, HostHooks } from '../platform/files';
+import type { FolderPort } from '../platform/folders';
 
 const hooks = vi.hoisted(() => ({ current: null as HostHooks | null }));
+/** Las carpetas que da la plataforma falsa. */
+const folders = vi.hoisted(() => ({ join: (dir: string, name: string) => `${dir}/${name}` }) as unknown as FolderPort);
+/** IndexedDB falso para el último audio. */
+const idb = vi.hoisted(() => new Map<string, unknown>());
+vi.mock('idb-keyval', () => ({
+  get: async (key: string) => idb.get(key),
+  set: async (key: string, value: unknown) => void idb.set(key, value),
+  del: async (key: string) => void idb.delete(key),
+}));
 vi.mock('../audio/playback', () => ({ playback: { stop: vi.fn() } }));
 vi.mock('../platform', () => ({
   loadHost: async (): Promise<Host> => ({
-    files: { open: async () => null, save: async () => null, openBinary: async () => null, saveBinary: async () => false },
+    files: { open: async () => null, save: async () => {}, openBinary: async () => null, writeTarget: async () => null },
+    folders,
     attach: (given) => {
       hooks.current = given;
       return () => {};
@@ -14,13 +25,49 @@ vi.mock('../platform', () => ({
   }),
 }));
 
-const { attachHost, autosave, session, startAutosave } = await import('./appSession');
+const { askSave, attachHost, autosave, exportAudio, session, startAutosave } = await import('./appSession');
+const { useSaveUi } = await import('./save/saveUi');
+const { AUDIO_KEY } = await import('./save/lastFolders');
 const { useStudio } = await import('../song/store');
 const { createSong } = await import('../song/factory');
 
 beforeEach(async () => {
   useStudio.getState().replaceSong(createSong());
   await attachHost();
+});
+
+test('al cargar la plataforma, la ventana de guardado recibe sus carpetas', () => {
+  expect(useSaveUi.getState().folders).toBe(folders);
+});
+
+/** Responde la ventana de guardado abierta con un destino de ese formato. */
+async function answerWindow(format: 'song' | 'wav' | 'mp3' | null) {
+  await vi.waitFor(() => expect(useSaveUi.getState().pending).not.toBeNull());
+  useSaveUi
+    .getState()
+    .pending!.resolve(format === null ? null : { format, fileName: `a.${format}`, path: `/m/a.${format}`, sampleRate: 44100 });
+}
+
+test('Exportar propone WAV la primera vez y luego el último audio guardado', async () => {
+  idb.clear();
+  const opened = vi.spyOn(session, 'exportAudio').mockResolvedValue(false);
+  await exportAudio();
+  expect(opened).toHaveBeenLastCalledWith('wav');
+  const request = { formats: ['song', 'wav', 'mp3'], initial: 'wav', names: {}, audioDisabled: false, perform: async () => {} } as const;
+  const saving = askSave(request);
+  await answerWindow('mp3');
+  await saving;
+  await vi.waitFor(() => expect(idb.get(AUDIO_KEY)).toBe('mp3'));
+  await exportAudio();
+  expect(opened).toHaveBeenLastCalledWith('mp3');
+  // Guardar la canción o cancelar no cambia el audio recordado.
+  for (const format of ['song', null] as const) {
+    const again = askSave(request);
+    await answerWindow(format);
+    await again;
+  }
+  expect(idb.get(AUDIO_KEY)).toBe('mp3');
+  opened.mockRestore();
 });
 
 test('isDirty confirma antes el campo que se está escribiendo', () => {

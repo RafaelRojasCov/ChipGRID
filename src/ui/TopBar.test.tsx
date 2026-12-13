@@ -8,8 +8,10 @@ const sound = vi.hoisted(() => ({ toggle: vi.fn(), stop: vi.fn(), setLoop: vi.fn
 const state = vi.hoisted(() => ({ playing: false, paused: false, loop: true, error: null as string | null }));
 vi.mock('./TimeDisplay', () => ({ TimeDisplay: () => null }));
 vi.mock('../audio/playback', () => ({ playback: sound, usePlayback: () => state }));
+const exportAudio = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('./appSession', () => ({
   session: { newSong: vi.fn(), open: vi.fn(), save: vi.fn(), saveAs: vi.fn() },
+  exportAudio,
 }));
 
 MotionGlobalConfig.skipAnimations = true;
@@ -112,4 +114,10 @@ test('el grupo de reproducción tiene nombre y el botón de repetir sigue ahí',
   expect(screen.getByRole('group', { name: t.transport })).toBeTruthy();
   fireEvent.click(button(t.loop));
   expect(sound.setLoop).toHaveBeenCalledWith(false);
+});
+
+test('Exportar abre la ventana de guardado con el último audio', () => {
+  render(<TopBar />);
+  fireEvent.click(button(es.export.button));
+  expect(exportAudio).toHaveBeenCalledTimes(1);
 });
