@@ -124,6 +124,40 @@ describe('audio', () => {
   });
 });
 
+describe('reintentar tras un fallo al escribir', () => {
+  test('no vuelve a calcular: escribe lo calculado, aunque sea en otra ruta', async () => {
+    const files = fakeFiles();
+    files.writeTarget.mockRejectedValueOnce(new Error('el disco está lleno'));
+    const perform = audioPerformer(plan, files);
+    const bytes = new Uint8Array([1, 2, 3]);
+    const first = perform(target('wav'), () => {}, new AbortController().signal);
+    await started();
+    job.resolve!(bytes);
+    await expect(first).rejects.toThrow('el disco está lleno');
+    job.request = null;
+    const other = { ...target('wav'), path: '/otra/Aventura.wav' };
+    await perform(other, () => {}, new AbortController().signal);
+    expect(job.request).toBeNull();
+    expect(files.writeTarget).toHaveBeenLastCalledWith(other, bytes, 'audio/wav');
+  });
+
+  test('con otro formato o frecuencia sí calcula de nuevo', async () => {
+    const files = fakeFiles();
+    files.writeTarget.mockRejectedValueOnce(new Error('sin permiso'));
+    const perform = audioPerformer(plan, files);
+    const first = perform(target('wav'), () => {}, new AbortController().signal);
+    await started();
+    job.resolve!(new Uint8Array(4));
+    await expect(first).rejects.toThrow();
+    job.request = job.resolve = null;
+    const again = perform({ ...target('wav'), sampleRate: 44100 }, () => {}, new AbortController().signal);
+    await started();
+    expect(job.request).toMatchObject({ format: 'wav', sampleRate: 44100 });
+    job.resolve!(new Uint8Array(4));
+    await again;
+  });
+});
+
 describe('canción', () => {
   test('escribe el texto y pasa el handle', async () => {
     const files = fakeFiles();

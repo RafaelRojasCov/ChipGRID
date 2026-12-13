@@ -25,11 +25,14 @@ export function songPerformer(text: string, files: FilePort, onWritten: (handle:
  * señal termina el worker y no escribe nada. Si el cálculo falla, rechaza con la frase entera.
  */
 export function audioPerformer(plan: ExportPlan, files: FilePort): Perform {
+  /** Lo último calculado: si escribir falla, reintentar (en otra carpeta o con otro nombre) no lo calcula otra vez. */
+  let computed: { format: 'wav' | 'mp3'; sampleRate: number; bytes: Uint8Array } | null = null;
   return async (target, onProgress, signal) => {
     const format = target.format === 'mp3' ? 'mp3' : 'wav';
     if (signal.aborted) return;
-    let bytes: Uint8Array;
-    try {
+    const reusable = computed?.format === format && computed.sampleRate === target.sampleRate;
+    let bytes: Uint8Array = reusable ? computed!.bytes : new Uint8Array();
+    if (!reusable) try {
       const wasm = await loadWasmBytes();
       if (signal.aborted) return;
       const job = startExport(
@@ -47,8 +50,10 @@ export function audioPerformer(plan: ExportPlan, files: FilePort): Perform {
       if (signal.aborted) return;
       throw new Error(es.export.failed(reasonOf(error)));
     }
+    computed = { format, sampleRate: target.sampleRate, bytes };
     // Se canceló justo cuando terminaba: lo calculado no se escribe.
     if (signal.aborted) return;
     await files.writeTarget(target, bytes, BINARY_TYPES[format].mime);
+    computed = null;
   };
 }
