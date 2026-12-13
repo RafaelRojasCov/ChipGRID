@@ -98,17 +98,19 @@ async fn blocking<T: Send + 'static>(
         })
 }
 
-/// Los sitios de siempre y los discos, los que existan.
+/// Los sitios de siempre y los discos, los que existan. Mirar un disco de red caído puede tardar:
+/// va fuera del hilo de la interfaz.
 #[tauri::command]
-fn places(app: AppHandle) -> Vec<folders::Place> {
+async fn places(app: AppHandle) -> Result<Vec<folders::Place>, SaveError> {
     let path = app.path();
-    folders::places(
+    let (home, desktop, documents, downloads, music) = (
         path.home_dir().ok(),
         path.desktop_dir().ok(),
         path.document_dir().ok(),
         path.download_dir().ok(),
         path.audio_dir().ok(),
-    )
+    );
+    blocking(move || Ok(folders::places(home, desktop, documents, downloads, music))).await
 }
 
 #[tauri::command]
