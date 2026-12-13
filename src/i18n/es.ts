@@ -97,6 +97,38 @@ export const es = {
     discard: 'No guardar',
     cancel: 'Cancelar',
   },
+  /** La ventana de guardado: canción, WAV, MP3 o paquete, en la carpeta que se elija. */
+  save: {
+    title: 'Guardar',
+    name: 'Nombre',
+    format: 'Formato',
+    formats: { song: 'Canción', wav: 'WAV', mp3: 'MP3', pack: 'Paquete' },
+    rate: 'Frecuencia de muestreo',
+    wavHint: 'Con el loop marcado, para tu motor de juego.',
+    mp3Hint: 'El MP3 añade un silencio muy corto al principio: para el loop de un juego, mejor WAV.',
+    places: 'Lugares',
+    /** Las migas de la carpeta actual. */
+    path: 'Ruta',
+    /** La lista de lo que hay en la carpeta actual. */
+    contents: 'Contenido de la carpeta',
+    newFolder: 'Nueva carpeta',
+    newFolderName: 'Nombre de la carpeta',
+    loading: 'Cargando…',
+    empty: 'Esta carpeta está vacía.',
+    web: 'Se guardará en la carpeta de descargas del navegador.',
+    noFolder: 'No se encontró ninguna carpeta donde guardar.',
+    replace: (name: string, folder: string) => `Ya existe «${name}» en ${folder}. ¿Reemplazarlo?`,
+    replaceButton: 'Reemplazar',
+    noPermission:
+      'Pulso8 no tiene permiso para ver esta carpeta. Puedes darlo en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.',
+    listFailed: (reason: string) => `No se pudo abrir la carpeta: ${reason}.`,
+    newFolderFailed: (reason: string) => `No se pudo crear la carpeta: ${reason}.`,
+    failed: (reason: string) => `No se pudo guardar: ${reason}.`,
+    up: 'Subir una carpeta',
+    cancel: 'Cancelar',
+    save: 'Guardar',
+    progress: 'Progreso',
+  },
   /** Nombres de los atajos, según el sistema. */
   shortcuts: {
     toggle: 'Espacio',
