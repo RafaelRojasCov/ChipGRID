@@ -1,6 +1,6 @@
 # Pulso8
 
-Estudio de música de 8 bits para quien hace juegos retro. Se compone con patrones y piano roll, y el sonido sale de un motor que imita el chip de la NES (2A03), no de muestras que lo imitan. El resultado se exporta como WAV con el punto de loop marcado, listo para Unity, Godot o la web.
+Estudio de música de 8 bits para quien hace juegos retro. Se compone con patrones y piano roll, y el sonido sale de un motor que imita el chip de la NES (2A03), no de muestras que lo imitan. El resultado se exporta como WAV con el punto de loop marcado, listo para Unity, Godot o la web, o como MP3.
 
 Funciona como aplicación web y como aplicación de escritorio (Tauri 2). La interfaz está en español.
 
@@ -18,14 +18,16 @@ Es la primera fase, «primer loop»:
 - Salida «Limpio» o «Televisor» (con menos graves, como sonaba en una tele).
 - Deshacer y rehacer, hasta 200 pasos.
 - Guardar y abrir canciones (`.pulso8`) y autoguardado: al volver a abrir la aplicación, la canción sigue donde estaba.
-- Exportar el patrón como WAV de 16 bits a 44,1 o 48 kHz, con el loop marcado (trozo `smpl`) y unido sin cortes.
+- Una ventana de guardado propia de Pulso8, sin el diálogo del sistema. **Guardar como…** (y **Guardar** de una canción que aún no tiene archivo) y **Exportar** la abren con los tres formatos: la canción, un WAV o un MP3. Exportar elige el último audio que se guardó (WAV la primera vez); **Guardar paquete…** de Mis sonidos la abre solo con el paquete. En el escritorio se va a cualquier carpeta (lugares, migas y lista; recuerda la última carpeta de cada tipo), se crean carpetas y se pregunta antes de reemplazar un archivo. En el navegador siempre se descarga. **Guardar** de una canción que ya tiene archivo escribe en él sin abrir nada; guardar un WAV o un MP3 no da la canción por guardada ni cambia su archivo. **Abrir** sigue con el diálogo del sistema.
+- Exportar el patrón como WAV de 16 bits a 44,1 o 48 kHz, con el loop marcado (trozo `smpl`) y unido sin cortes, o como MP3 a 192 kbps, estéreo, a 44,1 o 48 kHz. El MP3 añade un silencio muy corto al principio: para el loop de un juego, mejor WAV.
+- En macOS, la primera vez que la ventana de guardado entra en Escritorio, Documentos, Descargas o un disco externo, el sistema pregunta si Pulso8 puede acceder. Si no se permite, la ventana lo dice; se puede dar más tarde en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.
 - Aplicación de escritorio para macOS, con su menú y la pregunta de guardar al cerrar: con el botón de cerrar, con Cmd+Q y también al salir desde el Dock, al cerrar la sesión o al apagar. En estos dos últimos casos macOS cancela el cierre de sesión o el apagado mientras Pulso8 pregunta, y luego hay que repetirlo.
-- El autoguardado escribe medio segundo después de cada cambio, así que si la aplicación se cierra de golpe se pierde como mucho ese medio segundo. En el escritorio, guardar una canción o un WAV escribe primero una copia al lado y la cambia por el archivo de una vez: un fallo o un corte a mitad deja el archivo anterior intacto.
+- El autoguardado escribe medio segundo después de cada cambio, así que si la aplicación se cierra de golpe se pierde como mucho ese medio segundo. En el escritorio, guardar una canción, un WAV o un MP3 escribe primero una copia al lado y la cambia por el archivo de una vez: un fallo o un corte a mitad deja el archivo anterior intacto.
 
 ## Qué no funciona todavía
 
 - Windows y Linux: **sin probar**. No se ha abierto ni escuchado en ninguno de los dos.
-- Canción completa: ordenar varios patrones en una línea de tiempo, mezclador, editor de sonidos propios, modo libre, samples propios y exportar a OGG (fases siguientes).
+- Canción completa: ordenar varios patrones en una línea de tiempo, mezclador, editor de sonidos propios, modo libre, samples propios y exportar a OGG (fases siguientes). Exportar guarda el patrón elegido, no la canción entera.
 - Instaladores, publicación de la web e idioma inglés.
 - Falta la prueba de escucha del ejemplo y del loop exportado en un motor de juego, y la prueba de los 10 minutos con una persona sin experiencia. Las pruebas automáticas comprueban la señal de audio que produce la aplicación (no una salida de audio real), que el WAV es válido y que no está mudo, pero no sustituyen a un oído.
 - El navegador necesita Web Audio con AudioWorklet. En Safari (la web), el tabulador solo para en los botones si el sistema tiene activado el acceso total al teclado; con Opción + Tab se llega a todos. En la aplicación de macOS el tabulador llega a los botones aunque ese ajuste esté desactivado (comprobado a mano).
@@ -61,7 +63,7 @@ pnpm test                                                   # unidades y compone
 pnpm e2e                                                    # construye y prueba en Chromium y WebKit (Playwright)
 ```
 
-Las pruebas de extremo a extremo cubren el recorrido completo (abrir, oír el ejemplo, hacer un loop, deshacer, guardar, reabrir y exportar, con comprobación de la salida de audio y del WAV), el teclado, axe (contraste AA incluido), el foco visible, el movimiento reducido y el rendimiento del motor (menos del 25 % del tiempo de audio). Usan los navegadores que instala Playwright; con `pnpm exec playwright install chromium webkit` se descargan si faltan. Los resultados van a `e2e-results/`.
+Las pruebas de extremo a extremo cubren el recorrido completo (abrir, oír el ejemplo, hacer un loop, deshacer, guardar, reabrir y exportar, con comprobación de la salida de audio y del WAV), la ventana de guardado (canción, WAV y MP3), el teclado, axe (contraste AA incluido), el foco visible, el movimiento reducido y el rendimiento del motor (menos del 25 % del tiempo de audio). Usan los navegadores que instala Playwright; con `pnpm exec playwright install chromium webkit` se descargan si faltan. Los resultados van a `e2e-results/`.
 
 Para medir sin afirmar nada (fotogramas al arrastrar notas con el patrón sonando): `pnpm e2e:medir`.
 
@@ -88,10 +90,10 @@ En macOS se usa Cmd; en los demás sistemas, Ctrl.
 | `crates/engine/` | El motor: canales del chip, mezcla y filtros, instrumentos, secuenciador. No depende del navegador ni de Tauri. |
 | `crates/engine-wasm/` | Las funciones del motor que se exportan a WebAssembly. |
 | `public/pulso8-worklet.js` | El AudioWorklet que ejecuta el motor en el navegador. |
-| `src/audio/` | Reproductor, carga del motor, render del loop, codificación del WAV y worker de exportación. |
+| `src/audio/` | Reproductor, carga del motor, render del loop, codificación del WAV y del MP3 y worker de exportación. |
 | `src/song/` | La canción: tipos, almacén con deshacer, compilación hacia el motor, presets, escalas, archivo y autoguardado. También los paquetes de sonidos: formato y validación (`pack.ts`) e instalados (`packLibrary.ts`). |
-| `src/platform/` | Archivos y cierre de ventana: `web.ts` (navegador) y `tauri.ts` (escritorio). |
-| `src/ui/` | La interfaz: barra superior, sonidos, patrón (`pattern/`), piano roll (`piano/`), exportar, atajos y tema. |
+| `src/platform/` | Archivos, carpetas y cierre de ventana: `web.ts` (navegador), `tauri.ts` y `tauriFolders.ts` (escritorio). |
+| `src/ui/` | La interfaz: barra superior, sonidos, patrón (`pattern/`), piano roll (`piano/`), ventana de guardado (`save/`), atajos y tema. |
 | `src/i18n/es.ts` | Todos los textos visibles. |
 | `src-tauri/` | La aplicación de escritorio. |
 | `e2e/` | Pruebas de extremo a extremo y medidas. |

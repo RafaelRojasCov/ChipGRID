@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, type TestInfo } from '@playwright/test';
-import { chooseFile, download, listen, loopFrames, openApp, parseWav, test } from './support';
+import { chooseFile, download, listen, loopFrames, openApp, parseWav, saveWindow, test } from './support';
 
 /** Accesibilidad con un navegador de verdad: teclado, axe (incluye contraste AA), foco visible y movimiento reducido. */
 
@@ -148,9 +148,20 @@ test.describe('accesibilidad', () => {
     await page.keyboard.press('Control+Shift+z');
     await expect(cell(page, 'Bombo', 1, 1)).toHaveAccessibleName(/, activado(,|$)/);
 
-    // Guardar con Ctrl+S.
-    const saved = await download(page, () => page.keyboard.press('Control+s'));
+    // Guardar con Ctrl+S: la canción no tiene archivo, se abre la ventana con el foco en Nombre, e
+    // Intro guarda.
+    const saving = saveWindow(page);
+    const saved = await download(page, async () => {
+      await page.keyboard.press('Control+s');
+      await expect(saving.getByRole('textbox', { name: 'Nombre', exact: true })).toBeFocused();
+      await page.keyboard.press('Enter');
+    });
     expect(saved.file.suggestedFilename()).toBe('Bosque.pulso8');
+    await expect(saving).toBeHidden();
+    // Ya tiene archivo: Ctrl+S vuelve a escribirlo (aquí, a descargarlo) sin ventana.
+    const again = await download(page, () => page.keyboard.press('Control+s'));
+    expect(again.file.suggestedFilename()).toBe('Bosque.pulso8');
+    await expect(saving).toBeHidden();
 
     // El menú Archivo, por teclado: se abre, se recorre y Escape devuelve el foco al botón.
     await tabTo(page, 'Archivo');
@@ -163,18 +174,14 @@ test.describe('accesibilidad', () => {
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Archivo' })).toBeFocused();
 
-    // Exportar: Tab hasta el botón, Intro abre, Intro exporta.
+    // Exportar: Tab hasta el botón, Intro abre la ventana con WAV y el foco en Nombre, Intro guarda.
     await tabTo(page, 'Exportar');
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Exportar el loop en WAV' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Exportar' })).toBeFocused();
-    const wav = await download(page, async () => {
-      await page.keyboard.press('Enter');
-      const again = dialog.getByRole('button', { name: 'Guardar' });
-      void again.waitFor({ timeout: 20_000 }).then(() => page.keyboard.press('Enter')).catch(() => {});
-    });
-    await expect(dialog).toBeHidden();
+    await expect(saving).toBeVisible();
+    await expect(saving.getByRole('radio', { name: 'WAV' })).toHaveAttribute('aria-checked', 'true');
+    await expect(saving.getByRole('textbox', { name: 'Nombre', exact: true })).toBeFocused();
+    const wav = await download(page, () => page.keyboard.press('Enter'));
+    await expect(saving).toBeHidden();
     // Al cerrar, el foco vuelve a donde estaba.
     await expect(page.getByRole('button', { name: 'Exportar' })).toBeFocused();
     const info = parseWav(wav.bytes);
@@ -182,7 +189,7 @@ test.describe('accesibilidad', () => {
     expect(info.peak).toBeGreaterThan(0.1);
   });
 
-  test('abrir un archivo por teclado y Escape cierra el diálogo de exportar', async ({ page }) => {
+  test('abrir un archivo por teclado y Escape cierra la ventana de guardado', async ({ page }) => {
     await openApp(page);
     await tabTo(page, 'Archivo');
     await page.keyboard.press('Enter');
@@ -196,7 +203,7 @@ test.describe('accesibilidad', () => {
 
     await tabTo(page, 'Exportar');
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Exportar el loop en WAV' });
+    const dialog = saveWindow(page);
     await expect(dialog).toBeVisible();
     // Mientras está abierto, el foco nunca llega a lo de detrás (al salir del diálogo, un modal nativo
     // lo pasa al navegador y el documento queda sin elemento activo).
@@ -234,20 +241,24 @@ test.describe('accesibilidad', () => {
     await axe(page, info, 'el aviso de archivo dañado');
     await page.getByRole('button', { name: 'Entendido' }).click();
 
-    // Diálogo de exportar: antes de empezar.
+    // La ventana de guardado, desde Exportar (con WAV y sus opciones) y desde Guardar como (canción).
     await page.getByRole('button', { name: 'Exportar' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Exportar el loop en WAV' });
+    const dialog = saveWindow(page);
     await expect(dialog).toBeVisible();
-    await axe(page, info, 'el diálogo de exportar');
+    await axe(page, info, 'la ventana de guardado, al exportar');
+    await dialog.getByRole('radio', { name: 'MP3' }).click();
+    await axe(page, info, 'la ventana de guardado, en MP3');
     await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
 
     // Exportar sin nada que exportar.
     await page.getByRole('button', { name: 'Elegir Melodía' }).click();
     await page.getByRole('button', { name: 'Silenciar Melodía' }).click();
     for (const track of ['Armonía', 'Bajo', 'Ruido', 'Samples']) await page.getByRole('button', { name: `Silenciar ${track}` }).click();
     await page.getByRole('button', { name: 'Exportar' }).click();
-    await expect(page.getByText('No hay nada que exportar').first()).toBeVisible();
-    await axe(page, info, 'el diálogo de exportar sin nada que exportar');
+    await expect(dialog.getByText('Este patrón no tiene ninguna nota que suene', { exact: false })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
+    await axe(page, info, 'la ventana de guardado sin nada que exportar');
     await page.keyboard.press('Escape');
 
     // «¿Guardar los cambios?»: hay cambios y se pide una canción nueva.

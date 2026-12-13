@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
-import { chooseFile, download, listen, openApp, storedAutosave, test } from './support';
+import { chooseFile, download, listen, openApp, saveWindow, storedAutosave, test } from './support';
 
 /**
  * El creador de sonidos de punta a punta: crear y guardar uno de cada tipo, verlo en la
@@ -173,8 +173,16 @@ test.describe('creador de sonidos', () => {
     await form.getByRole('textbox', { name: 'Nombre del paquete' }).fill('Dúo e2e');
     await form.getByRole('textbox', { name: 'Id' }).fill('duo-e2e');
     await form.getByRole('textbox', { name: 'Autor' }).fill('Prueba e2e');
-    const { file, bytes } = await download(page, () => form.getByRole('button', { name: 'Guardar paquete…' }).click());
-    expect(file.suggestedFilename()).toMatch(/\.pulso8pack$/);
+    // La ventana de guardado se abre solo con Paquete, sin selector de formato, y con su nombre.
+    await form.getByRole('button', { name: 'Guardar paquete…' }).click();
+    const saving = saveWindow(page);
+    await expect(saving).toBeVisible();
+    await expect(saving.getByRole('radiogroup', { name: 'Formato' })).toHaveCount(0);
+    await expect(saving.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue('Dúo e2e');
+    await expect(saving.getByText('.pulso8pack', { exact: true })).toBeVisible();
+    const { file, bytes } = await download(page, () => saving.getByRole('button', { name: 'Guardar', exact: true }).click());
+    await expect(saving).toBeHidden();
+    expect(file.suggestedFilename().normalize('NFC')).toBe('Dúo e2e.pulso8pack');
     const pack = JSON.parse(bytes.toString('utf8')) as { id: string; sounds: Array<{ name?: string; instrument?: { name: string } }> };
     expect(pack.id).toBe('duo-e2e');
     expect(pack.sounds).toHaveLength(2);

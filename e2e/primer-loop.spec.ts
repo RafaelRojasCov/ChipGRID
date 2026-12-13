@@ -1,5 +1,5 @@
 import { expect, type Download, type Locator, type Page } from '@playwright/test';
-import { chooseFile, download, listen, loopFrames, openApp, parseWav, playheadX, storedAutosave, test } from './support';
+import { chooseFile, listen, loopFrames, openApp, parseWav, playheadX, saveWindow, saveWith, storedAutosave, test } from './support';
 
 /**
  * Lo que una persona hace en la primera media hora: abre, oye el ejemplo, hace un loop, lo guarda,
@@ -42,21 +42,8 @@ async function newShortPattern(page: Page) {
   await expect(tempo).toHaveValue('120');
 }
 
-/** Pulsa Exportar, elige 44,1 kHz y devuelve el WAV descargado. */
-async function exportWav(page: Page, rate: '44,1 kHz' | '48 kHz' = '44,1 kHz') {
-  await page.getByRole('button', { name: 'Exportar' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Exportar el loop en WAV' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('radio', { name: rate }).click();
-  const result = await download(page, async () => {
-    await dialog.getByRole('button', { name: 'Exportar' }).click();
-    // Si el cálculo tarda más que la activación del clic, el navegador pide otro: «Guardar».
-    const again = dialog.getByRole('button', { name: 'Guardar' });
-    void again.waitFor({ timeout: 20_000 }).then(() => again.click()).catch(() => {});
-  });
-  await expect(dialog).toBeHidden();
-  return result;
-}
+/** Pulsa Exportar, elige WAV a esa frecuencia y devuelve el WAV descargado. */
+const exportWav = (page: Page, rate: '44,1 kHz' | '48 kHz' = '44,1 kHz') => saveWith(page, { via: 'Exportar', format: 'WAV', rate });
 
 test.describe('el recorrido del primer loop', () => {
   test('abrir, oír el ejemplo, hacer un loop, deshacer, guardar, reabrir y exportar', async ({ page, browserName }, info) => {
@@ -100,11 +87,12 @@ test.describe('el recorrido del primer loop', () => {
     expect(await listen(page, 1500), 'el loop nuevo suena').toBeGreaterThan(SOUND);
     await stop(page).click();
 
-    // 5. Guardar: el navegador baja un archivo con el nombre de la canción.
+    // 5. Guardar: la canción aún no tiene archivo, así que se abre la ventana con la canción elegida
+    // y su nombre; el navegador baja el archivo.
     const title = page.getByRole('textbox', { name: 'Nombre de la canción' });
     await title.fill('Prueba loop');
     await title.press('Enter');
-    const saved = await download(page, () => menuItem(page, 'Guardar'));
+    const saved = await saveWith(page, { via: 'Guardar' });
     expect(fileName(saved.file)).toBe('Prueba loop.pulso8');
     const savedSong = JSON.parse(saved.bytes.toString('utf8'));
     expect(savedSong.title).toBe('Prueba loop');
@@ -130,10 +118,13 @@ test.describe('el recorrido del primer loop', () => {
     await expect(step(page, 'Bombo', 2, 9)).toHaveAccessibleName(ON);
     await expect(page.getByRole('img', { name: 'Cambios sin guardar' })).toBeHidden();
 
-    // 7. Exportar: dos compases a 120 son 4 s exactos.
+    // 7. Exportar: la ventana se abre con WAV y el nombre de la canción y el patrón; dos compases a
+    // 120 son 4 s exactos.
     await page.getByRole('button', { name: 'Exportar' }).click();
-    await expect(page.getByRole('dialog', { name: 'Exportar el loop en WAV' })).toContainText('«Patrón 1» · 2 compases · 4,0 s');
-    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(saveWindow(page).getByRole('radio', { name: 'WAV' })).toHaveAttribute('aria-checked', 'true');
+    await expect(saveWindow(page).getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue('Prueba loop - Patrón 1');
+    await saveWindow(page).getByRole('button', { name: 'Cancelar' }).click();
+    await expect(saveWindow(page)).toBeHidden();
     const wav = await exportWav(page);
     expect(fileName(wav.file)).toBe('Prueba loop - Patrón 1.wav');
     const info44 = parseWav(wav.bytes);
