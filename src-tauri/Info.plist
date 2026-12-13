@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>Para guardar tus canciones y audios donde elijas.</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>Para guardar tus canciones y audios donde elijas.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>Para guardar tus canciones y audios donde elijas.</string>
+  <key>NSRemovableVolumesUsageDescription</key>
+  <string>Para guardar tus canciones y audios donde elijas.</string>
+  <key>NSNetworkVolumesUsageDescription</key>
+  <string>Para guardar tus canciones y audios donde elijas.</string>
+</dict>
+</plist>
