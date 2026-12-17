@@ -7,14 +7,37 @@ import { runSupportAction } from './actions';
 import type { SupportAction } from './links';
 
 export const DISMISSED_KEY = 'pulso8.supportDismissed';
-const DELAY_MS = 2000;
+export const LAST_SHOWN_KEY = 'pulso8.supportLastShown';
+/** The popup waits for 5 to 10 minutes of use, so it never interrupts the first minutes. */
+export const MIN_DELAY_MS = 5 * 60_000;
+export const MAX_DELAY_MS = 10 * 60_000;
+/** If another dialog is open when the time comes, look again after this long. */
+const RETRY_MS = 30_000;
 
-function isDismissed(): boolean {
+const read = (key: string): string | null => {
   try {
-    return globalThis.localStorage?.getItem(DISMISSED_KEY) === '1';
+    return globalThis.localStorage?.getItem(key) ?? null;
   } catch {
-    return false;
+    return null;
   }
+};
+const write = (key: string, value: string) => {
+  try {
+    globalThis.localStorage?.setItem(key, value);
+  } catch {
+    // Not being able to remember it is not worth a failure.
+  }
+};
+
+/** Local calendar day, `2026-12-17`. */
+export function dayOf(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Not if the user asked never to see it, nor if it already appeared today. */
+export function isDue(now: Date): boolean {
+  return read(DISMISSED_KEY) !== '1' && read(LAST_SHOWN_KEY) !== dayOf(now);
 }
 
 const ACTIONS: readonly { action: SupportAction; icon: LucideIcon }[] = [
@@ -24,8 +47,8 @@ const ACTIONS: readonly { action: SupportAction; icon: LucideIcon }[] = [
 ];
 
 /**
- * The welcome popup with the ways to support the project, opened once shortly after launch unless
- * the user chose not to see it again. Also listens for the native Help menu of the desktop app.
+ * The welcome popup with the ways to support the project, opened after 5 to 10 minutes of use, at most
+ * once a day, unless the user chose not to see it again. Also listens for the native Help menu of the desktop app.
  */
 export function SupportDialog() {
   const [open, setOpen] = useState(false);
@@ -35,11 +58,20 @@ export function SupportDialog() {
   const bodyId = useId();
 
   useEffect(() => {
-    if (isDismissed()) return;
-    const timer = setTimeout(() => {
+    if (!isDue(new Date())) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const attempt = () => {
+      // The day may have changed, or another window may have shown it, while this one was open.
+      if (!isDue(new Date())) return;
       // Never on top of another modal (an unsaved-changes question, say).
-      if (!document.querySelector('dialog[open]')) setOpen(true);
-    }, DELAY_MS);
+      if (document.querySelector('dialog[open]')) {
+        timer = setTimeout(attempt, RETRY_MS);
+        return;
+      }
+      write(LAST_SHOWN_KEY, dayOf(new Date()));
+      setOpen(true);
+    };
+    timer = setTimeout(attempt, MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS));
     return () => clearTimeout(timer);
   }, []);
 
@@ -74,13 +106,7 @@ export function SupportDialog() {
   }, [open]);
 
   const close = () => {
-    if (never) {
-      try {
-        globalThis.localStorage?.setItem(DISMISSED_KEY, '1');
-      } catch {
-        // Not being able to remember it is not worth a failure.
-      }
-    }
+    if (never) write(DISMISSED_KEY, '1');
     setOpen(false);
   };
 

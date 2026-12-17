@@ -104,7 +104,7 @@ Las pruebas end-to-end cubren el flujo completo (abrir, reproducir, hacer un loo
 
 El menú **Ayuda** ofrece tres opciones: dar una estrella al proyecto en GitHub, enviar comentarios y reportar un problema. Las dos últimas abren un formulario de issue de GitHub prellenado (etiquetas `feedback` o `bug`, más `from-app`) que indica que viene de la app, con la plataforma y la versión del sistema operativo. Nunca incluye datos de tus canciones.
 
-Un popup en la primera ejecución apunta a estas opciones. Puedes descartarlo con "No volver a mostrar"; las opciones siempre siguen disponibles en Ayuda.
+Un popup apunta a estas opciones tras 5 a 10 minutos de uso, como máximo una vez al día. Puedes descartarlo para siempre con "No volver a mostrar"; las opciones siempre siguen disponibles en Ayuda.
 
 ## Atajos de teclado
 

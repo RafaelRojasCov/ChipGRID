@@ -104,7 +104,7 @@ End-to-end tests cover the full flow (open, play, make a loop, undo, save, reope
 
 The **Help** menu offers three options: star the project on GitHub, send feedback and report an issue. The last two open a prefilled GitHub issue form (labels `feedback` or `bug`, plus `from-app`) that states it comes from the app, with the platform and OS version. Never any song data.
 
-A popup on first run points to these options. Dismiss it with "Don't show again"; the options always stay in Help.
+A popup points to these options after 5 to 10 minutes of use, at most once a day. Dismiss it for good with "Don't show again"; the options always stay in Help.
 
 ## Keyboard shortcuts
 
