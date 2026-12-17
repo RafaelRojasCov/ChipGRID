@@ -1,105 +1,145 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="Pulso8 logo" width="96" height="96">
+
 # Pulso8
 
-Estudio de música de 8 bits para quien hace juegos retro. Se compone con patrones y piano roll, y el sonido sale de un motor que imita el chip de la NES (2A03), no de muestras que lo imitan. El resultado se exporta como WAV con el punto de loop marcado, listo para Unity, Godot o la web, o como MP3.
+**An 8-bit music studio for retro game makers.**
 
-Funciona como aplicación web y como aplicación de escritorio (Tauri 2). La interfaz está en español.
+Compose with patterns and a piano roll, powered by a real NES-style sound engine.<br>
+Export seamless WAV loops, ready for Unity, Godot or the web.
 
-## Qué funciona hoy
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-6ee7b7.svg)](LICENSE)
+![Engine: Rust](https://img.shields.io/badge/engine-Rust%20%2B%20WebAssembly-5bb8f0.svg)
+![App: Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-c4a1f5.svg)
+![Status: early](https://img.shields.io/badge/status-early-fbbf24.svg)
 
-Es la primera fase, «primer loop»:
+[Website](https://rafaelrojascov.github.io/Pulso8/) · [Quick start](#quick-start) · [Sound packs](docs/paquetes-de-sonidos.md) · [Report a bug](https://github.com/RafaelRojasCov/Pulso8/issues)
 
-- Motor de audio propio en Rust, compilado a WebAssembly para el navegador y el escritorio: dos pulsos, triángulo, ruido y DPCM, con instrumentos de secuencias a 60 Hz.
-- Cinco pistas fijas (melodía, armonía, bajo, ruido y samples) con una nota a la vez por pista.
-- Volumen de cada pista, de 0 a 100 %, con un mando junto a su nombre: se arrastra, se gira con la rueda o se mueve con el teclado, y vale igual al reproducir, al escuchar un sonido y al exportar.
-- Patrones de 1 a 16 compases, en 3/4 o 4/4, de 60 a 240 de tempo, con escala elegida (el piano atenúa las notas que no son de la escala).
-- Cuadrícula de pasos y piano roll, con velocidad de cada nota, zoom y edición con ratón o teclado.
-- Biblioteca de sonidos originales (melodías, bajos, arpegios, batería y efectos) que se sueltan sobre una pista.
-- Paquetes de sonidos (`.pulso8pack`): se instalan desde la biblioteca o arrastrándolos sobre ella, y añaden sonidos a la biblioteca. Son solo datos, se comprueban enteros al instalarlos y siguen instalados al volver a abrir. Las canciones guardan una copia de lo que usan, así que suenan igual sin el paquete. Cómo hacer uno: [`docs/paquetes-de-sonidos.md`](docs/paquetes-de-sonidos.md); hay un ejemplo en [`examples/`](examples/), junto a «Aventura» (`Aventura.pulso8`), una canción de ejemplo de ocho compases. El **Creador de sonidos** (**Nuevo sonido**) crea sonidos propios de cualquier tipo sin escribir JSON, los guarda en **Mis sonidos** y los exporta como paquete.
-- Salida «Limpio» o «Televisor» (con menos graves, como sonaba en una tele).
-- Deshacer y rehacer, hasta 200 pasos.
-- Guardar y abrir canciones (`.pulso8`) y autoguardado: al volver a abrir la aplicación, la canción sigue donde estaba.
-- Una ventana de guardado propia de Pulso8, sin el diálogo del sistema. **Guardar como…** (y **Guardar** de una canción que aún no tiene archivo) y **Exportar** la abren con los tres formatos: la canción, un WAV o un MP3. Exportar elige el último audio que se guardó (WAV la primera vez); **Guardar paquete…** de Mis sonidos la abre solo con el paquete. En el escritorio se va a cualquier carpeta (lugares, migas y lista; recuerda la última carpeta de cada tipo), se crean carpetas y se pregunta antes de reemplazar un archivo. En el navegador siempre se descarga. **Guardar** de una canción que ya tiene archivo escribe en él sin abrir nada; guardar un WAV o un MP3 no da la canción por guardada ni cambia su archivo. **Abrir** sigue con el diálogo del sistema.
-- Exportar el patrón como WAV de 16 bits a 44,1 o 48 kHz, con el loop marcado (trozo `smpl`) y unido sin cortes, o como MP3 a 192 kbps, estéreo, a 44,1 o 48 kHz. El MP3 añade un silencio muy corto al principio: para el loop de un juego, mejor WAV.
-- En macOS, la primera vez que la ventana de guardado entra en Escritorio, Documentos, Descargas o un disco externo, el sistema pregunta si Pulso8 puede acceder. Si no se permite, la ventana lo dice; se puede dar más tarde en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.
-- Aplicación de escritorio para macOS, con su menú y la pregunta de guardar al cerrar: con el botón de cerrar, con Cmd+Q y también al salir desde el Dock, al cerrar la sesión o al apagar. En estos dos últimos casos macOS cancela el cierre de sesión o el apagado mientras Pulso8 pregunta, y luego hay que repetirlo.
-- El autoguardado escribe medio segundo después de cada cambio, así que si la aplicación se cierra de golpe se pierde como mucho ese medio segundo. En el escritorio, guardar una canción, un WAV o un MP3 escribe primero una copia al lado y la cambia por el archivo de una vez: un fallo o un corte a mitad deja el archivo anterior intacto.
+<img src="docs/assets/screenshot.webp" alt="The Pulso8 window: pattern grid above a piano roll" width="900">
 
-## Qué no funciona todavía
+</div>
 
-- Windows y Linux: **sin probar**. No se ha abierto ni escuchado en ninguno de los dos.
-- Canción completa: ordenar varios patrones en una línea de tiempo, mezclador, editor de sonidos propios, modo libre, samples propios y exportar a OGG (fases siguientes). Exportar guarda el patrón elegido, no la canción entera.
-- Instaladores, publicación de la web e idioma inglés.
-- Falta la prueba de escucha del ejemplo y del loop exportado en un motor de juego, y la prueba de los 10 minutos con una persona sin experiencia. Las pruebas automáticas comprueban la señal de audio que produce la aplicación (no una salida de audio real), que el WAV es válido y que no está mudo, pero no sustituyen a un oído.
-- El navegador necesita Web Audio con AudioWorklet. En Safari (la web), el tabulador solo para en los botones si el sistema tiene activado el acceso total al teclado; con Opción + Tab se llega a todos. En la aplicación de macOS el tabulador llega a los botones aunque ese ajuste esté desactivado (comprobado a mano).
+> [!NOTE]
+> The interface is currently in **Spanish**. An English UI is on the roadmap. Code, comments and docs are in English.
 
-## Cómo se usa
+## Why Pulso8
 
-Se necesita Node 22, pnpm 9 y Rust estable con el objetivo `wasm32-unknown-unknown` (`rustup target add wasm32-unknown-unknown`).
+Most chiptune tools either play samples that imitate a console or expose every register of a chip. Pulso8 sits in between: its own audio engine models the NES sound chip (2A03), so it sounds like the hardware, while the interface stays about writing music, not about registers.
+
+- **A real chip model**, not samples: two pulse channels, triangle, noise and DPCM, with 60 Hz envelope sequences.
+- **Made for games**: export a loop with the loop point marked in the WAV (`smpl` chunk) and joined without a click.
+- **Runs anywhere**: the same app works in the browser and as a desktop app.
+- **Shareable sounds**: sound packs are plain data, never code.
+
+## Features
+
+- Rust audio engine compiled to WebAssembly, with no external dependencies.
+- Five fixed tracks (melody, harmony, bass, noise, samples), one note at a time each, like the hardware.
+- Patterns of 1 to 16 bars, 3/4 or 4/4, 60 to 240 BPM, with scale hints on the piano roll.
+- Step grid and piano roll with per-note velocity, zoom, and mouse or keyboard editing.
+- Per-track volume, applied identically when playing, previewing and exporting.
+- Library of original sounds (leads, basses, arpeggios, drums, effects) and a **sound creator** for your own.
+- Sound packs (`.pulso8pack`): validated on install, persisted, and embedded in songs so they sound the same without the pack. See [the format](docs/paquetes-de-sonidos.md).
+- "Clean" or "TV" output (less bass, like an old television).
+- Undo and redo up to 200 steps, autosave, and `.pulso8` song files.
+- Export as 16-bit WAV (44.1 or 48 kHz, with loop point) or 192 kbps MP3. For a game loop, prefer WAV: MP3 adds a tiny leading silence.
+- Desktop app for macOS with native menu and a save prompt on close.
+- Accessible: full keyboard support, visible focus, reduced motion, checked with axe.
+
+### Not yet
+
+- Windows and Linux builds (never opened or listened to there).
+- Full songs: a timeline of patterns, a mixer, OGG export. Exporting saves the selected pattern, not the whole song.
+- Custom samples and a free-form mode.
+- Installers and a hosted web version.
+- Listening tests in a real game engine.
+
+## Quick start
+
+Requirements: [Node](https://nodejs.org) 22, [pnpm](https://pnpm.io) 9 and stable [Rust](https://rustup.rs) with the WebAssembly target.
 
 ```sh
+rustup target add wasm32-unknown-unknown
+git clone https://github.com/RafaelRojasCov/Pulso8.git
+cd Pulso8
 pnpm install
-pnpm dev          # compila el motor y abre el servidor de desarrollo en http://localhost:1420
+pnpm dev
 ```
 
-Para usarlo en escritorio, en desarrollo: `pnpm tauri dev`.
+This builds the engine and serves the app at <http://localhost:1420>. It opens with "Bosque", a demo song: press <kbd>Space</kbd> to play.
 
-La aplicación arranca con «Bosque», una canción de ejemplo. Pulsa Espacio para oírla; otra vez Espacio la pausa y vuelve a seguir desde donde estaba, y Mayús + Espacio la para y vuelve al principio. El cabezal se mueve a mano: arrastra su asa, o haz clic en la regla de compases (arriba de la cuadrícula y del piano roll). Se ajusta a los pasos, con Alt al tick; parado queda en pausa en ese punto, y sonando salta al soltar. Con el asa enfocada, las flechas mueven un paso, Mayús + flechas un compás, y Inicio y Fin van a los extremos.
-
-## Cómo se construye
+For the desktop app in development:
 
 ```sh
-pnpm build                          # la web, en dist/
-pnpm tauri build --bundles app      # la aplicación de macOS (release), en target/release/bundle/macos/
+pnpm tauri dev
 ```
 
-`pnpm build` compila antes el motor a WebAssembly (`scripts/build-wasm.sh`) y comprueba los tipos.
+Try the example song and sound pack from [`examples/`](examples/) with **Open** and the sound library.
 
-## Cómo se prueba
+## Building
 
 ```sh
-cargo test --workspace                                      # el motor
+pnpm build                          # web app in dist/
+pnpm tauri build --bundles app      # macOS app in target/release/bundle/macos/
+```
+
+`pnpm build` compiles the engine to WebAssembly first and type-checks.
+
+## Testing
+
+```sh
+cargo test --workspace                                      # engine
 cargo clippy --workspace --all-targets -- -D warnings
-pnpm test                                                   # unidades y componentes (Vitest)
-pnpm e2e                                                    # construye y prueba en Chromium y WebKit (Playwright)
+pnpm test                                                   # unit and component tests (Vitest)
+pnpm e2e                                                    # Chromium and WebKit (Playwright)
 ```
 
-Las pruebas de extremo a extremo cubren el recorrido completo (abrir, oír el ejemplo, hacer un loop, deshacer, guardar, reabrir y exportar, con comprobación de la salida de audio y del WAV), la ventana de guardado (canción, WAV y MP3), el teclado, axe (contraste AA incluido), el foco visible, el movimiento reducido y el rendimiento del motor (menos del 25 % del tiempo de audio). Usan los navegadores que instala Playwright; con `pnpm exec playwright install chromium webkit` se descargan si faltan. Los resultados van a `e2e-results/`.
+End-to-end tests cover the full flow (open, play, make a loop, undo, save, reopen, export with audio and WAV checks), the save dialog, keyboard use, axe accessibility, focus, reduced motion and engine performance. If browsers are missing: `pnpm exec playwright install chromium webkit`. Results go to `e2e-results/`.
 
-Para medir sin afirmar nada (fotogramas al arrastrar notas con el patrón sonando): `pnpm e2e:medir`.
+## Keyboard shortcuts
 
-## Atajos
+Use <kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> elsewhere.
 
-En macOS se usa Cmd; en los demás sistemas, Ctrl.
-
-| Acción | Tecla |
+| Action | Keys |
 |---|---|
-| Reproducir o detener | Espacio |
-| Tocar notas con el teclado | Filas Z–M y Q–P, como en un teclado de piano |
-| Deshacer / rehacer | Cmd o Ctrl + Z / con Mayús |
-| Guardar / guardar como | Cmd o Ctrl + S / con Mayús |
-| Abrir | Cmd o Ctrl + O |
-| Poner o quitar un paso | Clic, o Intro con el foco en el paso; arrastrar pinta |
-| En el piano roll: poner / mover / borrar nota | Clic / arrastrar / clic derecho o Supr |
-| En el piano roll: recorrer notas | Flechas o tabulador; con notas elegidas, las flechas las mueven |
-| En el piano roll: dejar de elegir | Escape |
+| Play or pause | <kbd>Space</kbd> |
+| Stop and rewind | <kbd>Shift</kbd> + <kbd>Space</kbd> |
+| Play notes with the keyboard | Rows <kbd>Z</kbd>–<kbd>M</kbd> and <kbd>Q</kbd>–<kbd>P</kbd> |
+| Undo / redo | <kbd>Cmd</kbd> + <kbd>Z</kbd> / with <kbd>Shift</kbd> |
+| Save / save as | <kbd>Cmd</kbd> + <kbd>S</kbd> / with <kbd>Shift</kbd> |
+| Open | <kbd>Cmd</kbd> + <kbd>O</kbd> |
+| Toggle a step | Click, or <kbd>Enter</kbd> on a focused step; drag to paint |
+| Piano roll: add / move / delete a note | Click / drag / right-click or <kbd>Del</kbd> |
 
-## Mapa del código
+## Project layout
 
-| Ruta | Qué hay |
+| Path | Contents |
 |---|---|
-| `crates/engine/` | El motor: canales del chip, mezcla y filtros, instrumentos, secuenciador. No depende del navegador ni de Tauri. |
-| `crates/engine-wasm/` | Las funciones del motor que se exportan a WebAssembly. |
-| `public/pulso8-worklet.js` | El AudioWorklet que ejecuta el motor en el navegador. |
-| `src/audio/` | Reproductor, carga del motor, render del loop, codificación del WAV y del MP3 y worker de exportación. |
-| `src/song/` | La canción: tipos, almacén con deshacer, compilación hacia el motor, presets, escalas, archivo y autoguardado. También los paquetes de sonidos: formato y validación (`pack.ts`) e instalados (`packLibrary.ts`). |
-| `src/platform/` | Archivos, carpetas y cierre de ventana: `web.ts` (navegador), `tauri.ts` y `tauriFolders.ts` (escritorio). |
-| `src/ui/` | La interfaz: barra superior, sonidos, patrón (`pattern/`), piano roll (`piano/`), ventana de guardado (`save/`), atajos y tema. |
-| `src/i18n/es.ts` | Todos los textos visibles. |
-| `src-tauri/` | La aplicación de escritorio. |
-| `e2e/` | Pruebas de extremo a extremo y medidas. |
-| `examples/` | Un paquete de sonidos de ejemplo y «Aventura», una canción de ejemplo para abrir con **Abrir**. |
-| `docs/superpowers/` | Diseño y plan de trabajo. |
+| `crates/engine/` | The sound engine: chip channels, mixing and filters, instruments, sequencer. No browser or Tauri dependency. |
+| `crates/engine-wasm/` | The engine's WebAssembly exports. |
+| `public/pulso8-worklet.js` | The AudioWorklet that runs the engine in the browser. |
+| `src/audio/` | Player, engine loading, loop rendering, WAV and MP3 encoding, export worker. |
+| `src/song/` | Song types, undo store, compilation to the engine, presets, scales, files, autosave and sound packs. |
+| `src/platform/` | Files, folders and window close: `web.ts` for the browser, `tauri.ts` for desktop. |
+| `src/ui/` | Top bar, sounds, pattern grid, piano roll, save dialog, shortcuts, theme. |
+| `src/i18n/es.ts` | Every visible string. |
+| `src-tauri/` | The desktop app. |
+| `e2e/` | End-to-end tests and measurements. |
+| `examples/` | An example sound pack and "Aventura", an eight-bar example song. |
+| `docs/` | The project website and the sound pack format. |
 
-## Licencia
+## Contributing
 
-Pulso8 es software libre: puedes redistribuirlo y modificarlo según los términos de la GNU Affero General Public License, versión 3 o (a tu elección) cualquier versión posterior (`AGPL-3.0-or-later`); ver [`LICENSE`](LICENSE). Copyright © 2026 Los autores de Pulso8. Las dependencias y la tipografía tienen sus propias licencias, que se listan en [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+Contributions are welcome: bug reports, sound packs, engine work, translations (the UI strings all live in `src/i18n/`), and testing on Windows and Linux.
+
+1. Open an issue to discuss larger changes first.
+2. Fork, create a branch and make your change.
+3. Run the checks from [Testing](#testing) that apply to it.
+4. Open a pull request against `main`.
+
+## License
+
+Pulso8 is free software under the [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`). Copyright © 2026 The Pulso8 authors.
+
+Dependencies and the typeface have their own licenses, listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
