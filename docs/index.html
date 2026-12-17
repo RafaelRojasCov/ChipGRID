@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso8 — an 8-bit music studio for retro game makers</title>
+<meta name="description" content="Pulso8 is a free, open source chiptune studio. A real NES-style sound engine, patterns and a piano roll, and loop-ready WAV export for Unity, Godot and the web.">
+<meta property="og:title" content="Pulso8 — an 8-bit music studio">
+<meta property="og:description" content="Free, open source chiptune studio with a NES-style sound engine and loop-ready WAV export.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/screenshot.webp">
+<meta name="theme-color" content="#1b172b">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: "Atkinson";
+  src: url("assets/atkinson.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --bg: #130f20;
+  --bg-2: #1b172b;
+  --panel: #231e38;
+  --line: #342d52;
+  --text: #ece9f7;
+  --muted: #a39ec0;
+  --mint: #6ee7b7;
+  --blue: #5bb8f0;
+  --lilac: #c4a1f5;
+  --pink: #f27a9f;
+  --yellow: #fbbf24;
+  --radius: 14px;
+  --max: 1120px;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Atkinson", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+.wrap { width: min(var(--max), 100% - 48px); margin-inline: auto; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 6px; }
+
+/* Nav */
+header.nav { position: sticky; top: 0; z-index: 10; background: rgba(19,15,32,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; text-decoration: none; letter-spacing: .02em; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.nav ul { display: flex; gap: 28px; list-style: none; padding: 0; align-items: center; }
+.nav ul a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem; }
+.nav ul a:hover { color: var(--text); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 2px solid transparent; transition: transform .12s, background .12s, border-color .12s; font-size: 1rem; }
+.btn:hover { transform: translateY(-2px); }
+.btn.primary { background: var(--yellow); color: #231a00; }
+.btn.primary:hover { background: #ffd05a; }
+.btn.ghost { border-color: var(--line); color: var(--text); background: transparent; }
+.btn.ghost:hover { border-color: var(--mint); }
+.btn.small { padding: 8px 16px; font-size: .9rem; }
+
+/* Hero */
+.hero { position: relative; padding: 88px 0 40px; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(110,231,183,.14), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 85% 20%, rgba(196,161,245,.12), transparent 70%);
+}
+.hero .wrap { position: relative; z-index: 1; text-align: center; }
+.eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mint); border: 1px solid var(--line); background: var(--panel); padding: 6px 14px; border-radius: 999px; }
+.eyebrow i { width: 8px; height: 8px; background: var(--mint); display: inline-block; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+h1 { font-size: clamp(2.5rem, 6.5vw, 4.75rem); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0 auto 20px; max-width: 14ch; }
+h1 em { font-style: normal; color: var(--mint); }
+.lead { font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--muted); max-width: 60ch; margin: 0 auto 32px; }
+.cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* Pulse wave divider */
+.wave { height: 28px; margin: 56px 0 0; }
+.wave svg { width: 100%; height: 28px; display: block; }
+.wave path { stroke: var(--mint); stroke-width: 3; fill: none; vector-effect: non-scaling-stroke; }
+
+/* Screenshot */
+.shot { margin-top: 24px; position: relative; }
+.shot figure { margin: 0 auto; max-width: 1040px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--panel);
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03); }
+.shot img { width: 100%; height: auto; }
+
+/* Sections */
+section { padding: 96px 0 0; }
+.kicker { color: var(--mint); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing: -.01em; margin: 10px 0 14px; font-weight: 800; max-width: 22ch; }
+.sub { color: var(--muted); max-width: 62ch; font-size: 1.1rem; }
+
+/* Channels */
+.channels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 40px; }
+.chan { background: color-mix(in srgb, var(--c) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); border-radius: var(--radius); padding: 20px 18px; position: relative; overflow: hidden; }
+.chan h3 { font-size: 1.05rem; color: var(--c); margin-bottom: 4px; }
+.chan p { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.chan svg { width: 100%; height: 34px; margin: 10px 0; }
+.chan path { stroke: var(--c); stroke-width: 2.5; fill: none; vector-effect: non-scaling-stroke; }
+
+/* Features */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--mint); transform: translateY(-3px); }
+.ico { width: 40px; height: 40px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; margin-bottom: 18px; }
+.ico b { background: var(--line); border-radius: 1px; }
+.ico b.on { background: var(--c, var(--mint)); }
+.card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: .98rem; }
+
+/* Listen */
+.listen { margin-top: 44px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; background: linear-gradient(135deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: 20px; padding: 36px; }
+.steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
+.steps i { aspect-ratio: 1; border-radius: 4px; background: #2b2545; display: block; }
+.steps i.k { background: var(--pink); } .steps i.s { background: var(--lilac); } .steps i.h { background: #7a64b0; }
+.listen audio { width: 100%; margin-top: 18px; color-scheme: dark; }
+.listen h3 { font-size: 1.5rem; margin-bottom: 8px; }
+.listen p { color: var(--muted); }
+
+/* Code */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 40px; }
+pre { background: #0d0a18; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; overflow-x: auto; font: 500 .92rem/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #d8d4ee; }
+pre .c { color: #8f8ab3; } pre .p { color: var(--mint); user-select: none; }
+.two h3 { margin-bottom: 12px; font-size: 1.1rem; }
+.note { color: var(--muted); font-size: .92rem; margin-top: 10px; }
+code.i { background: var(--panel); border: 1px solid var(--line); padding: 1px 7px; border-radius: 6px; font-size: .9em; }
+
+/* Status */
+.status { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 40px; }
+.status .card:hover { transform: none; }
+.status ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+.status li { padding-left: 26px; position: relative; color: var(--muted); font-size: .98rem; }
+.status li::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; background: var(--mint); }
+.status .todo li::before { background: transparent; border: 2px solid var(--yellow); }
+.status h3 { margin-bottom: 14px; }
+
+/* Final CTA + footer */
+.final { text-align: center; padding: 110px 0 80px; }
+.final h2 { margin-inline: auto; max-width: 18ch; }
+.final .cta { margin-top: 28px; }
+footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: .92rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; }
+footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
+footer a { text-decoration: none; } footer a:hover { color: var(--text); text-decoration: underline; }
+
+@media (max-width: 980px) {
+  .channels { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .listen, .two, .status { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nav ul li:not(:last-child) { display: none; }
+  .grid, .channels { grid-template-columns: 1fr; }
+  section { padding-top: 72px; }
+  .listen { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="30" height="30">Pulso8</a>
+    <ul>
+      <li><a href="#engine">Engine</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#listen">Listen</a></li>
+      <li><a href="#start">Get started</a></li>
+      <li><a class="btn ghost small" href="https://github.com/RafaelRojasCov/Pulso8">GitHub</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Make <em>8-bit</em> music that actually sounds 8-bit.</h1>
+      <p class="lead">Pulso8 is a free, open source chiptune studio for retro game makers. Compose with patterns and a piano roll, powered by a real NES-style sound engine. Export a seamless loop, ready for Unity, Godot or the web.</p>
+      <div class="cta">
+        <a class="btn primary" href="#start">Get started</a>
+        <a class="btn ghost" href="https://github.com/RafaelRojasCov/Pulso8">View on GitHub</a>
+      </div>
+
+      <div class="wave" aria-hidden="true">
+        <svg viewBox="0 0 1000 28" preserveAspectRatio="none"><path d="M0 24H60V4H120V24H180V4H240V24H300V4H360V24H420V4H480V24H540V4H600V24H660V4H720V24H780V4H840V24H900V4H960V24H1000"/></svg>
+      </div>
+
+      <div class="shot">
+        <figure>
+          <img src="assets/screenshot.webp" width="2000" height="1297" alt="The Pulso8 window: a pattern grid with melody, harmony, bass, noise and sample tracks above a piano roll." fetchpriority="high">
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <section id="engine">
+    <div class="wrap">
+      <h2>Not samples pretending to be a chip. The chip.</h2>
+      <p class="sub">Pulso8 runs its own audio engine written in Rust that models the NES sound chip (2A03), compiled to WebAssembly for the browser and the desktop app. Five fixed tracks, one note at a time each, just like the hardware.</p>
+      <div class="channels">
+        <div class="chan" style="--c:var(--blue)"><h3>Melody</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 30H12V4H36V30H48V4H72V30H84V4H100"/></svg><p>Pulse wave with duty cycle, sweeps and 60 Hz envelopes.</p></div>
+        <div class="chan" style="--c:var(--lilac)"><h3>Harmony</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 30H8V4H16V30H32V4H40V30H56V4H64V30H80V4H88V30H100"/></svg><p>A second pulse channel for counter-melodies and fast arpeggios.</p></div>
+        <div class="chan" style="--c:var(--mint)"><h3>Bass</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 30L12 18L24 6L36 18L48 30L60 18L72 6L84 18L100 30"/></svg><p>The stepped triangle wave that gives chiptune its low end.</p></div>
+        <div class="chan" style="--c:var(--yellow)"><h3>Noise</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 20L6 8L12 26L20 12L26 30L34 6L42 22L48 10L58 28L66 8L74 24L82 12L90 30L100 14"/></svg><p>Snares, hi-hats and wind from the chip's noise generator.</p></div>
+        <div class="chan" style="--c:var(--pink)"><h3>Samples</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 17L10 17L14 4L22 30L30 8L38 26L50 17L64 17L70 10L78 24L86 14L100 17"/></svg><p>DPCM for kicks and short voice hits, up to one second.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Everything for a game loop, nothing you don't need.</h2>
+      <div class="grid">
+        <article class="card" style="--c:var(--blue)"><div class="ico" aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b></div><h3>Patterns &amp; piano roll</h3><p>A step grid and a piano roll side by side. Patterns of 1 to 16 bars in 3/4 or 4/4, 60 to 240 BPM, with scale hints on the keys.</p></article>
+        <article class="card" style="--c:var(--yellow)"><div class="ico" aria-hidden="true"><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b></div><h3>Loop-ready export</h3><p>WAV at 16-bit, 44.1 or 48 kHz with the loop point marked in an <code class="i">smpl</code> chunk and joined without a click. MP3 at 192 kbps too.</p></article>
+        <article class="card" style="--c:var(--pink)"><div class="ico" aria-hidden="true"><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b></div><h3>Sound library</h3><p>Original leads, basses, arpeggios, drums and effects to drop on any track. Build your own in the sound creator, no JSON needed.</p></article>
+        <article class="card" style="--c:var(--lilac)"><div class="ico" aria-hidden="true"><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b></div><h3>Sound packs</h3><p>Share sounds as <code class="i">.pulso8pack</code> files: plain data, never code, fully validated on install. Songs embed what they use, so they sound the same without the pack.</p></article>
+        <article class="card" style="--c:var(--mint)"><div class="ico" aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b class="on"></b></div><h3>Web and desktop</h3><p>The same app runs in the browser and as a Tauri 2 desktop app for macOS. Autosave, undo up to 200 steps, safe atomic file writes.</p></article>
+        <article class="card" style="--c:var(--blue)"><div class="ico" aria-hidden="true"><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b></div><h3>Accessible by design</h3><p>Full keyboard control, visible focus, reduced-motion support and an Atkinson Hyperlegible typeface. Tested with axe, contrast AA included.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="listen">
+    <div class="wrap">
+      <h2>Hear what the engine sounds like.</h2>
+      <div class="listen">
+        <div>
+          <h3>“Aventura”</h3>
+          <p>An eight-bar example song that ships with the repo, rendered straight from the engine to WAV. Open <code class="i">examples/Aventura.pulso8</code> in the app to take it apart.</p>
+          <audio controls preload="none" src="assets/Aventura.wav"></audio>
+        </div>
+        <div class="steps" aria-hidden="true">
+          <i class="k"></i><i></i><i></i><i></i><i class="k"></i><i></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i></i>
+          <i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i class="s"></i>
+          <i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i>
+          <i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <h2>Build it in a minute.</h2>
+      <p class="sub">You need Node 22, pnpm 9 and stable Rust with the <code class="i">wasm32-unknown-unknown</code> target.</p>
+      <div class="two">
+        <div>
+          <h3>Run the web app</h3>
+<pre><span class="c"># one-time</span>
+<span class="p">$</span> rustup target add wasm32-unknown-unknown
+<span class="p">$</span> git clone https://github.com/RafaelRojasCov/Pulso8
+<span class="p">$</span> cd Pulso8 &amp;&amp; pnpm install
+
+<span class="c"># builds the engine, serves on :1420</span>
+<span class="p">$</span> pnpm dev</pre>
+          <p class="note">The app opens with “Bosque”, a demo song. Press Space to play.</p>
+        </div>
+        <div>
+          <h3>Desktop app or tests</h3>
+<pre><span class="c"># desktop, in development</span>
+<span class="p">$</span> pnpm tauri dev
+
+<span class="c"># macOS app bundle</span>
+<span class="p">$</span> pnpm tauri build --bundles app
+
+<span class="c"># engine, unit and end-to-end tests</span>
+<span class="p">$</span> cargo test --workspace
+<span class="p">$</span> pnpm test &amp;&amp; pnpm e2e</pre>
+          <p class="note">The interface is currently in Spanish. An English UI is on the roadmap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="wrap">
+      <h2>Early, honest and moving.</h2>
+      <p class="sub">Pulso8 is in its first phase, “first loop”. Here is what is real today and what is next.</p>
+      <div class="status">
+        <div class="card"><h3>Working today</h3>
+          <ul>
+            <li>NES-style engine: two pulses, triangle, noise, DPCM</li>
+            <li>Patterns, piano roll, scales, undo and redo</li>
+            <li>Sound library, sound creator and <code class="i">.pulso8pack</code> packs</li>
+            <li>Save and open songs, autosave</li>
+            <li>WAV (with loop point) and MP3 export</li>
+            <li>macOS desktop app</li>
+          </ul></div>
+        <div class="card todo"><h3>Not yet</h3>
+          <ul>
+            <li>Windows and Linux builds (untested)</li>
+            <li>Full songs: a timeline of patterns, mixer, OGG export</li>
+            <li>Custom samples and a free-form mode</li>
+            <li>Installers and a hosted web version</li>
+            <li>English interface</li>
+            <li>Listening tests inside a real game engine</li>
+          </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Free software, made to be shared.</h2>
+      <p class="sub" style="margin-inline:auto">Pulso8 is licensed under AGPL-3.0-or-later. Read the code, file an issue, make a sound pack or send a pull request.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/RafaelRojasCov/Pulso8">★ Star on GitHub</a>
+        <a class="btn ghost" href="https://github.com/RafaelRojasCov/Pulso8/blob/main/docs/paquetes-de-sonidos.md">Make a sound pack</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 The Pulso8 authors · AGPL-3.0-or-later</span>
+    <nav>
+      <a href="https://github.com/RafaelRojasCov/Pulso8">Source</a>
+      <a href="https://github.com/RafaelRojasCov/Pulso8/issues">Issues</a>
+      <a href="https://github.com/RafaelRojasCov/Pulso8/blob/main/LICENSE">License</a>
+      <a href="https://github.com/RafaelRojasCov/Pulso8/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
