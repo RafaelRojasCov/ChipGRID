@@ -1,13 +1,13 @@
 import { PackagePlus, Upload } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import type { SoundPack } from '../song/pack';
 import { Button } from './components/Button';
 import { ExportPackForm } from './ExportPackForm';
 import { packLibrary, pickAndInstallPack, useUserSounds, usePacks } from './packActions';
 
-const t = es.packs;
-const x = es.exportPack;
+const t = strings.packs;
+const x = strings.exportPack;
 
 interface PacksDialogProps {
   open: boolean;

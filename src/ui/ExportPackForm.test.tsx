@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { parsePack } from '../song/pack';
 import type { Instrument } from '../song/types';
 import type { SaveRequest, SaveTarget } from './save/saveTypes';
@@ -20,7 +20,7 @@ vi.mock('./appSession', () => ({ files, askSave }));
 const { ExportPackForm } = await import('./ExportPackForm');
 const { userSounds, exportUserPack } = await import('./packActions');
 
-const t = es.exportPack;
+const t = strings.exportPack;
 const onSaved = vi.fn();
 const onCancel = vi.fn();
 
@@ -113,7 +113,7 @@ test('sin ningún sonido marcado dice que elijas uno', async () => {
   fireEvent.click(screen.getByRole('checkbox', { name: 'Chispa' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Zumbido' }));
   await save();
-  expect(screen.getByRole('alert').textContent).toBe(es.userSounds.exportNothing);
+  expect(screen.getByRole('alert').textContent).toBe(strings.userSounds.exportNothing);
 });
 
 test('si se cancela la ventana, no pasa nada', async () => {

@@ -1,4 +1,4 @@
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { type PitchRange, pitchRange } from '../../song/notes';
 import { isDrumKind, type Track } from '../../song/types';
 
@@ -53,5 +53,5 @@ export function snapDown(tick: number, grid: number): number {
 
 /** Nombre de una nota MIDI: 60 es Do4. */
 export function pitchName(pitch: number): string {
-  return `${es.notes[pitch % 12]}${Math.floor(pitch / 12) - 1}`;
+  return `${strings.notes[pitch % 12]}${Math.floor(pitch / 12) - 1}`;
 }

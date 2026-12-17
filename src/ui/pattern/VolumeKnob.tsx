@@ -1,9 +1,9 @@
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { DEFAULT_VOLUME, MAX_VOLUME, type Track } from '../../song/types';
 import { Knob } from '../components/Knob';
 import { useEditGesture } from '../editGesture';
 
-const t = es.grid;
+const t = strings.grid;
 
 /** El volumen de una pista en el mezclador, de 0 a 100 %. Cada cambio es un solo paso de deshacer. */
 export function VolumeKnob({ track, color }: { track: Track; color: string }) {

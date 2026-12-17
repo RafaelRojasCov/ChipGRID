@@ -1,5 +1,5 @@
 import { memo, type PointerEvent, useEffect, useRef, useState } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { inScale } from '../../song/scales';
 import { useStudio } from '../../song/store';
 import type { ScaleKind, Track } from '../../song/types';
@@ -46,7 +46,7 @@ export const Keyboard = memo(function Keyboard({ track, geometry, scale }: Keybo
   return (
     <div
       role="group"
-      aria-label={es.roll.keys}
+      aria-label={strings.roll.keys}
       className="sticky left-0 z-10 shrink-0 cursor-pointer touch-none border-r border-edge bg-sunken text-label"
       style={{ width: KEYS_WIDTH, height: laneCount(lanes) * laneHeight }}
       onPointerDown={(event) => {
@@ -70,7 +70,7 @@ export const Keyboard = memo(function Keyboard({ track, geometry, scale }: Keybo
             key={pitch}
             type="button"
             tabIndex={-1}
-            aria-label={es.roll.playKey(name)}
+            aria-label={strings.roll.playKey(name)}
             onClick={(event) => {
               if (event.detail === 0) tapNote(track.id, pitch);
             }}

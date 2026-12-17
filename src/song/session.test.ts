@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import type { FilePort } from '../platform/files';
 import type { AskSave, SaveTarget } from '../ui/save/saveTypes';
 import { createNote, createSong } from './factory';
@@ -387,7 +387,7 @@ describe('la ventana de guardado', () => {
       t.choose(audioTarget(format));
       expect(await t.session.saveAs()).toBe(false);
       expect(t.state().dirty, format).toBe(true);
-      expect(t.notify, format).toHaveBeenCalledWith(es.export.saved(`Sin título - Patrón 1.${format}`));
+      expect(t.notify, format).toHaveBeenCalledWith(strings.export.saved(`Sin título - Patrón 1.${format}`));
       // Cmd+S sigue escribiendo en el archivo de la canción.
       await t.session.save();
       expect(t.files.save, format).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.pulso8');
@@ -453,7 +453,7 @@ describe('guardar', () => {
     const t = await withFile();
     t.files.save.mockRejectedValue(undefined);
     await t.session.save();
-    expect(t.notify).toHaveBeenCalledWith(es.file.saveFailed(es.file.unknownError));
+    expect(t.notify).toHaveBeenCalledWith(strings.file.saveFailed(strings.file.unknownError));
   });
 
   test('si se cancela, sigue sin guardar y no dice nada', async () => {

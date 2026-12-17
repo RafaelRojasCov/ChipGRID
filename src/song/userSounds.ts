@@ -1,5 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { safeFileName } from '../platform/files';
 import { idbKeyValue, type KeyValue } from './autosave';
 import { base64ToBytes } from './base64';
@@ -86,7 +86,7 @@ export interface UserSoundsDeps {
   readTimeout?: number;
 }
 
-const t = es.userSounds;
+const t = strings.userSounds;
 const fold = (name: string) => name.toLocaleLowerCase('es');
 
 /** El texto con el que acaba un recorte: `slugify` + sufijo `-n` sin pasar del largo de un id. */
@@ -329,7 +329,7 @@ export function createUserSounds({ kv = idbKeyValue, publish = setUserPresets, r
       const max = PACK_LIMITS.soundName;
       const base = name.trim();
       for (let n = 1; ; n++) {
-        const suffix = es.patterns.copyName('', n);
+        const suffix = strings.patterns.copyName('', n);
         const candidate = `${base.slice(0, Math.max(1, max - suffix.length)).trimEnd()}${suffix}`;
         if (free(candidate)) return candidate;
       }

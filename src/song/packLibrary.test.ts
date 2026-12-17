@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { applyPreset } from './applyPreset';
 import type { KeyValue } from './autosave';
 import { compilePattern } from './compile';
@@ -28,7 +28,7 @@ function variant(change: (pack: Record<string, unknown>) => void): string {
   return JSON.stringify(pack);
 }
 
-const t = es.packs;
+const t = strings.packs;
 const ids = () => libraryPresets().map((p) => p.instrument.id);
 
 afterEach(() => setPackPresets([]));

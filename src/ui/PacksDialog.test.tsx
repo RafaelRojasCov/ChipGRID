@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import type { SaveRequest } from './save/saveTypes';
 import { examplePackText } from '../song/fixtures/examplePack';
 import { findPreset } from '../song/presets';
@@ -20,7 +20,7 @@ vi.mock('./appSession', () => ({ files, askSave }));
 const { PacksDialog } = await import('./PacksDialog');
 const { packLibrary, userSounds } = await import('./packActions');
 
-const t = es.packs;
+const t = strings.packs;
 const onClose = vi.fn();
 
 beforeEach(() => {
@@ -132,45 +132,45 @@ test('Mis sonidos sale arriba con su cuenta y sin Desinstalar', async () => {
   await addSound();
   await install();
   show();
-  const mine = screen.getByRole('region', { name: es.exportPack.mine });
+  const mine = screen.getByRole('region', { name: strings.exportPack.mine });
   expect(mine.textContent).toContain('1 sonido');
   expect(within(mine).queryByRole('button', { name: /Desinstalar/ })).toBeNull();
   expect(mine.compareDocumentPosition(screen.getByRole('list', { name: t.list })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect((within(mine).getByRole('button', { name: es.exportPack.button }) as HTMLButtonElement).getAttribute('aria-disabled')).toBeNull();
+  expect((within(mine).getByRole('button', { name: strings.exportPack.button }) as HTMLButtonElement).getAttribute('aria-disabled')).toBeNull();
   await clearSounds();
 });
 
 test('con 0 sonidos, Exportar paquete está deshabilitado y explica por qué', () => {
   show();
-  const button = screen.getByRole('button', { name: es.exportPack.button });
+  const button = screen.getByRole('button', { name: strings.exportPack.button });
   expect(button.getAttribute('aria-disabled')).toBe('true');
-  expect(screen.getByText(es.exportPack.empty)).toBeTruthy();
-  expect(button.getAttribute('aria-describedby')).toBe(screen.getByText(es.exportPack.empty).id);
+  expect(screen.getByText(strings.exportPack.empty)).toBeTruthy();
+  expect(button.getAttribute('aria-describedby')).toBe(screen.getByText(strings.exportPack.empty).id);
   fireEvent.click(button);
-  expect(screen.queryByRole('heading', { name: es.exportPack.title })).toBeNull();
+  expect(screen.queryByRole('heading', { name: strings.exportPack.title })).toBeNull();
 });
 
 test('con el formulario de exportar abierto, el diálogo sigue teniendo nombre', async () => {
   await addSound();
   const { container } = show();
-  fireEvent.click(screen.getByRole('button', { name: es.exportPack.button }));
+  fireEvent.click(screen.getByRole('button', { name: strings.exportPack.button }));
   const dialog = container.querySelector('dialog')!;
   const label = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '');
-  expect(label?.textContent).toBe(es.exportPack.title);
+  expect(label?.textContent).toBe(strings.exportPack.title);
   await clearSounds();
 });
 
 test('Exportar paquete abre el formulario; guardar vuelve a la lista y lo dice', async () => {
   await addSound();
   show();
-  fireEvent.click(screen.getByRole('button', { name: es.exportPack.button }));
-  expect(screen.getByRole('heading', { name: es.exportPack.title })).toBeTruthy();
-  fireEvent.change(screen.getByLabelText(es.exportPack.name), { target: { value: 'Mi paquete' } });
-  fireEvent.change(screen.getByLabelText(es.exportPack.author), { target: { value: 'Ana' } });
-  await act(async () => void fireEvent.click(screen.getByRole('button', { name: es.exportPack.save })));
+  fireEvent.click(screen.getByRole('button', { name: strings.exportPack.button }));
+  expect(screen.getByRole('heading', { name: strings.exportPack.title })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText(strings.exportPack.name), { target: { value: 'Mi paquete' } });
+  fireEvent.change(screen.getByLabelText(strings.exportPack.author), { target: { value: 'Ana' } });
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: strings.exportPack.save })));
   expect(askSave).toHaveBeenCalledWith(expect.objectContaining({ formats: ['pack'], names: { pack: 'Mi paquete' } }));
   expect(files.writeTarget).toHaveBeenCalledWith(expect.objectContaining({ fileName: 'Mi paquete.pulso8pack' }), expect.any(Uint8Array), 'application/json');
-  expect(screen.queryByRole('heading', { name: es.exportPack.title })).toBeNull();
-  expect(screen.getByTestId('packs-status').textContent).toBe(es.exportPack.saved('Mi paquete.pulso8pack', 1));
+  expect(screen.queryByRole('heading', { name: strings.exportPack.title })).toBeNull();
+  expect(screen.getByTestId('packs-status').textContent).toBe(strings.exportPack.saved('Mi paquete.pulso8pack', 1));
   await clearSounds();
 });

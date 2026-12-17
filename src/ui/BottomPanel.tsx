@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type ReactNode, useState, useSyncExternalStore } from 'react';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { useStudio } from '../song/store';
 import { IconButton } from './components/Button';
 import { KindGlyph } from './components/KindGlyph';
@@ -53,7 +53,7 @@ export function BottomPanel({ open, onOpenChange, tools, children }: BottomPanel
 
   return (
     <motion.section
-      aria-label={es.panel.label}
+      aria-label={strings.panel.label}
       initial={false}
       animate={{ height: open ? height : HEADER }}
       transition={dragging ? NONE : transition}
@@ -61,7 +61,7 @@ export function BottomPanel({ open, onOpenChange, tools, children }: BottomPanel
     >
       {open ? (
         <ResizeHandle
-          label={es.panel.resize}
+          label={strings.panel.resize}
           value={height}
           min={MIN_HEIGHT}
           max={max}
@@ -77,15 +77,15 @@ export function BottomPanel({ open, onOpenChange, tools, children }: BottomPanel
         <h2 className="truncate text-title font-medium">{track.name}</h2>
         <IconButton
           icon={SlidersHorizontal}
-          label={es.creator.track.editSound(track.name)}
-          hint={es.creator.track.editSoundHint}
+          label={strings.creator.track.editSound(track.name)}
+          hint={strings.creator.track.editSoundHint}
           onClick={() => openCreator({ kind: 'track', trackId: track.id })}
         />
         <span className="flex-1" />
         {open && tools}
         <IconButton
           icon={open ? ChevronDown : ChevronUp}
-          label={open ? es.panel.hide : es.panel.show}
+          label={open ? strings.panel.hide : strings.panel.show}
           onClick={() => onOpenChange(!open)}
         />
       </div>

@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { createSong } from '../../song/factory';
 import { BUILT_IN_PRESETS, sameSound } from '../../song/presets';
 import { useStudio } from '../../song/store';
@@ -28,7 +28,7 @@ const { openCreator, useCreator } = await import('./openCreator');
 const { userSounds } = await import('../packActions');
 const { useFileUi } = await import('../fileUi');
 
-const t = es.creator;
+const t = strings.creator;
 const studio = () => useStudio.getState();
 const dialog = () => screen.getByRole('dialog');
 const nameField = () => screen.getByRole('textbox', { name: t.name }) as HTMLInputElement;
@@ -147,7 +147,7 @@ describe('guardar', () => {
     const [saved] = userSounds.store.getState().sounds;
     expect(saved).toMatchObject({ id: 'mi-acorde', category: 'arpegios' });
     expect(saved!.instrument.kind).toBe('pulse');
-    expect(useFileUi.getState().message).toContain(es.userSounds.added('Mi acorde'));
+    expect(useFileUi.getState().message).toContain(strings.userSounds.added('Mi acorde'));
   });
 
   test('editar uno de Mis sonidos guarda en el mismo y conserva su id', async () => {
@@ -196,7 +196,7 @@ describe('aplicar a la pista', () => {
     // Conserva su nombre y su id: es el mismo sonido, cambiado.
     expect(applied.id).toBe(lead.instrument!.id);
     expect(applied.name).toBe(lead.instrument!.name);
-    expect(useFileUi.getState().message).toBe(es.sounds.applied(lead.instrument!.name, lead.name));
+    expect(useFileUi.getState().message).toBe(strings.sounds.applied(lead.instrument!.name, lead.name));
     act(() => studio().undo());
     expect(studio().song).toBe(before);
   });
@@ -290,7 +290,7 @@ describe('sample', () => {
     fireEvent.click(screen.getByRole('radio', { name: t.sample.file }));
     files.openBinary.mockResolvedValueOnce({ name: 'ruido.wav', bytes: new Uint8Array([1, 2, 3]) });
     await act(async () => void fireEvent.click(button(t.sample.import)));
-    expect(dialog().textContent).toContain(es.sampleImport.unreadable);
+    expect(dialog().textContent).toContain(strings.sampleImport.unreadable);
   });
 });
 

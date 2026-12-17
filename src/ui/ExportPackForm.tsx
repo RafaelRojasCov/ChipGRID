@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { PACK_LIMITS, slugify } from '../song/pack';
 import type { UserSound } from '../song/userSounds';
 import { Button } from './components/Button';
 import { runUserPackExport } from './packActions';
 
-const t = es.exportPack;
+const t = strings.exportPack;
 
 const INPUT =
   'mt-1 h-9 w-full rounded-control bg-sunken px-3 text-ink transition-colors hover:bg-raised-hover focus:bg-sunken';

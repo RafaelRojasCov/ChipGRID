@@ -14,6 +14,8 @@ Export seamless WAV loops, ready for Unity, Godot or the web.
 ![App: Tauri 2](https://img.shields.io/badge/desktop-Tauri%202-c4a1f5.svg)
 ![Status: early](https://img.shields.io/badge/status-early-fbbf24.svg)
 
+**English** · [Español](README.es.md)
+
 [Website](https://rafaelrojascov.github.io/Pulso8/) · [Quick start](#quick-start) · [Sound packs](docs/paquetes-de-sonidos.md) · [Report a bug](https://github.com/RafaelRojasCov/Pulso8/issues)
 
 <img src="docs/assets/screenshot.webp" alt="The Pulso8 window: pattern grid above a piano roll" width="900">
@@ -21,7 +23,7 @@ Export seamless WAV loops, ready for Unity, Godot or the web.
 </div>
 
 > [!NOTE]
-> The interface is currently in **Spanish**. An English UI is on the roadmap. Code, comments and docs are in English.
+> The app ships in **English and Spanish**. It follows the browser or system language by default; switch at any time from **Help → Language**.
 
 ## Why Pulso8
 
@@ -45,6 +47,7 @@ Most chiptune tools either play samples that imitate a console or expose every r
 - Undo and redo up to 200 steps, autosave, and `.pulso8` song files.
 - Export as 16-bit WAV (44.1 or 48 kHz, with loop point) or 192 kbps MP3. For a game loop, prefer WAV: MP3 adds a tiny leading silence.
 - Desktop app for macOS with native menu and a save prompt on close.
+- Bilingual interface (English and Spanish), following the system language or chosen from Help → Language.
 - Accessible: full keyboard support, visible focus, reduced motion, checked with axe.
 
 ### Not yet
@@ -97,6 +100,12 @@ pnpm e2e                                                    # Chromium and WebKi
 
 End-to-end tests cover the full flow (open, play, make a loop, undo, save, reopen, export with audio and WAV checks), the save dialog, keyboard use, axe accessibility, focus, reduced motion and engine performance. If browsers are missing: `pnpm exec playwright install chromium webkit`. Results go to `e2e-results/`.
 
+## Feedback & support
+
+The **Help** menu offers three options: star the project on GitHub, send feedback and report an issue. The last two open a prefilled GitHub issue form (labels `feedback` or `bug`, plus `from-app`) that states it comes from the app, with the platform and OS version. Never any song data.
+
+A popup on first run points to these options. Dismiss it with "Don't show again"; the options always stay in Help.
+
 ## Keyboard shortcuts
 
 Use <kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> elsewhere.
@@ -123,7 +132,7 @@ Use <kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> elsewhere.
 | `src/song/` | Song types, undo store, compilation to the engine, presets, scales, files, autosave and sound packs. |
 | `src/platform/` | Files, folders and window close: `web.ts` for the browser, `tauri.ts` for desktop. |
 | `src/ui/` | Top bar, sounds, pattern grid, piano roll, save dialog, shortcuts, theme. |
-| `src/i18n/es.ts` | Every visible string. |
+| `src/i18n/` | Every visible string, in English (`en.ts`) and Spanish (`es.ts`). |
 | `src-tauri/` | The desktop app. |
 | `e2e/` | End-to-end tests and measurements. |
 | `examples/` | An example sound pack and "Aventura", an eight-bar example song. |

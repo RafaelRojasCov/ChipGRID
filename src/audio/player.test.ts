@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { type ContextLike, type NodeLike, openAudioContext, Player, type PlayerDeps } from './player';
 
 interface Fakes {
@@ -196,7 +196,7 @@ describe('Player', () => {
     const none = new Player(setup({ noContext: true }).deps);
     const noneErrors = errors(none);
     await expect(none.start()).resolves.toBeUndefined();
-    expect(noneErrors).toEqual([es.audio.unsupported]);
+    expect(noneErrors).toEqual([strings.audio.unsupported]);
     expect(() => {
       none.load(Int32Array.of(1));
       none.play();
@@ -212,7 +212,7 @@ describe('Player', () => {
     const brokenErrors = errors(broken);
     fakes.finishLoading();
     await broken.start();
-    expect(brokenErrors).toEqual([es.audio.engineFailed]);
+    expect(brokenErrors).toEqual([strings.audio.engineFailed]);
     expect(fakes.contexts[0]!.closes).toBe(1);
   });
 
@@ -239,7 +239,7 @@ describe('Player', () => {
       [256, 3],
       [256, 4],
     ]);
-    expect(list).toEqual([es.audio.songFailed, es.audio.engineFailed]);
+    expect(list).toEqual([strings.audio.songFailed, strings.audio.engineFailed]);
     player.close();
   });
 
@@ -291,7 +291,7 @@ describe('Player', () => {
     context.canResume = false;
     context.setState('suspended');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(list).toEqual([es.audio.outputLost]);
+    expect(list).toEqual([strings.audio.outputLost]);
     player.close();
   });
 

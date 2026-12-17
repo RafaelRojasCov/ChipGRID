@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { PRESET_MIME } from '../../song/applyPreset';
 import { createNote, createPattern, createSong } from '../../song/factory';
 import { findPreset } from '../../song/presets';
@@ -48,8 +48,8 @@ const starts = (track: number, pitch?: number) =>
     .filter((n) => n.trackId === studio().song.tracks[track]!.id && (pitch === undefined || n.pitch === pitch))
     .map((n) => n.start / 24)
     .sort((a, b) => a - b);
-const step = (row: string, n: number, state: string = es.grid.off) =>
-  screen.getByRole('button', { name: es.grid.step(row, Math.floor((n - 1) / 16) + 1, ((n - 1) % 16) + 1, state) });
+const step = (row: string, n: number, state: string = strings.grid.off) =>
+  screen.getByRole('button', { name: strings.grid.step(row, Math.floor((n - 1) / 16) + 1, ((n - 1) % 16) + 1, state) });
 const button = (name: string) => screen.getByRole('button', { name });
 const openRoll = vi.fn();
 /** Con el ancho mínimo, cada paso mide 24 px y la fila empieza en 0. */
@@ -79,7 +79,7 @@ test('cada paso dice su fila, compás, número y estado', () => {
 
 test('pulsar un paso lo enciende, suena y elige su fila', () => {
   fireEvent.pointerDown(step('Hi-hat', 3), { button: 0, pointerId: 1, clientX: at(3) });
-  fireEvent.pointerUp(step('Hi-hat', 3, es.grid.on), { pointerId: 1 });
+  fireEvent.pointerUp(step('Hi-hat', 3, strings.grid.on), { pointerId: 1 });
   expect(starts(3, 1)).toEqual([2]);
   const noise = studio().song.tracks[3]!.id;
   expect(sound.preview).toHaveBeenCalledExactlyOnceWith(noise, 1, { velocity: 12 });
@@ -110,7 +110,7 @@ test('arrastrar pinta lo de en medio, suena una vez y es un paso de deshacer', (
 test('si el primero estaba encendido, arrastrar borra; y no enciende los apagados', () => {
   for (const n of [1, 2, 4]) fireEvent.click(step('Melodía', n));
   vi.clearAllMocks();
-  const first = step('Melodía', 1, es.grid.on);
+  const first = step('Melodía', 1, strings.grid.on);
   fireEvent.pointerDown(first, { button: 0, pointerId: 1, clientX: at(1) });
   fireEvent.pointerMove(first, { pointerId: 1, clientX: at(5) });
   fireEvent.pointerCancel(first, { pointerId: 1 });
@@ -143,7 +143,7 @@ test('perder el foco o cambiar de patrón termina el trazo', () => {
 test('Ctrl + clic solo hace de clic derecho en macOS', () => {
   onSystem('Windows');
   fireEvent.pointerDown(step('Melodía', 1), { button: 0, ctrlKey: true, pointerId: 1, clientX: at(1) });
-  fireEvent.pointerUp(step('Melodía', 1, es.grid.on), { pointerId: 1 });
+  fireEvent.pointerUp(step('Melodía', 1, strings.grid.on), { pointerId: 1 });
   onSystem('Macintosh');
   fireEvent.pointerDown(step('Melodía', 2), { button: 0, ctrlKey: true, pointerId: 1, clientX: at(2) });
   expect(starts(0)).toEqual([0]);
@@ -151,7 +151,7 @@ test('Ctrl + clic solo hace de clic derecho en macOS', () => {
 
 test('clic derecho quita y no pone', () => {
   fireEvent.click(step('Melodía', 1));
-  fireEvent.pointerDown(step('Melodía', 1, es.grid.on), { button: 2, pointerId: 1, clientX: at(1) });
+  fireEvent.pointerDown(step('Melodía', 1, strings.grid.on), { button: 2, pointerId: 1, clientX: at(1) });
   fireEvent.pointerUp(step('Melodía', 1), { pointerId: 1 });
   fireEvent.pointerDown(step('Melodía', 2), { button: 2, pointerId: 1, clientX: at(2) });
   expect(notes()).toEqual([]);
@@ -179,8 +179,8 @@ test('una melodía que no cabe en pasos se ve en miniatura y abre el piano roll'
   act(() =>
     studio().edit((song) => void song.patterns[0]!.notes.push(createNote({ trackId: bass.id, start: 0, length: 96, pitch: 40 }))),
   );
-  expect(screen.queryByRole('button', { name: es.grid.step('Bajo', 1, 1, es.grid.off) })).toBeNull();
-  fireEvent.click(button(es.grid.openRoll('Bajo', 1)));
+  expect(screen.queryByRole('button', { name: strings.grid.step('Bajo', 1, 1, strings.grid.off) })).toBeNull();
+  fireEvent.click(button(strings.grid.openRoll('Bajo', 1)));
   expect(studio().selectedTrackId).toBe(bass.id);
   expect(openRoll).toHaveBeenCalledTimes(1);
 });
@@ -188,26 +188,26 @@ test('una melodía que no cabe en pasos se ve en miniatura y abre el piano roll'
 test('el golpe que otro tapa lo dice', () => {
   fireEvent.click(step('Caja de ruido', 1));
   fireEvent.click(step('Hi-hat', 1));
-  expect(step('Hi-hat', 1, es.grid.silent)).toBeTruthy();
+  expect(step('Hi-hat', 1, strings.grid.silent)).toBeTruthy();
 });
 
 test('elegir, silenciar y dejar sola una pista', () => {
-  fireEvent.click(button(es.grid.select('Bajo')));
+  fireEvent.click(button(strings.grid.select('Bajo')));
   expect(studio().selectedTrackId).toBe(studio().song.tracks[2]!.id);
-  fireEvent.click(button(es.grid.mute('Bajo')));
-  fireEvent.click(button(es.grid.solo('Armonía')));
+  fireEvent.click(button(strings.grid.mute('Bajo')));
+  fireEvent.click(button(strings.grid.solo('Armonía')));
   expect(studio().song.tracks.map((t) => t.muted)).toEqual([false, false, true, false, false]);
   expect(studio().song.tracks.map((t) => t.solo)).toEqual([false, true, false, false, false]);
-  expect(button(es.grid.mute('Bajo')).getAttribute('aria-pressed')).toBe('true');
+  expect(button(strings.grid.mute('Bajo')).getAttribute('aria-pressed')).toBe('true');
 });
 
 test('añadir un golpe lo elige y suena; quitarlo se puede deshacer', () => {
-  const noise = within(screen.getByRole('group', { name: es.grid.track('Ruido') }));
-  fireEvent.click(noise.getByRole('button', { name: es.grid.addHit }));
+  const noise = within(screen.getByRole('group', { name: strings.grid.track('Ruido') }));
+  fireEvent.click(noise.getByRole('button', { name: strings.grid.addHit }));
   expect(studio().song.tracks[3]!.kit!.map((h) => h.name)).toEqual(['Caja de ruido', 'Hi-hat', 'Chasquido']);
   expect(studio().selectedHit).toBe(2);
   expect(sound.preview).toHaveBeenLastCalledWith(studio().song.tracks[3]!.id, 2, expect.anything());
-  fireEvent.click(button(es.grid.removeHit('Caja de ruido')));
+  fireEvent.click(button(strings.grid.removeHit('Caja de ruido')));
   expect(studio().song.tracks[3]!.kit!.map((h) => h.name)).toEqual(['Hi-hat', 'Chasquido']);
   expect(studio().selectedHit).toBe(1);
   act(() => studio().undo());
@@ -215,18 +215,18 @@ test('añadir un golpe lo elige y suena; quitarlo se puede deshacer', () => {
 });
 
 test('el único golpe no se puede quitar', () => {
-  const remove = button(es.grid.removeHit('Bombo'));
+  const remove = button(strings.grid.removeHit('Bombo'));
   expect(remove.getAttribute('aria-disabled')).toBe('true');
   fireEvent.click(remove);
   expect(studio().song.tracks[4]!.kit).toHaveLength(1);
 });
 
 test('las pistas de batería se pliegan', () => {
-  fireEvent.click(button(es.grid.collapse('Ruido')));
-  expect(screen.queryByRole('button', { name: es.grid.select('Hi-hat') })).toBeNull();
-  expect(button(es.grid.openRoll('Ruido', 0))).toBeTruthy();
-  fireEvent.click(button(es.grid.expand('Ruido')));
-  expect(button(es.grid.select('Hi-hat'))).toBeTruthy();
+  fireEvent.click(button(strings.grid.collapse('Ruido')));
+  expect(screen.queryByRole('button', { name: strings.grid.select('Hi-hat') })).toBeNull();
+  expect(button(strings.grid.openRoll('Ruido', 0))).toBeTruthy();
+  fireEvent.click(button(strings.grid.expand('Ruido')));
+  expect(button(strings.grid.select('Hi-hat'))).toBeTruthy();
 });
 
 function dragging(id: string) {
@@ -236,7 +236,7 @@ function dragging(id: string) {
 
 test('soltar un sonido en un golpe lo cambia y lo elige', () => {
   const dataTransfer = dragging('preset-platillo');
-  const row = button(es.grid.select('Hi-hat'));
+  const row = button(strings.grid.select('Hi-hat'));
   // Cancelar el evento es lo que permite soltar.
   expect(fireEvent.dragOver(row, { dataTransfer })).toBe(false);
   fireEvent.drop(row, { dataTransfer });
@@ -246,7 +246,7 @@ test('soltar un sonido en un golpe lo cambia y lo elige', () => {
 
 test('soltar un sonido en «Añadir golpe» lo añade', () => {
   const dataTransfer = dragging('preset-tom');
-  const add = within(screen.getByRole('group', { name: es.grid.track('Samples') })).getByRole('button', { name: es.grid.addHit });
+  const add = within(screen.getByRole('group', { name: strings.grid.track('Samples') })).getByRole('button', { name: strings.grid.addHit });
   expect(fireEvent.dragOver(add, { dataTransfer })).toBe(false);
   fireEvent.drop(add, { dataTransfer });
   expect(studio().song.tracks[4]!.kit!.map((h) => h.name)).toEqual(['Bombo', 'Tom']);
@@ -255,7 +255,7 @@ test('soltar un sonido en «Añadir golpe» lo añade', () => {
 test('«Solo en este patrón» también vale al soltar', () => {
   const dataTransfer = dragging('preset-flauta');
   act(() => setDraggedPreset({ preset: findPreset('preset-flauta')!, onlyThisPattern: true }));
-  fireEvent.drop(button(es.grid.select('Melodía')), { dataTransfer });
+  fireEvent.drop(button(strings.grid.select('Melodía')), { dataTransfer });
   const { tracks, patterns } = studio().song;
   expect(tracks[0]!.instrument!.name).toBe('Héroe');
   expect(patterns[0]!.overrides[tracks[0]!.id]!.name).toBe('Flauta');
@@ -263,9 +263,9 @@ test('«Solo en este patrón» también vale al soltar', () => {
 
 test('una pista que no admite el sonido lo dice y no deja soltar', () => {
   const dataTransfer = dragging('preset-platillo');
-  const row = button(es.grid.select('Melodía'));
+  const row = button(strings.grid.select('Melodía'));
   expect(fireEvent.dragOver(row, { dataTransfer })).toBe(true);
-  expect(screen.getByText(es.grid.wrongSound)).toBeTruthy();
+  expect(screen.getByText(strings.grid.wrongSound)).toBeTruthy();
 });
 
 describe('la vista sigue al cabezal', () => {
@@ -373,7 +373,7 @@ describe('la vista sigue al cabezal', () => {
 });
 
 test('la regla tiene su asa, con el nombre del cabezal, y la línea no tapa los pasos', () => {
-  const slider = screen.getByRole('slider', { name: es.playhead.label });
+  const slider = screen.getByRole('slider', { name: strings.playhead.label });
   expect(slider.getAttribute('aria-valuemax')).toBe(String(384));
   // El asa está en la regla de compases, no entre las pistas.
   expect(slider.closest('[data-playhead-ruler]')!.parentElement!.className).toContain('sticky');
@@ -402,17 +402,17 @@ test('el cabezal se mueve con la reproducción sin volver a dibujar', () => {
 test('el clic derecho en la cabecera de una pista o de un golpe abre «Editar el sonido»', async () => {
   const { useCreator } = await import('../creator/openCreator');
   const [, , bass, noise] = studio().song.tracks;
-  const head = screen.getByRole('button', { name: es.grid.select(bass!.name) }).parentElement!.parentElement!;
+  const head = screen.getByRole('button', { name: strings.grid.select(bass!.name) }).parentElement!.parentElement!;
   fireEvent.contextMenu(head, { clientX: 20, clientY: 30 });
-  const menu = screen.getByRole('menu', { name: es.creator.track.menu(bass!.name) });
-  fireEvent.click(within(menu).getByRole('menuitem', { name: es.creator.track.editSoundTitle }));
+  const menu = screen.getByRole('menu', { name: strings.creator.track.menu(bass!.name) });
+  fireEvent.click(within(menu).getByRole('menuitem', { name: strings.creator.track.editSoundTitle }));
   expect(useCreator.getState().source).toEqual({ kind: 'track', trackId: bass!.id });
   // Al elegir, el foco vuelve a la pista: al cerrar el creador, vuelve ahí.
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: es.grid.select(bass!.name) }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: strings.grid.select(bass!.name) }));
 
   const hit = noise!.kit![1]!;
-  fireEvent.contextMenu(screen.getByRole('button', { name: es.grid.select(hit.name) }), { clientX: 20, clientY: 30 });
-  fireEvent.click(screen.getByRole('menuitem', { name: es.creator.track.editSoundTitle }));
+  fireEvent.contextMenu(screen.getByRole('button', { name: strings.grid.select(hit.name) }), { clientX: 20, clientY: 30 });
+  fireEvent.click(screen.getByRole('menuitem', { name: strings.creator.track.editSoundTitle }));
   expect(useCreator.getState().source).toEqual({ kind: 'track', trackId: noise!.id });
   expect(studio().selectedTrackId).toBe(noise!.id);
   expect(studio().selectedHit).toBe(1);

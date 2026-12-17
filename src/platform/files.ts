@@ -1,4 +1,4 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import type { SaveTarget } from '../ui/save/saveTypes';
 import type { FolderPort } from './folders';
 
@@ -10,8 +10,8 @@ export const MP3_EXTENSION = 'mp3';
 /** Los archivos de texto que se abren: canciones y paquetes de sonidos. */
 export type TextKind = 'song' | 'pack';
 export const TEXT_TYPES: Record<TextKind, { extension: string; description: string }> = {
-  song: { extension: FILE_EXTENSION, description: es.file.pickerDescription },
-  pack: { extension: PACK_EXTENSION, description: es.packs.pickerDescription },
+  song: { extension: FILE_EXTENSION, description: strings.file.pickerDescription },
+  pack: { extension: PACK_EXTENSION, description: strings.packs.pickerDescription },
 };
 
 /** ¿Tiene el nombre esa extensión? Sin distinguir mayúsculas. */
@@ -35,7 +35,7 @@ export type BinaryKind = 'audio';
 export const AUDIO_EXTENSIONS = ['wav', 'mp3', 'ogg', 'flac', 'm4a', 'aac', 'dmc'];
 
 export const BINARY_OPEN_TYPES: Record<BinaryKind, { extensions: string[]; description: string }> = {
-  audio: { extensions: AUDIO_EXTENSIONS, description: es.sampleImport.pickerDescription },
+  audio: { extensions: AUDIO_EXTENSIONS, description: strings.sampleImport.pickerDescription },
 };
 
 export interface OpenedBinary {
@@ -110,7 +110,7 @@ export function safeFileName(text: string, extension: string): string {
     .trim()
     .slice(0, MAX_NAME)
     .replace(/[. ]+$/, '');
-  if (base === '') base = es.file.untitled;
+  if (base === '') base = strings.file.untitled;
   // Windows reserva estos nombres con cualquier extensión.
   if (RESERVED.test(base)) base += '_';
   return `${base}.${extension}`;

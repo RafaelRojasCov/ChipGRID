@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { useStudio } from '../../song/store';
 
 const sound = vi.hoisted(() => ({
@@ -116,7 +116,7 @@ function handleSetup(extra: Partial<Parameters<typeof PlayheadHandle>[0]> = {}) 
   // happy-dom no hace maquetación: la zona empieza en x = 100.
   area.getBoundingClientRect = () => ({ left: 100, top: 0, right: 1000, bottom: 20, width: 900, height: 20, x: 100, y: 0, toJSON() {} });
   area.setPointerCapture = vi.fn();
-  return { ...view, area, outside, handle: () => screen.getByRole('slider', { name: es.playhead.label }) };
+  return { ...view, area, outside, handle: () => screen.getByRole('slider', { name: strings.playhead.label }) };
 }
 const pointer = (type: string, init: PointerEventInit) =>
   new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, ...init });
@@ -128,7 +128,7 @@ test('el asa es un deslizador con nombre, límites y valor con el tiempo y el co
   expect(slider.getAttribute('aria-valuemax')).toBe('768');
   expect(slider.getAttribute('aria-orientation')).toBe('horizontal');
   expect(slider.tabIndex).toBe(0);
-  expect(slider.getAttribute('aria-description')).toBe(es.playhead.description);
+  expect(slider.getAttribute('aria-description')).toBe(strings.playhead.description);
   expect(slider.getAttribute('aria-valuenow')).toBe('0');
   expect(slider.getAttribute('aria-valuetext')).toBe('00:00.000, compás 1, tiempo 1, paso 1');
   // 504 ticks a 120 ppm: 2,625 s, en el compás 2, tiempo 2, paso 2.
@@ -185,10 +185,10 @@ test('mientras se arrastra se ve un globo con el tiempo y la posición musical, 
   expect(container.querySelector('[data-playhead-bubble]')).toBeNull();
   act(() => void area.dispatchEvent(pointer('pointerdown', { clientX: 100 + 384 })));
   const bubble = container.querySelector('[data-playhead-bubble]')!;
-  expect(bubble.textContent).toBe(es.playhead.bubble('00:02.000', '02.1.1'));
+  expect(bubble.textContent).toBe(strings.playhead.bubble('00:02.000', '02.1.1'));
   expect(bubble.getAttribute('aria-hidden')).toBe('true');
   act(() => void area.dispatchEvent(pointer('pointermove', { clientX: 100 + 408 })));
-  expect(bubble.textContent).toBe(es.playhead.bubble('00:02.125', '02.1.2'));
+  expect(bubble.textContent).toBe(strings.playhead.bubble('00:02.125', '02.1.2'));
   act(() => void area.dispatchEvent(pointer('pointerup', { clientX: 100 + 408 })));
   expect(container.querySelector('[data-playhead-bubble]')).toBeNull();
 });

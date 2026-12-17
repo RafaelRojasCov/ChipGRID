@@ -1,5 +1,5 @@
 import { type PointerEvent, useRef } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { changeVelocities } from '../../song/notes';
 import type { Note, Track } from '../../song/types';
 import { Tooltip } from '../components/Tooltip';
@@ -36,7 +36,7 @@ export function VelocityStrip({ track, patternId, notes, selected, pixelsPerTick
     return (
       <div className="sticky bottom-0 z-20 border-t border-line bg-panel" style={{ height: NO_VELOCITY_HEIGHT }}>
         <p className="sticky left-0 w-fit px-4 py-1 text-ink-soft">
-          {es.roll.noVelocity[track.kind === 'triangle' ? 'triangle' : 'dpcm']}
+          {strings.roll.noVelocity[track.kind === 'triangle' ? 'triangle' : 'dpcm']}
         </p>
       </div>
     );
@@ -61,9 +61,9 @@ export function VelocityStrip({ track, patternId, notes, selected, pixelsPerTick
 
   return (
     <div className="sticky bottom-0 z-20 flex border-t border-line bg-panel" style={{ height: VELOCITY_HEIGHT }}>
-      <Tooltip label={es.roll.velocity} hint={es.roll.velocityHint}>
+      <Tooltip label={strings.roll.velocity} hint={strings.roll.velocityHint}>
         <span className="sticky left-0 z-10 flex shrink-0 items-center border-r border-edge bg-panel px-2 text-label text-ink-soft" style={{ width: KEYS_WIDTH }}>
-          {es.roll.velocity}
+          {strings.roll.velocity}
         </span>
       </Tooltip>
       <div

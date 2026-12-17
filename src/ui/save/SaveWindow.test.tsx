@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { FolderError, type FolderEntry, type FolderListing, type FolderPort, type Place } from '../../platform/folders';
 import type { SaveFormat, SaveRequest, SaveTarget } from './saveTypes';
 
@@ -89,18 +89,18 @@ function request(over: Partial<TestRequest> = {}): TestRequest {
 
 const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 const dialog = () => document.querySelector('dialog')!;
-const nameField = () => screen.getByRole<HTMLInputElement>('textbox', { name: es.save.name });
-const contents = () => screen.getByRole('listbox', { name: es.save.contents });
-const placesList = () => screen.getByRole('listbox', { name: es.save.places });
+const nameField = () => screen.getByRole<HTMLInputElement>('textbox', { name: strings.save.name });
+const contents = () => screen.getByRole('listbox', { name: strings.save.contents });
+const placesList = () => screen.getByRole('listbox', { name: strings.save.places });
 const option = (name: string) => within(contents()).getByRole('option', { name });
 const optionNames = () => within(contents()).queryAllByRole('option').map((o) => o.textContent);
 /** La carpeta en que está la ventana: la última miga. */
 const here = () => document.querySelector('[aria-current="location"]')?.textContent;
 const crumbs = () =>
-  within(screen.getByRole('navigation', { name: es.save.path }))
+  within(screen.getByRole('navigation', { name: strings.save.path }))
     .getAllByRole('button')
     .map((b) => b.textContent);
-const saveButton = () => within(footer()).getByRole('button', { name: es.save.save });
+const saveButton = () => within(footer()).getByRole('button', { name: strings.save.save });
 const footer = () => document.querySelector<HTMLElement>('[data-save-footer]')!;
 
 async function open(over: Partial<TestRequest> = {}, port: FolderPort | null = fake.port) {
@@ -133,8 +133,8 @@ describe('abrir', () => {
   test('abre con el formato inicial y el nombre propuesto', async () => {
     await open();
     expect(dialog().open).toBe(true);
-    expect(screen.getByRole('dialog', { name: es.save.title })).toBe(dialog());
-    const formats = screen.getByRole('radiogroup', { name: es.save.format });
+    expect(screen.getByRole('dialog', { name: strings.save.title })).toBe(dialog());
+    const formats = screen.getByRole('radiogroup', { name: strings.save.format });
     expect(within(formats).getByRole('radio', { name: 'WAV' }).getAttribute('aria-checked')).toBe('true');
     expect(nameField().value).toBe('Aventura - Aventura');
     expect(screen.getByText('.wav')).toBeTruthy();
@@ -161,34 +161,34 @@ describe('abrir', () => {
 
   test('la frecuencia y su explicación solo con WAV o MP3', async () => {
     await open();
-    expect(screen.getByRole('radiogroup', { name: es.save.rate })).toBeTruthy();
-    expect(screen.getByText(es.save.wavHint)).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: strings.save.rate })).toBeTruthy();
+    expect(screen.getByText(strings.save.wavHint)).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'MP3' }));
-    expect(screen.getByText(es.save.mp3Hint)).toBeTruthy();
-    expect(screen.queryByText(es.save.wavHint)).toBeNull();
+    expect(screen.getByText(strings.save.mp3Hint)).toBeTruthy();
+    expect(screen.queryByText(strings.save.wavHint)).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'Canción' }));
-    expect(screen.queryByRole('radiogroup', { name: es.save.rate })).toBeNull();
-    expect(screen.queryByText(es.save.mp3Hint)).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: strings.save.rate })).toBeNull();
+    expect(screen.queryByText(strings.save.mp3Hint)).toBeNull();
   });
 
   test('solo enseña los formatos pedidos', async () => {
     await open({ formats: ['song'], initial: 'song' });
-    expect(screen.queryByRole('radiogroup', { name: es.save.format })).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: es.save.rate })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: strings.save.format })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: strings.save.rate })).toBeNull();
     expect(screen.getByText('.pulso8')).toBeTruthy();
   });
 
-  test('audioDisabled desactiva Guardar con WAV o MP3 y enseña es.export.nothing', async () => {
+  test('audioDisabled desactiva Guardar con WAV o MP3 y enseña strings.export.nothing', async () => {
     const { req } = await open({ audioDisabled: true });
     expect(saveButton().getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getByText(es.export.nothing)).toBeTruthy();
+    expect(screen.getByText(strings.export.nothing)).toBeTruthy();
     fireEvent.click(saveButton());
     fireEvent.keyDown(nameField(), { key: 'Enter' });
     await flush();
     expect(req.perform).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('radio', { name: 'Canción' }));
     expect(saveButton().getAttribute('aria-disabled')).toBeNull();
-    expect(screen.queryByText(es.export.nothing)).toBeNull();
+    expect(screen.queryByText(strings.export.nothing)).toBeNull();
   });
 });
 
@@ -263,7 +263,7 @@ describe('navegar', () => {
     fireEvent.keyDown(contents(), { key: 'ArrowUp', metaKey: true });
     await flush();
     expect(here()).toBe('Inicio');
-    fireEvent.click(screen.getByRole('button', { name: es.save.up }));
+    fireEvent.click(screen.getByRole('button', { name: strings.save.up }));
     await flush();
     expect(fake.port.list).toHaveBeenLastCalledWith('/Users');
   });
@@ -296,7 +296,7 @@ describe('navegar', () => {
     const activeName = () =>
       document.getElementById(placesList().getAttribute('aria-activedescendant')!)?.textContent;
     expect(activeName()).toBe('Documentos');
-    fireEvent.click(screen.getByRole('button', { name: es.save.up }));
+    fireEvent.click(screen.getByRole('button', { name: strings.save.up }));
     await flush();
     expect(activeName()).toBe('Inicio');
     fireEvent.click(option('Music'));
@@ -314,7 +314,7 @@ describe('navegar', () => {
     fireEvent.click(within(placesList()).getByRole('option', { name: 'Documentos' }));
     await flush();
     expect(here()).toBe('Documentos');
-    expect(screen.getByText(es.save.empty)).toBeTruthy();
+    expect(screen.getByText(strings.save.empty)).toBeTruthy();
   });
 
   test('los archivos salen atenuados; al pulsar uno del mismo formato su nombre pasa al campo', async () => {
@@ -340,23 +340,23 @@ describe('navegar', () => {
     );
     fireEvent.click(within(placesList()).getByRole('option', { name: 'Documentos' }));
     fireEvent.click(within(placesList()).getByRole('option', { name: 'Inicio' }));
-    expect(screen.getByText(es.save.loading)).toBeTruthy();
+    expect(screen.getByText(strings.save.loading)).toBeTruthy();
     waiting.get(HOME)!();
     await flush();
     waiting.get(DOCUMENTS)!();
     await flush();
     expect(here()).toBe('Inicio');
     expect(optionNames()).toEqual(['Documents', 'Music']);
-    expect(screen.queryByText(es.save.empty)).toBeNull();
+    expect(screen.queryByText(strings.save.empty)).toBeNull();
   });
 
-  test('una carpeta sin permiso enseña es.save.noPermission', async () => {
+  test('una carpeta sin permiso enseña strings.save.noPermission', async () => {
     fake.forbidden.add(DOCUMENTS);
     await open();
     fireEvent.click(within(placesList()).getByRole('option', { name: 'Documentos' }));
     await flush();
-    expect(screen.getByText(es.save.noPermission)).toBeTruthy();
-    expect(screen.queryByRole('listbox', { name: es.save.contents })).toBeNull();
+    expect(screen.getByText(strings.save.noPermission)).toBeTruthy();
+    expect(screen.queryByRole('listbox', { name: strings.save.contents })).toBeNull();
   });
 
   test('las carpetas van primero y los ocultos no salen', async () => {
@@ -369,37 +369,37 @@ describe('navegar', () => {
 describe('nueva carpeta', () => {
   test('crea y entra', async () => {
     await open();
-    fireEvent.click(screen.getByRole('button', { name: es.save.newFolder }));
-    const input = screen.getByRole('textbox', { name: es.save.newFolderName });
+    fireEvent.click(screen.getByRole('button', { name: strings.save.newFolder }));
+    const input = screen.getByRole('textbox', { name: strings.save.newFolderName });
     expect(document.activeElement).toBe(input);
     type(input, 'Bandas sonoras');
     fireEvent.keyDown(input, { key: 'Enter' });
     await flush();
     expect(fake.port.makeDir).toHaveBeenCalledWith(MUSIC, 'Bandas sonoras');
     expect(here()).toBe('Bandas sonoras');
-    expect(screen.queryByRole('textbox', { name: es.save.newFolderName })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: strings.save.newFolderName })).toBeNull();
   });
 
   test('si ya existe, el error sale en la ventana', async () => {
     await open();
-    fireEvent.click(screen.getByRole('button', { name: es.save.newFolder }));
-    const input = screen.getByRole('textbox', { name: es.save.newFolderName });
+    fireEvent.click(screen.getByRole('button', { name: strings.save.newFolder }));
+    const input = screen.getByRole('textbox', { name: strings.save.newFolderName });
     type(input, 'Pulso8');
     fireEvent.keyDown(input, { key: 'Enter' });
     await flush();
     expect(screen.getByRole('alert').textContent).toContain('ya hay algo con ese nombre en esa carpeta');
     expect(dialog().open).toBe(true);
     expect(here()).toBe('Música');
-    expect(screen.getByRole('textbox', { name: es.save.newFolderName })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: strings.save.newFolderName })).toBeTruthy();
   });
 
   test('Escape en el nombre deja de crearla sin cerrar la ventana', async () => {
     await open();
-    fireEvent.click(screen.getByRole('button', { name: es.save.newFolder }));
-    const input = screen.getByRole('textbox', { name: es.save.newFolderName });
+    fireEvent.click(screen.getByRole('button', { name: strings.save.newFolder }));
+    const input = screen.getByRole('textbox', { name: strings.save.newFolderName });
     const event = fireEvent.keyDown(input, { key: 'Escape' });
     expect(event).toBe(false);
-    expect(screen.queryByRole('textbox', { name: es.save.newFolderName })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: strings.save.newFolderName })).toBeNull();
     expect(dialog().open).toBe(true);
   });
 });
@@ -426,7 +426,7 @@ describe('guardar', () => {
 
   test('la frecuencia elegida va en el destino', async () => {
     const { req } = await openInPulso8();
-    fireEvent.click(screen.getByRole('radio', { name: es.export.rates[48000] }));
+    fireEvent.click(screen.getByRole('radio', { name: strings.export.rates[48000] }));
     fireEvent.keyDown(nameField(), { key: 'Enter' });
     await flush();
     expect(req.perform.mock.calls[0]![0].sampleRate).toBe(48000);
@@ -446,16 +446,16 @@ describe('guardar', () => {
     fireEvent.click(saveButton());
     await flush();
     expect(fake.port.exists).toHaveBeenCalledWith(`${PULSO8}/Aventura.wav`);
-    expect(screen.getByText(es.save.replace('Aventura.wav', 'Pulso8'))).toBeTruthy();
-    fireEvent.click(within(footer()).getByRole('button', { name: es.save.cancel }));
+    expect(screen.getByText(strings.save.replace('Aventura.wav', 'Pulso8'))).toBeTruthy();
+    fireEvent.click(within(footer()).getByRole('button', { name: strings.save.cancel }));
     await flush();
     expect(req.perform).not.toHaveBeenCalled();
     expect(dialog().open).toBe(true);
-    expect(screen.queryByText(es.save.replace('Aventura.wav', 'Pulso8'))).toBeNull();
+    expect(screen.queryByText(strings.save.replace('Aventura.wav', 'Pulso8'))).toBeNull();
 
     fireEvent.click(saveButton());
     await flush();
-    fireEvent.click(screen.getByRole('button', { name: es.save.replaceButton }));
+    fireEvent.click(screen.getByRole('button', { name: strings.save.replaceButton }));
     await flush();
     expect(req.perform).toHaveBeenCalledTimes(1);
     expect((await answer)?.fileName).toBe('Aventura.wav');
@@ -476,7 +476,7 @@ describe('guardar', () => {
     const { req } = await openInPulso8();
     fireEvent.click(saveButton());
     await flush();
-    expect(screen.queryByText(es.save.replace('Aventura.wav', 'Pulso8'))).toBeNull();
+    expect(screen.queryByText(strings.save.replace('Aventura.wav', 'Pulso8'))).toBeNull();
     expect(req.perform).toHaveBeenCalledTimes(1);
   });
 
@@ -491,7 +491,7 @@ describe('guardar', () => {
     fireEvent.click(saveButton());
     await flush();
     act(() => progress(0.5));
-    const bar = screen.getByRole('progressbar', { name: es.save.progress });
+    const bar = screen.getByRole('progressbar', { name: strings.save.progress });
     expect(bar.getAttribute('aria-valuenow')).toBe('50');
     expect(saveButton().getAttribute('aria-disabled')).toBe('true');
   });
@@ -529,7 +529,7 @@ describe('guardar', () => {
   });
 
   test.each([
-    ['Cancelar', () => fireEvent.click(within(footer()).getByRole('button', { name: es.save.cancel }))],
+    ['Cancelar', () => fireEvent.click(within(footer()).getByRole('button', { name: strings.save.cancel }))],
     [
       'Escape',
       () => {
@@ -586,11 +586,11 @@ describe('guardar', () => {
 });
 
 describe('web', () => {
-  test('sin FolderPort: no hay lugares ni lista; dice es.save.web; path es null', async () => {
+  test('sin FolderPort: no hay lugares ni lista; dice strings.save.web; path es null', async () => {
     const { req, answer } = await open({}, null);
     expect(screen.queryByRole('listbox')).toBeNull();
-    expect(screen.queryByRole('button', { name: es.save.newFolder })).toBeNull();
-    expect(screen.getByText(es.save.web)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: strings.save.newFolder })).toBeNull();
+    expect(screen.getByText(strings.save.web)).toBeTruthy();
     fireEvent.click(saveButton());
     await flush();
     const target = req.perform.mock.calls[0]![0];
@@ -603,13 +603,13 @@ describe('web', () => {
 describe('accesibilidad', () => {
   test('roles y nombres', async () => {
     await open();
-    expect(screen.getByRole('dialog', { name: es.save.title })).toBeTruthy();
-    expect(screen.getByRole('radiogroup', { name: es.save.format })).toBeTruthy();
-    expect(screen.getByRole('radiogroup', { name: es.save.rate })).toBeTruthy();
-    expect(screen.getByRole('listbox', { name: es.save.places })).toBeTruthy();
-    expect(screen.getByRole('listbox', { name: es.save.contents })).toBeTruthy();
-    expect(screen.getByRole('navigation', { name: es.save.path })).toBeTruthy();
-    expect(screen.getByRole('textbox', { name: es.save.name })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: strings.save.title })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: strings.save.format })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: strings.save.rate })).toBeTruthy();
+    expect(screen.getByRole('listbox', { name: strings.save.places })).toBeTruthy();
+    expect(screen.getByRole('listbox', { name: strings.save.contents })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: strings.save.path })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: strings.save.name })).toBeTruthy();
     // Cada opción activa existe: aria-activedescendant no apunta al vacío.
     for (const list of screen.getAllByRole('listbox')) {
       const active = list.getAttribute('aria-activedescendant');
@@ -628,17 +628,17 @@ describe('accesibilidad', () => {
           element.textContent,
       );
     expect(order).toEqual([
-      es.save.name,
+      strings.save.name,
       'WAV',
-      es.export.rates[44100],
-      es.save.places,
-      es.save.up,
+      strings.export.rates[44100],
+      strings.save.places,
+      strings.save.up,
       'Inicio',
       'Música',
-      es.save.contents,
-      es.save.newFolder,
-      es.save.cancel,
-      es.save.save,
+      strings.save.contents,
+      strings.save.newFolder,
+      strings.save.cancel,
+      strings.save.save,
     ]);
   });
 });

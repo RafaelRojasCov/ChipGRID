@@ -3,7 +3,7 @@
  * un borrador nuevo. Las perillas (`shape`) generan las cuatro secuencias del chip (`macros`); en
  * Avanzado se retocan a mano (`custom`) hasta que se vuelve a mover una perilla.
  */
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { bytesToBase64, contentHash } from '../../song/base64';
 import { PACK_LIMITS, RANGES } from '../../song/pack';
 import type { PresetCategory } from '../../song/presets';
@@ -86,7 +86,7 @@ function synthSample(drum: DrumParams): DraftSample {
 }
 
 /** Lo que se lee de un golpe: «Bombo sintetizado». */
-const drumName = (model: DrumModel) => es.creator.sample.synthName(es.creator.sample.models[model]);
+const drumName = (model: DrumModel) => strings.creator.sample.synthName(strings.creator.sample.models[model]);
 
 /** El nombre si la persona aún no escribió uno. */
 const autoName = (draft: Draft, name: string) => (draft.nameEdited ? draft.name : name);
@@ -155,7 +155,7 @@ function random(seed: number): () => number {
 /** **Al azar**: otra forma del mismo tipo, igual para la misma semilla. */
 export function randomize(draft: Draft, seed: number): Draft {
   const type = draft.type;
-  const typeName = es.creator.types[type];
+  const typeName = strings.creator.types[type];
   if (type === 'sample') {
     const next = random(seed);
     const model = DRUM_MODELS[Math.floor(next() * DRUM_MODELS.length)]!;
@@ -173,7 +173,7 @@ export function randomize(draft: Draft, seed: number): Draft {
   const pitch = type === 'ruido' ? NOISE_PITCHES[(seed >>> 0) % NOISE_PITCHES.length]! : draft.pitch;
   return {
     ...draft,
-    name: autoName(draft, es.creator.randomName(typeName)),
+    name: autoName(draft, strings.creator.randomName(typeName)),
     pitch,
     shape,
     template: null,

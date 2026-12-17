@@ -1,11 +1,15 @@
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Tooltip } from './Tooltip';
 
 export interface MenuItem {
   label: string;
   shortcut?: string;
   onSelect: () => void;
+  /** Heading shown (after a separator) before this item, to start a new group. */
+  group?: string;
+  /** Makes the item a radio of its group: `true` marks the chosen one. */
+  checked?: boolean;
 }
 
 interface MenuProps {
@@ -28,7 +32,7 @@ export function Menu({ icon: Icon, label, hint, items }: MenuProps) {
     setOpen(false);
     if (refocus) button.current?.focus();
   };
-  const entries = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+  const entries = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"],[role="menuitemradio"]') ?? [])];
 
   useEffect(() => {
     if (!open) return;
@@ -84,19 +88,26 @@ export function Menu({ icon: Icon, label, hint, items }: MenuProps) {
           className="absolute top-full left-0 z-30 mt-2 flex min-w-56 flex-col rounded-well border border-edge bg-panel p-1 shadow-lg shadow-sunken/60"
         >
           {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                close(true);
-                item.onSelect();
-              }}
-              className="flex items-center justify-between gap-6 rounded-control px-3 py-2 text-left text-ink transition-colors hover:bg-raised-hover focus-visible:bg-raised-hover"
-            >
-              <span>{item.label}</span>
-              {item.shortcut && <kbd className="font-sans text-label text-ink-soft">{item.shortcut}</kbd>}
-            </button>
+            <Fragment key={item.label}>
+              {item.group && (
+                <div role="separator" aria-label={item.group} className="mt-1 border-t border-edge px-3 pt-2 pb-1 text-label text-ink-soft">
+                  {item.group}
+                </div>
+              )}
+              <button
+                type="button"
+                role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+                aria-checked={item.checked}
+                onClick={() => {
+                  close(true);
+                  item.onSelect();
+                }}
+                className="flex items-center justify-between gap-6 rounded-control px-3 py-2 text-left text-ink transition-colors hover:bg-raised-hover focus-visible:bg-raised-hover"
+              >
+                <span>{item.label}</span>
+                {item.shortcut && <kbd className="font-sans text-label text-ink-soft">{item.shortcut}</kbd>}
+              </button>
+            </Fragment>
           ))}
         </div>
       )}

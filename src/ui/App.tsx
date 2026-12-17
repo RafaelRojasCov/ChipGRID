@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { playback, usePlayback } from '../audio/playback';
-import { es } from '../i18n/es';
+import { strings, useLocale } from '../i18n';
 import { useStudio } from '../song/store';
 import { BottomPanel } from './BottomPanel';
 import { CreatorDialog } from './creator/CreatorDialog';
@@ -39,7 +39,7 @@ function FileNotice() {
     <Notice
       lift
       message={message}
-      action={{ label: es.notice.understood, onClick: fileUi.dismiss }}
+      action={{ label: strings.notice.understood, onClick: fileUi.dismiss }}
       onDismiss={fileUi.dismiss}
     />
   );
@@ -50,13 +50,14 @@ function PlaybackError() {
   return (
     <Notice
       message={error}
-      action={{ label: es.notice.retry, onClick: playback.retry }}
+      action={{ label: strings.notice.retry, onClick: playback.retry }}
       onDismiss={playback.dismissError}
     />
   );
 }
 
 export function App() {
+  const locale = useLocale();
   const [panelOpen, setPanelOpen] = useState(true);
   useAudioOnFirstGesture();
   useShortcuts({
@@ -82,11 +83,12 @@ export function App() {
   };
 
   return (
-    <div className="grid h-full min-h-[720px] min-w-[1280px] grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] grid-rows-[var(--spacing-topbar)_minmax(0,1fr)] select-none">
+    // `key={locale}` remounts only the view on a language change (some components memoize their texts); the song, transport and audio engine live outside it.
+    <div key={locale} className="grid h-full min-h-[720px] min-w-[1280px] grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] grid-rows-[var(--spacing-topbar)_minmax(0,1fr)] select-none">
       <TopBar />
       <SoundLibrary />
       <div className="flex min-h-0 flex-col">
-        <main aria-label={es.patterns.area} className="flex min-h-0 flex-1 flex-col">
+        <main aria-label={strings.patterns.area} className="flex min-h-0 flex-1 flex-col">
           <PatternBar />
           <PatternView onOpenRoll={openRoll} />
         </main>

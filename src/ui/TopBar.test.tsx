@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 
 const sound = vi.hoisted(() => ({ toggle: vi.fn(), stop: vi.fn(), setLoop: vi.fn() }));
 const state = vi.hoisted(() => ({ playing: false, paused: false, loop: true, error: null as string | null }));
@@ -17,8 +17,8 @@ vi.mock('./appSession', () => ({
 MotionGlobalConfig.skipAnimations = true;
 const { TopBar } = await import('./TopBar');
 
-const t = es.topBar;
-const stopName = `${t.stop} (${es.shortcuts.stop.other})`;
+const t = strings.topBar;
+const stopName = `${t.stop} (${strings.shortcuts.stop.other})`;
 const button = (name: string) => screen.getByRole('button', { name });
 const setState = (next: Partial<typeof state>) => Object.assign(state, { playing: false, paused: false }, next);
 
@@ -102,7 +102,7 @@ test('los atajos están en los lectores de pantalla y en las explicaciones', asy
     fireEvent.pointerOver(stop, { pointerType: 'mouse' });
     act(() => void vi.advanceTimersByTime(500));
     const tip = screen.getByRole('tooltip');
-    expect(tip.textContent).toContain(es.shortcuts.stop.other);
+    expect(tip.textContent).toContain(strings.shortcuts.stop.other);
     expect(tip.textContent).toContain(t.stopHint);
   } finally {
     vi.useRealTimers();
@@ -118,6 +118,18 @@ test('el grupo de reproducción tiene nombre y el botón de repetir sigue ahí',
 
 test('Exportar abre la ventana de guardado con el último audio', () => {
   render(<TopBar />);
-  fireEvent.click(button(es.export.button));
+  fireEvent.click(button(strings.export.button));
   expect(exportAudio).toHaveBeenCalledTimes(1);
+});
+
+describe('menú Ayuda', () => {
+  test('ofrece las tres acciones y el cambio de idioma, con el idioma en uso marcado', () => {
+    render(<TopBar />);
+    fireEvent.click(button(strings.help.button));
+    for (const name of [strings.help.star, strings.help.feedback, strings.help.reportIssue]) {
+      screen.getByRole('menuitem', { name });
+    }
+    expect(screen.getByRole('menuitemradio', { name: strings.help.languageCurrent('Español') }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('menuitemradio', { name: 'English' }).getAttribute('aria-checked')).toBe('false');
+  });
 });

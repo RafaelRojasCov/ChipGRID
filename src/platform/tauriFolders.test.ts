@@ -5,7 +5,7 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: mocks.invoke }));
 
 const { createTauriFolders } = await import('./tauriFolders');
 const { FolderError } = await import('./folders');
-const { es } = await import('../i18n/es');
+const { strings } = await import('../i18n');
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -22,7 +22,7 @@ describe('carpetas de escritorio', () => {
     const error = await createTauriFolders().list('/a').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(FolderError);
     expect((error as InstanceType<typeof FolderError>).kind).toBe('permissionDenied');
-    expect((error as Error).message).toBe(es.file.writeErrors.permissionDenied);
+    expect((error as Error).message).toBe(strings.file.writeErrors.permissionDenied);
   });
 
   test('un kind desconocido es other', async () => {

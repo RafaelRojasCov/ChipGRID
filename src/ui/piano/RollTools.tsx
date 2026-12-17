@@ -1,11 +1,11 @@
 import { ZoomIn, ZoomOut } from 'lucide-react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { IconButton } from '../components/Button';
 import { Tooltip } from '../components/Tooltip';
 import { SHORTCUTS } from '../keys';
 import { canZoom, useRollView, zoomRoll } from './rollView';
 
-const t = es.roll;
+const t = strings.roll;
 
 /** Ayuda y zoom del piano roll, para la cabecera del panel. */
 export function RollTools() {

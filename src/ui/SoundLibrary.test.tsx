@@ -2,7 +2,7 @@
 import { MotionGlobalConfig } from 'motion/react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { PRESET_MIME } from '../song/applyPreset';
 import { createSong } from '../song/factory';
 import { examplePackText } from '../song/fixtures/examplePack';
@@ -36,11 +36,11 @@ afterEach(async () => {
 });
 
 test('muestra las categorías y todos los presets', () => {
-  for (const name of Object.values(es.sounds.categories)) {
+  for (const name of Object.values(strings.sounds.categories)) {
     expect(screen.getByRole('heading', { name })).toBeTruthy();
   }
   for (const p of BUILT_IN_PRESETS) expect(item(p.instrument.name)).toBeTruthy();
-  expect(screen.getByRole('complementary', { name: es.sounds.title })).toBeTruthy();
+  expect(screen.getByRole('complementary', { name: strings.sounds.title })).toBeTruthy();
 });
 
 test('un clic escucha unos 400 ms en la pista seleccionada y se apaga solo', () => {
@@ -153,7 +153,7 @@ test('marca el sonido en uso en la pista y en el golpe seleccionados', async () 
 });
 
 test('«Solo en este patrón» solo en pistas melódicas y crea un override', () => {
-  const toggle = screen.getByRole('switch', { name: es.sounds.onlyPattern });
+  const toggle = screen.getByRole('switch', { name: strings.sounds.onlyPattern });
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   fireEvent.click(toggle);
   expect(toggle.getAttribute('aria-checked')).toBe('true');
@@ -226,13 +226,13 @@ test('si el dueño pierde el foco mientras suena, se apaga', () => {
 });
 
 test('la batería se reparte en apartados con título, y cada sonido está en su apartado', () => {
-  for (const [key, title] of Object.entries(es.sounds.groups)) {
+  for (const [key, title] of Object.entries(strings.sounds.groups)) {
     const list = screen.getByRole('list', { name: title });
     const expected = BUILT_IN_PRESETS.filter((p) => p.group === key).map((p) => p.instrument.name);
     expect(expected.length, key).toBeGreaterThan(0);
     expect(within(list).getAllByRole('button', { name: (n) => expected.includes(n) }).length, key).toBe(expected.length);
   }
-  expect(within(screen.getByRole('list', { name: es.sounds.groups.toms! })).getByRole('button', { name: 'Timbal' })).toBeTruthy();
+  expect(within(screen.getByRole('list', { name: strings.sounds.groups.toms! })).getByRole('button', { name: 'Timbal' })).toBeTruthy();
 });
 
 test('un golpe nuevo de ruido se pone en el golpe elegido de la pista de ruido', () => {
@@ -260,16 +260,16 @@ describe('paquetes de sonidos', () => {
     expect(screen.queryByRole('button', { name: 'Bongó' })).toBeNull();
     await install();
     const bongo = item('Bongó');
-    expect(bongo.getAttribute('aria-description')).toContain(es.sounds.fromPack('Sonidos extra'));
+    expect(bongo.getAttribute('aria-description')).toContain(strings.sounds.fromPack('Sonidos extra'));
     expect(bongo.querySelector('[data-pack="sonidos-extra"]')).not.toBeNull();
     // Los incorporados no llevan marca.
     expect(item('Bombo').querySelector('[data-pack]')).toBeNull();
     expect(item('Héroe').getAttribute('aria-description')).toBeNull();
     // Uno del paquete que cabe en la pista elegida solo lleva la marca.
-    expect(item('Campanilla').getAttribute('aria-description')).toBe(es.sounds.fromPack('Sonidos extra'));
-    const percussion = screen.getByRole('list', { name: es.sounds.groups.percusion! });
+    expect(item('Campanilla').getAttribute('aria-description')).toBe(strings.sounds.fromPack('Sonidos extra'));
+    const percussion = screen.getByRole('list', { name: strings.sounds.groups.percusion! });
     expect(within(percussion).getByRole('button', { name: 'Bongó' })).toBeTruthy();
-    const effects = screen.getByRole('region', { name: es.sounds.categories.efectos });
+    const effects = screen.getByRole('region', { name: strings.sounds.categories.efectos });
     expect(within(effects).getByRole('button', { name: 'Vida extra' })).toBeTruthy();
     // Detrás de los incorporados: el último de los efectos es el del paquete.
     expect(within(effects).getAllByRole('button', { name: (n) => !n.startsWith('Usar') && !n.startsWith('Más acciones') }).at(-1)!.textContent).toBe('Vida extra');
@@ -312,18 +312,18 @@ describe('paquetes de sonidos', () => {
 
   test('arrastrar un .pulso8pack sobre la biblioteca lo instala', async () => {
     vi.useRealTimers();
-    const library = screen.getByRole('complementary', { name: es.sounds.title });
+    const library = screen.getByRole('complementary', { name: strings.sounds.title });
     const file = new File([examplePackText()], 'sonidos-extra.pulso8pack', { type: 'application/json' });
     const dataTransfer = { types: ['Files'], files: [file], dropEffect: 'none' };
     fireEvent.dragOver(library, { dataTransfer });
-    expect(screen.getByText(es.packs.dropHere)).toBeTruthy();
+    expect(screen.getByText(strings.packs.dropHere)).toBeTruthy();
     await act(async () => {
       fireEvent.drop(library, { dataTransfer });
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
-    expect(screen.queryByText(es.packs.dropHere)).toBeNull();
+    expect(screen.queryByText(strings.packs.dropHere)).toBeNull();
     expect(item('Bongó')).toBeTruthy();
-    expect(useFileUi.getState().message).toContain(es.packs.installed('Sonidos extra', '1.0', '6 sonidos'));
+    expect(useFileUi.getState().message).toContain(strings.packs.installed('Sonidos extra', '1.0', '6 sonidos'));
   });
 
   test('soltar otro archivo, aunque sea fuera de la biblioteca, no instala nada y dice por qué', async () => {
@@ -333,31 +333,31 @@ describe('paquetes de sonidos', () => {
       fireEvent.drop(document.body, { dataTransfer: { types: ['Files'], files: [file] } });
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
-    expect(useFileUi.getState().message).toBe(es.packs.notAPackFile('foto.png'));
+    expect(useFileUi.getState().message).toBe(strings.packs.notAPackFile('foto.png'));
     expect(packLibrary.store.getState().packs).toEqual([]);
   });
 
   test('un paquete inválido soltado no se instala y el aviso dice por qué', async () => {
     vi.useRealTimers();
-    const library = screen.getByRole('complementary', { name: es.sounds.title });
+    const library = screen.getByRole('complementary', { name: strings.sounds.title });
     const file = new File(['{"format":"pulso8pack","formatVersion":1}'], 'malo.pulso8pack');
     await act(async () => {
       fireEvent.drop(library, { dataTransfer: { types: ['Files'], files: [file] } });
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
     expect(useFileUi.getState().message).toBe(
-      es.packs.invalid('malo.pulso8pack', es.packs.errors.inPack(es.packs.errors.missing('id'))),
+      strings.packs.invalid('malo.pulso8pack', strings.packs.errors.inPack(strings.packs.errors.missing('id'))),
     );
   });
 
   test('la biblioteca tiene el botón para instalar y el de los paquetes', () => {
-    expect(screen.getByRole('button', { name: es.packs.install })).toBeTruthy();
-    expect(screen.getByRole('button', { name: es.packs.manage })).toBeTruthy();
+    expect(screen.getByRole('button', { name: strings.packs.install })).toBeTruthy();
+    expect(screen.getByRole('button', { name: strings.packs.manage })).toBeTruthy();
   });
 });
 
 describe('Mis sonidos y el creador', () => {
-  const lib = es.creator.library;
+  const lib = strings.creator.library;
   const menuItems = () => screen.getAllByRole('menuitem').map((m) => m.textContent);
 
   afterEach(async () => {

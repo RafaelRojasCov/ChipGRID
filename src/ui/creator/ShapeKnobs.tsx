@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { es } from '../../i18n/es';
+import { getLocale, strings } from '../../i18n';
 import { templatesFor } from '../../sound/templates';
 import {
   CHORD_KINDS,
@@ -16,11 +16,11 @@ import { Knob } from '../components/Knob';
 import { Segmented } from '../components/Segmented';
 import { Select } from '../components/Select';
 
-const t = es.creator;
+const t = strings.creator;
 
 const FRAME_MS = 1000 / 60;
 const ms = (frames: number) => t.ms(Math.round(frames * FRAME_MS));
-const decimal = (value: number) => value.toLocaleString('es', { maximumFractionDigits: 2 });
+const decimal = (value: number) => value.toLocaleString(getLocale(), { maximumFractionDigits: 2 });
 
 /** Grupos de perillas, en el orden en que se ven. */
 const SECTIONS: ReadonlyArray<{ id: keyof typeof t.sections; knobs: readonly (keyof Shape)[] }> = [

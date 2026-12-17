@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useMemo, useRef } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { useStudio } from '../../song/store';
 import { patternTicks, TICKS_PER_STEP } from '../../song/types';
 import { Playhead, PlayheadHandle } from '../components/Playhead';
@@ -55,7 +55,7 @@ export function PatternView({ onOpenRoll }: { onOpenRoll: () => void }) {
       <div className="relative min-w-full" style={{ width }}>
         <div className="sticky top-0 z-20 flex bg-ground text-label text-ink-soft" style={{ height: RULER_HEIGHT }}>
           <span className="sticky left-0 z-10 shrink-0 truncate bg-ground pl-4 leading-5" style={{ width: HEAD_WIDTH }}>
-            {es.grid.hint}
+            {strings.grid.hint}
           </span>
           {Array.from({ length: bars }, (_, bar) => (
             <span

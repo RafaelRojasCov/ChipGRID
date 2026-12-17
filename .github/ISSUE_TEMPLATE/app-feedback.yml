@@ -1,0 +1,17 @@
+name: Feedback from the app
+description: Tell us what you like and what you miss in Pulso8.
+title: "[Feedback] "
+labels: ["feedback", "from-app"]
+body:
+  - type: input
+    id: origin
+    attributes:
+      label: Origin (filled in automatically by the app)
+      description: Where this report comes from. It contains no personal data or song content.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What do you like? What is missing? Any idea is welcome.
+    validations:
+      required: true

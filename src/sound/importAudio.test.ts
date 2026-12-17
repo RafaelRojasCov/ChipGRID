@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { DPCM_MAX_BYTES, DPCM_RATE_HZ, decodeDpcm } from './dpcm';
 import { type DecodedAudio, importAudio } from './importAudio';
 
@@ -74,33 +74,33 @@ describe('importAudio', () => {
   test('importAudio rejects silence', async () => {
     expect(await importAudio(empty, fakeDecode([new Float32Array(RATE)]))).toEqual({
       ok: false,
-      error: es.sampleImport.silent,
+      error: strings.sampleImport.silent,
     });
     // Por debajo de -48 dBFS también es silencio.
-    expect(await importAudio(empty, fakeDecode([tone(0.5, 0.003)]))).toEqual({ ok: false, error: es.sampleImport.silent });
+    expect(await importAudio(empty, fakeDecode([tone(0.5, 0.003)]))).toEqual({ ok: false, error: strings.sampleImport.silent });
     // Un audio sin muestras, también.
-    expect(await importAudio(empty, fakeDecode([new Float32Array(0)]))).toEqual({ ok: false, error: es.sampleImport.silent });
+    expect(await importAudio(empty, fakeDecode([new Float32Array(0)]))).toEqual({ ok: false, error: strings.sampleImport.silent });
   });
 
   test('importAudio rejects undecodable data', async () => {
     const result = await importAudio(empty, async () => {
       throw new DOMException('Unable to decode audio data', 'EncodingError');
     });
-    expect(result).toEqual({ ok: false, error: es.sampleImport.unreadable });
-    expect(es.sampleImport.unreadable).toMatch(/audio/);
+    expect(result).toEqual({ ok: false, error: strings.sampleImport.unreadable });
+    expect(strings.sampleImport.unreadable).toMatch(/audio/);
   });
 
   test('sin canales o con una velocidad imposible no se puede leer', async () => {
-    expect(await importAudio(empty, fakeDecode([]))).toEqual({ ok: false, error: es.sampleImport.unreadable });
+    expect(await importAudio(empty, fakeDecode([]))).toEqual({ ok: false, error: strings.sampleImport.unreadable });
     expect(await importAudio(empty, fakeDecode([tone(0.2, 0.5)], 0))).toEqual({
       ok: false,
-      error: es.sampleImport.unreadable,
+      error: strings.sampleImport.unreadable,
     });
   });
 
   test('sin decode y sin audio en el entorno, avisa en vez de lanzar', async () => {
     // Vitest corre en Node, sin OfflineAudioContext.
-    expect(await importAudio(empty)).toEqual({ ok: false, error: es.sampleImport.unreadable });
+    expect(await importAudio(empty)).toEqual({ ok: false, error: strings.sampleImport.unreadable });
   });
 
   test('es determinista', async () => {

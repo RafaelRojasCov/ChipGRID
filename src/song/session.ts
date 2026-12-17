@@ -1,6 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla';
 import { prepareExport } from '../audio/exportClient';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { exportFileName, type FilePort, type OpenedFile, songFileName } from '../platform/files';
 import { audioPerformer, songPerformer } from '../ui/save/performers';
 import type { AskSave, SaveFormat, SaveRequest } from '../ui/save/saveTypes';
@@ -28,7 +28,7 @@ export interface SessionDeps {
 
 function reasonOf(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
-  return typeof error === 'string' && error ? error : es.file.unknownError;
+  return typeof error === 'string' && error ? error : strings.file.unknownError;
 }
 
 /** Lo que ofrece la ventana: todo, o solo la canción cuando hay que guardarla para seguir (cerrar, Nueva, Abrir). */
@@ -69,7 +69,7 @@ export function createSession(deps: SessionDeps) {
       try {
         await files.save(text, songFileName(song.title), handle);
       } catch (error) {
-        if (requested === generation) deps.notify(es.file.saveFailed(reasonOf(error)));
+        if (requested === generation) deps.notify(strings.file.saveFailed(reasonOf(error)));
         return false;
       }
       // La canción cambió mientras se escribía: ese archivo no es el de la actual.
@@ -91,7 +91,7 @@ export function createSession(deps: SessionDeps) {
       audioDisabled: 'error' in plan,
       perform(target, onProgress, signal) {
         if (target.format === 'song') return songPerformer(text, files, (next) => (written = next))(target, onProgress, signal);
-        if (audio === null) return Promise.reject(new Error(es.export.nothing));
+        if (audio === null) return Promise.reject(new Error(strings.export.nothing));
         return audio(target, onProgress, signal);
       },
     };
@@ -99,7 +99,7 @@ export function createSession(deps: SessionDeps) {
     if (target === null) return false;
     if (target.format !== 'song') {
       // Un WAV o un MP3 no es la canción: ni la da por guardada ni cambia su archivo.
-      deps.notify(es.export.saved(target.fileName));
+      deps.notify(strings.export.saved(target.fileName));
       return false;
     }
     if (requested !== generation) return false;
@@ -152,7 +152,7 @@ export function createSession(deps: SessionDeps) {
   async function loadFile(file: OpenedFile): Promise<void> {
     const parsed = parseSong(file.text);
     if (!parsed.ok) {
-      deps.notify(parsed.reason === 'newer' ? es.file.newer(file.name) : es.file.damaged(file.name));
+      deps.notify(parsed.reason === 'newer' ? strings.file.newer(file.name) : strings.file.damaged(file.name));
       return;
     }
     if (!(await canReplace())) return;
@@ -181,7 +181,7 @@ export function createSession(deps: SessionDeps) {
         try {
           file = await files.open();
         } catch (error) {
-          deps.notify(es.file.openFailedAny(reasonOf(error)));
+          deps.notify(strings.file.openFailedAny(reasonOf(error)));
           return;
         }
         if (file) await loadFile(file);

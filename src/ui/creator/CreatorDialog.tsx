@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, CircleAlert, Dices, Play, Save, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePlayback } from '../../audio/playback';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { applySound } from '../../song/applyPreset';
 import { base64ToBytes } from '../../song/base64';
 import { slugify } from '../../song/pack';
@@ -44,7 +44,7 @@ import { previewSound, silentTrack, stopPreview } from './previewSound';
 import { SamplePanel } from './SamplePanel';
 import { ShapeKnobs } from './ShapeKnobs';
 
-const t = es.creator;
+const t = strings.creator;
 
 /** Adónde va **Aplicar a la pista**: lo mismo que **Usar** en la biblioteca. */
 interface Target {
@@ -286,7 +286,7 @@ function CreatorBody({ source, titleId }: { source: CreatorSource; titleId: stri
     stopPreview();
     if (!applySound({ instrument, pitch: draft.pitch, samples }, target)) return;
     close();
-    fileUi.notify(es.sounds.applied(instrument.name, targetName));
+    fileUi.notify(strings.sounds.applied(instrument.name, targetName));
   };
 
   const remove = async () => {
@@ -367,7 +367,7 @@ function CreatorBody({ source, titleId }: { source: CreatorSource; titleId: stri
             <Select
               label={t.category}
               value={draft.category}
-              options={categories.map((value) => ({ value, label: es.sounds.categories[value] }))}
+              options={categories.map((value) => ({ value, label: strings.sounds.categories[value] }))}
               onChange={(value: PresetCategory) => update((d) => setCategory(d, value))}
               className="w-36"
             />
@@ -384,7 +384,7 @@ function CreatorBody({ source, titleId }: { source: CreatorSource; titleId: stri
                 value={groupValue}
                 options={[
                   { value: 'none', label: t.groupNone },
-                  ...DRUM_GROUPS.map((value) => ({ value, label: es.sounds.groups[value] ?? value })),
+                  ...DRUM_GROUPS.map((value) => ({ value, label: strings.sounds.groups[value] ?? value })),
                   { value: 'otro', label: t.groupOther },
                 ]}
                 onChange={(value) => {

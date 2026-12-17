@@ -1,0 +1,25 @@
+name: Issue reported from the app
+description: Something fails or does not behave as expected in Pulso8.
+title: "[Bug] "
+labels: ["bug", "from-app"]
+body:
+  - type: input
+    id: origin
+    attributes:
+      label: Origin (filled in automatically by the app)
+      description: Where this report comes from. It contains no personal data or song content.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?

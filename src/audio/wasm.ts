@@ -1,4 +1,4 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 
 /** Motor de audio sin conexión (WAV, pruebas). Cada `createEngine` es su propia instancia wasm. */
 export interface OfflineEngine {
@@ -45,8 +45,8 @@ export function assetUrl(name: string): string {
 }
 
 export function songErrorMessage(code: number): string {
-  const reasons: Record<string, string> = es.audio.songErrors;
-  return `${es.audio.songFailed} (${reasons[code] ?? es.audio.songErrorUnknown(code)})`;
+  const reasons: Record<string, string> = strings.audio.songErrors;
+  return `${strings.audio.songFailed} (${reasons[code] ?? strings.audio.songErrorUnknown(code)})`;
 }
 
 export async function instantiateEngine(wasm: BufferSource): Promise<EngineExports> {

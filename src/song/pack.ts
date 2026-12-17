@@ -4,7 +4,7 @@
  * instalarse, con los mismos límites que aceptan el motor y el formato `.pulso8`.
  * El formato está explicado en docs/paquetes-de-sonidos.md.
  */
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { base64ToBytes, contentHash } from './base64';
 import { BUILT_IN_PRESETS, CATEGORIES, type Preset, type PresetCategory } from './presets';
 import type { Instrument, Macro, TrackKind } from './types';
@@ -74,7 +74,7 @@ export interface SoundPack {
 
 export type PackParse = { ok: true; pack: SoundPack } | { ok: false; error: string };
 
-const E = es.packs.errors;
+const E = strings.packs.errors;
 
 /** Un fallo con el mensaje ya completo, en español. */
 class Invalid extends Error {
@@ -136,7 +136,7 @@ class Checker {
   }
 }
 
-const packChecker: Checker = new Checker(E.inPack);
+const packChecker: Checker = new Checker((problem) => E.inPack(problem));
 
 function macro(check: Checker, value: unknown, field: string, range: [number, number]): Macro {
   const raw = check.object(value, field);

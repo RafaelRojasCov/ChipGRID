@@ -1,6 +1,6 @@
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { ticksToSeconds } from './clock';
 import { compilePattern, type Compiled } from '../song/compile';
 import { type StudioState, useStudio } from '../song/store';
@@ -150,7 +150,7 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
     });
     next.onError((message) => {
       store.setState({ error: message });
-      if (message === es.audio.songFailed) {
+      if (message === strings.audio.songFailed) {
         // El motor sigue con la canción anterior: lo enviado ya no dice qué tiene cargado.
         // Se reenvía con la próxima acción, no aquí: si la rechaza siempre, sería un bucle.
         inputs = null;

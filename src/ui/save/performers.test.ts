@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import type { FilePort } from '../../platform/files';
 import type { ExportPlan } from '../../audio/exportClient';
 import type { SaveTarget } from './saveTypes';
@@ -110,7 +110,7 @@ describe('audio', () => {
     const done = audioPerformer(plan, fakeFiles())(target('wav'), () => {}, new AbortController().signal);
     await started();
     job.reject!(new Error('sin memoria'));
-    await expect(done).rejects.toThrow(es.export.failed('sin memoria'));
+    await expect(done).rejects.toThrow(strings.export.failed('sin memoria'));
   });
 
   test('un fallo al escribir llega tal cual (la ventana lo explica)', async () => {

@@ -619,4 +619,27 @@ export const es = {
     silent: 'El audio está en silencio: no hay nada que convertir en sample.',
     truncated: (seconds: string) => `El audio era más largo de lo que cabe en un sample: se ha quedado en ${seconds} s.`,
   },
+  /** El menú de ayuda de la barra superior. */
+  help: {
+    button: 'Ayuda',
+    buttonHint: 'Dar una estrella, enviar comentarios, reportar un problema o cambiar el idioma.',
+    star: 'Dar una estrella en GitHub',
+    feedback: 'Enviar comentarios',
+    reportIssue: 'Reportar un problema',
+    language: 'Idioma',
+    /** Elemento de menú del idioma en uso. */
+    languageCurrent: (name: string) => `${name} (en uso)`,
+  },
+  /** La ventana de bienvenida con las formas de apoyar el proyecto. */
+  support: {
+    title: '¿Te gusta Pulso8?',
+    intro: 'Pulso8 es software libre y gratuito. Tu opinión lo mejora.',
+    star: { label: 'Dar una estrella en GitHub', hint: 'Ayuda a que más gente encuentre el proyecto.' },
+    feedback: { label: 'Enviar comentarios', hint: 'Cuéntanos qué te gusta y qué echas de menos.' },
+    issue: { label: 'Reportar un problema', hint: 'Algo falla o no se comporta como esperas.' },
+    dontShowAgain: 'No volver a mostrar',
+    close: 'Cerrar',
+    /** Dónde encontrar esto después de cerrar la ventana. */
+    laterHint: 'Siempre lo encontrarás en el menú Ayuda.',
+  },
 } as const;

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { compilePattern } from '../song/compile';
 import { createInstrument, createNote, createPattern } from '../song/factory';
 import { createStudioStore } from '../song/store';
@@ -271,8 +271,8 @@ describe('reproducir', () => {
     const { players, playback, state } = setup();
     playback.toggle();
     playback.toggle();
-    players[0]!.error(es.audio.outputLost);
-    expect(state()).toMatchObject({ playing: false, paused: false, error: es.audio.outputLost });
+    players[0]!.error(strings.audio.outputLost);
+    expect(state()).toMatchObject({ playing: false, paused: false, error: strings.audio.outputLost });
     playback.retry();
     expect(players[1]!.log).toEqual(['load', 'start']);
   });
@@ -604,8 +604,8 @@ describe('errores', () => {
   test('un fallo del motor para y avisa; reproducir otra vez lo borra', () => {
     const { player, playback, state } = setup();
     playback.toggle();
-    player.error(es.audio.outputLost);
-    expect(state()).toMatchObject({ playing: false, error: es.audio.outputLost });
+    player.error(strings.audio.outputLost);
+    expect(state()).toMatchObject({ playing: false, error: strings.audio.outputLost });
     expect(player.log.at(-1)).toBe('stop');
     playback.toggle();
     expect(state()).toMatchObject({ playing: true, error: null });
@@ -614,8 +614,8 @@ describe('errores', () => {
   test('una canción que no carga no para la anterior', () => {
     const { player, playback, state } = setup();
     playback.toggle();
-    player.error(es.audio.songFailed);
-    expect(state()).toMatchObject({ playing: true, error: es.audio.songFailed });
+    player.error(strings.audio.songFailed);
+    expect(state()).toMatchObject({ playing: true, error: strings.audio.songFailed });
     playback.dismissError();
     expect(state().error).toBeNull();
   });
@@ -625,7 +625,7 @@ describe('errores', () => {
     const lead = s().song.tracks[0]!;
     const sound = createInstrument('Héroe', 'pulse');
     playback.preview(lead.id, 60, { instrument: sound });
-    player.error(es.audio.songFailed);
+    player.error(strings.audio.songFailed);
     player.log = [];
     playback.preview(lead.id, 60, { instrument: sound });
     expect(player.log).toEqual(['load', 'start', 'preview']);
@@ -640,7 +640,7 @@ describe('errores', () => {
   test('también si la rechaza en el mismo momento de cargarla', () => {
     const { player, playback, s } = setup();
     const lead = s().song.tracks[0]!;
-    player.onLoad = () => player.error(es.audio.songFailed);
+    player.onLoad = () => player.error(strings.audio.songFailed);
     s().edit((song) => void (song.bpm = 90));
     player.onLoad = () => {};
     player.log = [];
@@ -652,8 +652,8 @@ describe('errores', () => {
     const { player, playback, s } = setup();
     const lead = s().song.tracks[0]!;
     for (const reject of [
-      () => player.error(es.audio.songFailed),
-      () => void Promise.resolve().then(() => player.error(es.audio.songFailed)),
+      () => player.error(strings.audio.songFailed),
+      () => void Promise.resolve().then(() => player.error(strings.audio.songFailed)),
     ]) {
       player.onLoad = reject;
       player.loads = [];
@@ -669,7 +669,7 @@ describe('errores', () => {
   test('reintentar usa un reproductor nuevo y retoma lo que sonaba', () => {
     const { players, playback, state } = setup();
     playback.toggle();
-    players[0]!.error(es.audio.engineFailed);
+    players[0]!.error(strings.audio.engineFailed);
     playback.retry();
     expect(players[0]!.log.at(-1)).toBe('close');
     expect(players).toHaveLength(2);
@@ -679,7 +679,7 @@ describe('errores', () => {
 
   test('reintentar sin que sonara nada no reproduce', () => {
     const { players, playback, state } = setup();
-    players[0]!.error(es.audio.engineFailed);
+    players[0]!.error(strings.audio.engineFailed);
     playback.retry();
     expect(players[1]!.log).toEqual(['load', 'start']);
     expect(state()).toMatchObject({ playing: false, error: null });
@@ -689,7 +689,7 @@ describe('errores', () => {
     const { playback, players, frame } = setup();
     const ticks: number[] = [];
     playback.onFrame((f) => ticks.push(f.tick));
-    players[0]!.error(es.audio.engineFailed);
+    players[0]!.error(strings.audio.engineFailed);
     playback.retry();
     frame(false, 7);
     expect(ticks).toEqual([7]);

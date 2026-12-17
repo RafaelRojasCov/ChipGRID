@@ -1,6 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { PACK_LIMITS, RANGES } from '../../song/pack';
 import type { Macro, TrackKind } from '../../song/types';
 import { IconButton } from '../components/Button';
@@ -8,7 +8,7 @@ import { Select } from '../components/Select';
 import { Tooltip } from '../components/Tooltip';
 import { MACRO_KEYS, type MacroKey, type Macros } from './creatorState';
 
-const t = es.creator;
+const t = strings.creator;
 
 const STEP_WIDTH = 12;
 const GRAPH_HEIGHT = 56;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { createAutosave, type KeyValue, AUTOSAVE_KEY, RESCUE_KEY } from './autosave';
 import { createSong } from './factory';
 import { parseSong, serializeSong } from './file';
@@ -166,7 +166,7 @@ describe('guardar', () => {
     }
     expect(t.kv.set).toHaveBeenCalledTimes(3);
     expect(t.notify).toHaveBeenCalledTimes(1);
-    expect(t.notify).toHaveBeenCalledWith(es.file.autosaveFailed);
+    expect(t.notify).toHaveBeenCalledWith(strings.file.autosaveFailed);
   });
 
   test('los guardados se escriben en orden', async () => {
@@ -220,7 +220,7 @@ describe('recuperar', () => {
     expect(await t.autosave.restore()).toBe('rescued');
     expect(t.data.get(RESCUE_KEY)).toEqual(damaged);
     expect(t.restored).toEqual([]);
-    expect(t.notify).toHaveBeenCalledWith(es.file.rescued);
+    expect(t.notify).toHaveBeenCalledWith(strings.file.rescued);
     // Con la copia a salvo, ya se puede autoguardar.
     t.autosave.start();
     t.edit();

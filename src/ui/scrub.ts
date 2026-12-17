@@ -1,7 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { formatMusical, formatTime, musicalParts, ticksToSeconds } from '../audio/clock';
 import type { TransportStatus } from '../audio/playback';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { TICKS_PER_BEAT, TICKS_PER_STEP } from '../song/types';
 
 /** Un tick de diferencia no se oye ni se ve: es lo más fino que hay. */
@@ -75,7 +75,7 @@ export function describeTick(tick: number, bpm: number, beatsPerBar: number): { 
   return {
     time,
     musical: formatMusical(tick, beatsPerBar),
-    spoken: es.playhead.valueText(time, bar, beat, step),
+    spoken: strings.playhead.valueText(time, bar, beat, step),
   };
 }
 

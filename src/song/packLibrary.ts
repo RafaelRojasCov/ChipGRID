@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { idbKeyValue, type KeyValue } from './autosave';
 import { packPresets, parsePack, serializePack, type SoundPack } from './pack';
 import { setPackPresets, type Preset } from './presets';
@@ -38,7 +38,7 @@ export interface PackLibraryDeps {
   readTimeout?: number;
 }
 
-const t = es.packs;
+const t = strings.packs;
 
 /** Los paquetes de sonidos instalados: instalar, actualizar, desinstalar y guardarlos en el equipo. */
 export function createPackLibrary({ kv = idbKeyValue, publish = setPackPresets, readTimeout = 2000 }: PackLibraryDeps = {}) {

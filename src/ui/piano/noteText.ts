@@ -1,10 +1,9 @@
-import { es } from '../../i18n/es';
+import { getLocale, strings } from '../../i18n';
 import type { Fate } from '../../song/sounding';
 import { type Note, TICKS_PER_STEP, type Track } from '../../song/types';
 import { pitchName } from './geometry';
 
-const t = es.roll;
-const number = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+const t = strings.roll;
 
 /** «Mi4» o, en batería, «Caja». */
 export function noteName(note: Note, track: Track): string {
@@ -14,7 +13,7 @@ export function noteName(note: Note, track: Track): string {
 /** Nombre accesible: qué es, dónde está y cuánto dura. */
 export function noteLabel(note: Note, track: Track, stepsPerBar: number): string {
   const step = Math.floor(note.start / TICKS_PER_STEP);
-  const steps = t.steps(number.format(note.length / TICKS_PER_STEP));
+  const steps = t.steps(new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }).format(note.length / TICKS_PER_STEP));
   return t.note(noteName(note, track), Math.floor(step / stepsPerBar) + 1, (step % stepsPerBar) + 1, steps, note.velocity);
 }
 

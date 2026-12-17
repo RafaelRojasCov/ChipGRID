@@ -1,6 +1,6 @@
-import { ChevronsUpDown, Download, Menu as MenuIcon, Pause, Play, Redo2, Repeat, Square, Undo2 } from 'lucide-react';
+import { ChevronsUpDown, CircleHelp, Download, Menu as MenuIcon, Pause, Play, Redo2, Repeat, Square, Undo2 } from 'lucide-react';
 import { playback, usePlayback } from '../audio/playback';
-import { es } from '../i18n/es';
+import { getLocale, LOCALE_NAMES, LOCALES, setLocale, strings, useLocale } from '../i18n';
 import { useStudio } from '../song/store';
 import type { ScaleKind } from '../song/types';
 import { Field } from './components/Field';
@@ -15,6 +15,8 @@ import { Tooltip } from './components/Tooltip';
 import { exportAudio, session } from './appSession';
 import { TimeDisplay } from './TimeDisplay';
 import { SHORTCUTS } from './keys';
+import { runSupportAction } from './support/actions';
+import { SupportDialog } from './support/SupportDialog';
 
 const MIN_BPM = 60;
 const MAX_BPM = 240;
@@ -23,19 +25,17 @@ const METERS = [
   { value: 3 as const, label: '3/4' },
   { value: 4 as const, label: '4/4' },
 ];
-const ROOTS = es.notes.map((label, root) => ({ value: String(root), label }));
-const SCALES = (Object.keys(es.scales) as ScaleKind[]).map((value) => ({
-  value,
-  label: es.scales[value].name,
-}));
-const OUTPUTS = [
-  { value: 'clean' as const, label: es.topBar.outputs.clean },
-  { value: 'tv' as const, label: es.topBar.outputs.tv },
+const rootOptions = () => strings.notes.map((label, root) => ({ value: String(root), label }));
+const scaleOptions = () =>
+  (Object.keys(strings.scales) as ScaleKind[]).map((value) => ({ value, label: strings.scales[value].name }));
+const outputOptions = () => [
+  { value: 'clean' as const, label: strings.topBar.outputs.clean },
+  { value: 'tv' as const, label: strings.topBar.outputs.tv },
 ];
 
-const t = es.topBar;
-
 export function TopBar() {
+  useLocale();
+  const t = strings.topBar;
   return (
     <header
       aria-label={t.label}
@@ -44,6 +44,7 @@ export function TopBar() {
       <div className="flex min-w-0 items-center gap-3">
         <Logo />
         <FileMenu />
+        <HelpMenu />
         <SongTitle />
         <UnsavedDot />
       </div>
@@ -55,10 +56,33 @@ export function TopBar() {
       <div className="flex items-center justify-end gap-1">
         <History />
         <Button variant="primary" icon={Download} onClick={() => void exportAudio()}>
-          {es.export.button}
+          {strings.export.button}
         </Button>
       </div>
+    <SupportDialog />
     </header>
+  );
+}
+
+function HelpMenu() {
+  const current = getLocale();
+  return (
+    <Menu
+      icon={CircleHelp}
+      label={strings.help.button}
+      hint={strings.help.buttonHint}
+      items={[
+        { label: strings.help.star, onSelect: () => void runSupportAction('star') },
+        { label: strings.help.feedback, onSelect: () => void runSupportAction('feedback') },
+        { label: strings.help.reportIssue, onSelect: () => void runSupportAction('issue') },
+        ...LOCALES.map((locale, index) => ({
+          label: locale === current ? strings.help.languageCurrent(LOCALE_NAMES[locale]) : LOCALE_NAMES[locale],
+          group: index === 0 ? strings.help.language : undefined,
+          checked: locale === current,
+          onSelect: () => setLocale(locale),
+        })),
+      ]}
+    />
   );
 }
 
@@ -66,13 +90,13 @@ function FileMenu() {
   return (
     <Menu
       icon={MenuIcon}
-      label={es.menu.button}
-      hint={es.menu.buttonHint}
+      label={strings.menu.button}
+      hint={strings.menu.buttonHint}
       items={[
-        { label: es.menu.new, onSelect: () => void session.newSong() },
-        { label: es.menu.open, shortcut: SHORTCUTS.open, onSelect: () => void session.open() },
-        { label: es.menu.save, shortcut: SHORTCUTS.save, onSelect: () => void session.save() },
-        { label: es.menu.saveAs, shortcut: SHORTCUTS.saveAs, onSelect: () => void session.saveAs() },
+        { label: strings.menu.new, onSelect: () => void session.newSong() },
+        { label: strings.menu.open, shortcut: SHORTCUTS.open, onSelect: () => void session.open() },
+        { label: strings.menu.save, shortcut: SHORTCUTS.save, onSelect: () => void session.save() },
+        { label: strings.menu.saveAs, shortcut: SHORTCUTS.saveAs, onSelect: () => void session.saveAs() },
       ]}
     />
   );
@@ -83,11 +107,12 @@ function UnsavedDot() {
   const dirty = useStudio((s) => s.dirty);
   if (!dirty) return null;
   return (
-    <span role="img" aria-label={es.menu.unsavedDot} title={es.menu.unsavedDot} className="size-2 shrink-0 rounded-full bg-ink" />
+    <span role="img" aria-label={strings.menu.unsavedDot} title={strings.menu.unsavedDot} className="size-2 shrink-0 rounded-full bg-ink" />
   );
 }
 
 function SongTitle() {
+  const t = strings.topBar;
   const title = useStudio((s) => s.song.title);
   const edit = useStudio((s) => s.edit);
   return (
@@ -108,6 +133,7 @@ function SongTitle() {
 const withShortcut = (label: string, shortcut: string) => `${label} (${shortcut})`;
 
 function Transport() {
+  const t = strings.topBar;
   const { playing, paused, loop } = usePlayback();
   const [label, hint, icon] = playing
     ? ([t.pause, t.pauseHint, Pause] as const)
@@ -152,6 +178,7 @@ function Transport() {
 }
 
 function SongSettings() {
+  const t = strings.topBar;
   const bpm = useStudio((s) => s.song.bpm);
   const beatsPerBar = useStudio((s) => s.song.beatsPerBar);
   const scale = useStudio((s) => s.song.scale);
@@ -186,18 +213,18 @@ function SongSettings() {
           onChange={(next) => edit((song) => void (song.beatsPerBar = next))}
         />
       </Field>
-      <Field label={t.scale} hint={`${t.scaleHint} ${es.scales[scale.kind].hint}`}>
+      <Field label={t.scale} hint={`${t.scaleHint} ${strings.scales[scale.kind].hint}`}>
         <Select
           label={t.scaleRoot}
           value={String(scale.root)}
-          options={ROOTS}
+          options={rootOptions()}
           onChange={(next) => edit((song) => void (song.scale.root = Number(next)))}
           className="w-14"
         />
         <Select
           label={t.scaleKind}
           value={scale.kind}
-          options={SCALES}
+          options={scaleOptions()}
           onChange={(next) => edit((song) => void (song.scale.kind = next))}
           className="w-28"
         />
@@ -206,7 +233,7 @@ function SongSettings() {
         <Segmented
           label={t.output}
           value={output}
-          options={OUTPUTS}
+          options={outputOptions()}
           onChange={(next) => edit((song) => void (song.output = next))}
         />
       </Field>
@@ -215,6 +242,7 @@ function SongSettings() {
 }
 
 function History() {
+  const t = strings.topBar;
   const canUndo = useStudio((s) => s.canUndo);
   const canRedo = useStudio((s) => s.canRedo);
   const { undo, redo } = useStudio.getState();

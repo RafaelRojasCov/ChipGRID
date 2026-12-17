@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef } from 'react';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import type { Preset } from '../song/presets';
 import { Button } from './components/Button';
 import { fileUi } from './fileUi';
 import { userSounds } from './packActions';
 
-const t = es.creator.library;
+const t = strings.creator.library;
 
 /** El id en Mis sonidos de un preset propio (`pack:mis-sonidos/<id>`). */
 export const ownId = (preset: Preset) => preset.instrument.id.slice(preset.instrument.id.lastIndexOf('/') + 1);

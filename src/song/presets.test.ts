@@ -75,10 +75,10 @@ describe('presets', () => {
   });
 
   test('toda la batería está en un apartado conocido y los apartados tienen nombre', async () => {
-    const { es } = await import('../i18n/es');
+    const { strings } = await import('../i18n');
     for (const p of PRESETS.filter((x) => x.category === 'bateria')) {
       expect(DRUM_GROUPS, p.instrument.name).toContain(p.group);
-      expect(es.sounds.groups[p.group!], p.instrument.name).toBeTruthy();
+      expect(strings.sounds.groups[p.group!], p.instrument.name).toBeTruthy();
     }
     for (const group of DRUM_GROUPS) expect(PRESETS.some((p) => p.group === group)).toBe(true);
   });

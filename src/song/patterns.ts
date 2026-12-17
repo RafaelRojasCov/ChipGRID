@@ -1,4 +1,4 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { newId } from './factory';
 import type { Pattern } from './types';
 
@@ -14,7 +14,7 @@ function firstFree(patterns: readonly Pattern[], name: (n: number) => string): s
 
 /** «Patrón N» con el primer número libre. */
 export function newPatternName(patterns: readonly Pattern[]): string {
-  return firstFree(patterns, es.patterns.defaultName);
+  return firstFree(patterns, strings.patterns.defaultName);
 }
 
 /** Copia con ids propios y un nombre libre. */
@@ -22,7 +22,7 @@ export function copyPattern(pattern: Pattern, patterns: readonly Pattern[]): Pat
   return {
     ...structuredClone(pattern),
     id: newId(),
-    name: firstFree(patterns, (n) => es.patterns.copyName(pattern.name, n)),
+    name: firstFree(patterns, (n) => strings.patterns.copyName(pattern.name, n)),
     notes: pattern.notes.map((note) => ({ ...note, id: newId() })),
   };
 }

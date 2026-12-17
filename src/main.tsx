@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import { startLocaleSync } from './i18n/sync';
 import { App } from './ui/App';
 import { attachHost, startAutosave } from './ui/appSession';
 import { blockNativeContextMenu } from './ui/contextMenu';
@@ -8,6 +9,7 @@ import { packLibrary, userSounds } from './ui/packActions';
 
 // Antes del primer dibujo: el menú del navegador («Recargar»…) no aparece en ningún sitio de la app.
 blockNativeContextMenu();
+startLocaleSync();
 
 // La canción recuperada va antes del primer dibujo: nunca se ve «Bosque» un instante. Los paquetes
 // de sonidos, también: la biblioteca sale ya completa.

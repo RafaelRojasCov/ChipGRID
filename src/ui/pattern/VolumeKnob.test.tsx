@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { createSong } from '../../song/factory';
 import { useStudio } from '../../song/store';
 import { VolumeKnob } from './VolumeKnob';
@@ -18,7 +18,7 @@ function Harness() {
   return <VolumeKnob track={track} color="#3cbcfc" />;
 }
 
-const knob = () => screen.getByRole('slider', { name: es.grid.volume('Melodía') });
+const knob = () => screen.getByRole('slider', { name: strings.grid.volume('Melodía') });
 const press = (key: string, repeat = false) => {
   fireEvent.keyDown(knob(), { key, repeat });
 };
@@ -108,11 +108,11 @@ describe('con el ratón', () => {
     move(175);
     expect(shown()).toBe(50);
     // Mientras se arrastra se ve el valor.
-    expect(screen.getByText(es.grid.percent(50), exact)).toBeTruthy();
+    expect(screen.getByText(strings.grid.percent(50), exact)).toBeTruthy();
     move(160);
     up();
     expect(volume()).toBe(60);
-    expect(screen.queryByText(es.grid.percent(60), exact)).toBeNull();
+    expect(screen.queryByText(strings.grid.percent(60), exact)).toBeNull();
     undo();
     expect(volume()).toBe(100);
     expect(studio().canUndo).toBe(false);

@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { PlayerFrame } from '../audio/player';
 import { formatTime } from '../audio/clock';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 
 const fake = vi.hoisted(() => ({
   frame: (_: PlayerFrame) => {},
@@ -53,7 +53,7 @@ const { playback } = await import('../audio/playback');
 const { useStudio } = await import('../song/store');
 const { TimeDisplay } = await import('./TimeDisplay');
 
-const t = es.time;
+const t = strings.time;
 const send = (playing: boolean, tick: number, paused = false) =>
   act(() => fake.frame({ tick, playing, paused, seeks: fake.seeks, scopes: [] }));
 const now = () => screen.getByTestId('time-now').textContent;

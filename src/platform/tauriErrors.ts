@@ -1,7 +1,7 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { FolderError, type FolderErrorKind } from './folders';
 
-type WriteErrorKind = keyof typeof es.file.writeErrors;
+type WriteErrorKind = keyof typeof strings.file.writeErrors;
 
 /** Un error cuyo mensaje ya está en español. */
 class SpanishError extends Error {}
@@ -11,11 +11,11 @@ export function describeError(error: unknown): string {
   if (error instanceof SpanishError) return error.message;
   if (typeof error === 'object' && error !== null && 'kind' in error) {
     const { kind, message } = error as { kind: unknown; message?: unknown };
-    if (typeof kind === 'string' && kind in es.file.writeErrors) return es.file.writeErrors[kind as WriteErrorKind];
-    if (typeof message === 'string' && message) return es.file.systemError(message);
+    if (typeof kind === 'string' && kind in strings.file.writeErrors) return strings.file.writeErrors[kind as WriteErrorKind];
+    if (typeof message === 'string' && message) return strings.file.systemError(message);
   }
   const detail = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
-  return detail ? es.file.systemError(detail) : es.file.unknownError;
+  return detail ? strings.file.systemError(detail) : strings.file.unknownError;
 }
 
 /** Corre una llamada a Tauri; si falla, lanza un Error con el motivo en español. */

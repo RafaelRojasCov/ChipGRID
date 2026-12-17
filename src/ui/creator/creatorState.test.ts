@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { base64ToBytes } from '../../song/base64';
 import { parsePack, PACK_FORMAT, PACK_FORMAT_VERSION } from '../../song/pack';
 import { BUILT_IN_PRESETS } from '../../song/presets';
@@ -83,7 +83,7 @@ describe('tipo y plantillas', () => {
     expect(draft.pitch).toBe(15);
     expect(draft.category).toBe('bateria');
     expect(draft.group).toBe('bombos');
-    expect(draft.name).toBe(es.creator.sample.synthName('Bombo'));
+    expect(draft.name).toBe(strings.creator.sample.synthName('Bombo'));
   });
 });
 
@@ -144,7 +144,7 @@ describe('al azar', () => {
     expect(randomize(draft, 42)).toEqual(randomize(draft, 42));
     const pitches = new Set(Array.from({ length: 20 }, (_, i) => randomize(draft, i).pitch));
     expect(pitches.size).toBeGreaterThan(3);
-    expect(randomize(draft, 3).name).toBe(es.creator.randomName('Ruido'));
+    expect(randomize(draft, 3).name).toBe(strings.creator.randomName('Ruido'));
   });
 
   test('el sample al azar sintetiza un golpe', () => {

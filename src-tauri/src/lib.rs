@@ -1,4 +1,5 @@
 mod folders;
+mod info;
 #[cfg(target_os = "macos")]
 mod menu;
 mod opened;
@@ -133,10 +134,24 @@ async fn file_exists(path: String) -> Result<bool, SaveError> {
     blocking(move || Ok(Path::new(&path).exists())).await
 }
 
+/// Rebuilds the native menu in "es" or "en" (a no-op outside macOS, which has no app menu here).
+#[tauri::command]
+fn set_menu_locale(app: AppHandle, locale: String) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    return menu::apply(&app, &locale).map_err(|e| e.to_string());
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (app, locale);
+        Ok(())
+    }
+}
+
 pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "macos")]
-    let builder = builder.menu(menu::build).on_menu_event(menu::on_event);
+    let builder = builder
+        .menu(|app| menu::build(app, menu::system_locale()))
+        .on_menu_event(menu::on_event);
     let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -147,7 +162,10 @@ pub fn run() {
             places,
             list_dir,
             make_dir,
-            file_exists
+            file_exists,
+            set_menu_locale,
+            info::open_url,
+            info::system_info
         ])
         .setup(|app| {
             // macOS: salir desde el Dock o al cerrar la sesión pasa por el cierre de la ventana.

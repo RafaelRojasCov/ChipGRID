@@ -1,5 +1,5 @@
 import { memo, type PointerEvent, useRef, useState } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { NEW_VELOCITY, setStep } from '../../song/steps';
 import { isDrumKind, type Track } from '../../song/types';
 import { useEditGesture } from '../editGesture';
@@ -7,7 +7,7 @@ import { isSecondaryClick } from '../keys';
 import { previewEdit } from '../notePreview';
 import { STEPS_PER_BEAT } from './layout';
 
-const t = es.grid;
+const t = strings.grid;
 
 interface StepGridProps {
   track: Track;
@@ -34,7 +34,7 @@ interface Stroke {
   steps: Set<number>;
 }
 
-const STATES: Record<string, string> = { '#': t.on, x: t.silent, '.': t.off };
+const stateName = (mark: string): string => (mark === '#' ? t.on : mark === 'x' ? t.silent : t.off);
 
 /** Pasos de una fila: un clic pone o quita, y arrastrar pinta o borra según el primero. */
 export const StepGrid = memo(
@@ -109,7 +109,7 @@ export const StepGrid = memo(
               data-cell
               data-step={step}
               tabIndex={step === Math.min(tabStop, steps - 1) ? 0 : -1}
-              aria-label={t.step(name, bar + 1, inBar + 1, STATES[mark]!)}
+              aria-label={t.step(name, bar + 1, inBar + 1, stateName(mark))}
               onKeyDown={(event) => {
                 // Mantener Intro no enciende y apaga sin parar.
                 if (event.key === 'Enter' && event.repeat) event.preventDefault();

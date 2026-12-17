@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { playback } from '../../audio/playback';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { useStudio } from '../../song/store';
 import { barTicks, createScrubber, DEFAULT_GRID, describeTick, keyToTick, pixelToTick, scrub } from '../scrub';
 
@@ -125,7 +125,7 @@ export function PlayheadHandle({ pixelsPerTick, offset, ticks, grid = DEFAULT_GR
       }
       const label = bubble.current;
       if (label && dragged) {
-        label.textContent = es.playhead.bubble(text.time, text.musical);
+        label.textContent = strings.playhead.bubble(text.time, text.musical);
         label.style.left = `${tick * pixelsPerTick}px`;
       }
     },
@@ -197,8 +197,8 @@ export function PlayheadHandle({ pixelsPerTick, offset, ticks, grid = DEFAULT_GR
         data-playhead-handle
         role="slider"
         tabIndex={0}
-        aria-label={es.playhead.label}
-        aria-description={es.playhead.description}
+        aria-label={strings.playhead.label}
+        aria-description={strings.playhead.description}
         aria-orientation="horizontal"
         aria-valuemin={0}
         aria-valuemax={ticks}

@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { base64ToBytes, bytesToBase64 } from './base64';
 import { PACK_LIMITS, packPresets, parsePack, serializePack, slugify, USER_PACK_ID, validateSound } from './pack';
 import { SAMPLES } from './samples';
 
-const E = es.packs.errors;
+const E = strings.packs.errors;
 const SAMPLE = bytesToBase64(new Uint8Array([0x55, 0xaa, 0x0f, 0xf0, 0x33]));
 
 type Json = Record<string, unknown>;

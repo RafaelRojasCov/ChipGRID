@@ -1,6 +1,6 @@
 import { FileAudio } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { es } from '../../i18n/es';
+import { getLocale, strings } from '../../i18n';
 import { PACK_LIMITS } from '../../song/pack';
 import { hasExtension } from '../../platform/files';
 import { DPCM_RATE_HZ, decodeDpcm } from '../../sound/dpcm';
@@ -12,13 +12,13 @@ import { Knob } from '../components/Knob';
 import { Segmented } from '../components/Segmented';
 import { backToSynth, DRUM_MODELS, setDrum, setSampleFile, type Draft } from './creatorState';
 
-const t = es.creator.sample;
+const t = strings.creator.sample;
 
 const WAVE_WIDTH = 384;
 const WAVE_HEIGHT = 56;
 const DRUM_KNOBS = ['tone', 'punch', 'decay', 'noise'] as const;
 
-const seconds = (value: number) => value.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const seconds = (value: number) => value.toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : String(error));
 
 interface SamplePanelProps {
@@ -67,7 +67,7 @@ export function SamplePanel({ draft, color, update }: SamplePanelProps) {
       setNote(result.error);
       return;
     }
-    setNote(result.truncated ? es.sampleImport.truncated(seconds(result.seconds)) : '');
+    setNote(result.truncated ? strings.sampleImport.truncated(seconds(result.seconds)) : '');
     update((d) => setSampleFile(d, result.bytes, name), true);
   };
 
@@ -119,8 +119,8 @@ export function SamplePanel({ draft, color, update }: SamplePanelProps) {
                 <div key={key} className="flex w-20 flex-col items-center gap-1">
                   <Knob
                     label={t.knobs[key]}
-                    tip={(text) => es.creator.knobTip(t.knobs[key], text)}
-                    hint={`${t.knobHints[key]} ${es.creator.knobHelp}`}
+                    tip={(text) => strings.creator.knobTip(t.knobs[key], text)}
+                    hint={`${t.knobHints[key]} ${strings.creator.knobHelp}`}
                     value={value}
                     min={0}
                     max={100}

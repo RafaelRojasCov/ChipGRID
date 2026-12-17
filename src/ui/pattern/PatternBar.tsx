@@ -1,6 +1,6 @@
 import { Copy, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { createPattern } from '../../song/factory';
 import { MAX_PATTERNS } from '../../song/file';
 import { copyPattern, MAX_BARS, MIN_BARS, neighbourPattern, newPatternName } from '../../song/patterns';
@@ -12,7 +12,7 @@ import { TextField } from '../components/TextField';
 import { Tooltip } from '../components/Tooltip';
 import { PATTERN_VIEW_ID } from './PatternView';
 
-const t = es.patterns;
+const t = strings.patterns;
 
 /** Elegir, crear y organizar los patrones, y su duración. */
 export function PatternBar() {

@@ -45,7 +45,7 @@ vi.mock('@tauri-apps/plugin-fs', () => ({ readTextFile: mocks.readTextFile, read
 
 const { createTauriHost } = await import('./tauri');
 const { FolderError } = await import('./folders');
-const { es } = await import('../i18n/es');
+const { strings } = await import('../i18n');
 
 /** Lo que se pidió guardar con `save_file`: la ruta y el texto. */
 function saved(call = 0): { path: string; text: string } {
@@ -112,7 +112,7 @@ describe('archivos', () => {
     const error = await createTauriHost().files.writeTarget(target, new Uint8Array(1), 'audio/wav').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(FolderError);
     expect((error as InstanceType<typeof FolderError>).kind).toBe('notFound');
-    expect((error as Error).message).toBe(es.file.writeErrors.notFound);
+    expect((error as Error).message).toBe(strings.file.writeErrors.notFound);
   });
 
   test('guarda con save_file, que escribe aparte y cambia el archivo de una vez', async () => {
@@ -126,11 +126,11 @@ describe('archivos', () => {
   });
 
   test.each([
-    ['storageFull', es.file.writeErrors.storageFull],
-    ['permissionDenied', es.file.writeErrors.permissionDenied],
-    ['notFound', es.file.writeErrors.notFound],
-    ['readOnly', es.file.writeErrors.readOnly],
-    ['notAllowed', es.file.writeErrors.notAllowed],
+    ['storageFull', strings.file.writeErrors.storageFull],
+    ['permissionDenied', strings.file.writeErrors.permissionDenied],
+    ['notFound', strings.file.writeErrors.notFound],
+    ['readOnly', strings.file.writeErrors.readOnly],
+    ['notAllowed', strings.file.writeErrors.notAllowed],
   ])('un fallo %s llega en español', async (kind, text) => {
     mocks.invoke.mockRejectedValueOnce({ kind, message: 'No space left on device (os error 28)' });
     await expect(createTauriHost().files.save('t', 'a.pulso8', '/x')).rejects.toThrow(text);
@@ -139,19 +139,19 @@ describe('archivos', () => {
   test('un fallo desconocido del sistema lleva delante una explicación en español', async () => {
     mocks.invoke.mockRejectedValueOnce({ kind: 'other', message: 'Input/output error (os error 5)' });
     await expect(createTauriHost().files.save('t', 'a.pulso8', '/x')).rejects.toThrow(
-      es.file.systemError('Input/output error (os error 5)'),
+      strings.file.systemError('Input/output error (os error 5)'),
     );
     mocks.invoke.mockRejectedValueOnce('forbidden path');
     const target = { format: 'wav', fileName: 'a.wav', path: '/x/a.wav', sampleRate: 44100 } as const;
     await expect(createTauriHost().files.writeTarget(target, new Uint8Array(1), 'audio/wav')).rejects.toThrow(
-      es.file.systemError('forbidden path'),
+      strings.file.systemError('forbidden path'),
     );
   });
 
   test('un fallo al leer también llega con la explicación en español', async () => {
     mocks.open.mockResolvedValue('/x/a.pulso8');
     mocks.readTextFile.mockRejectedValueOnce('forbidden path');
-    await expect(createTauriHost().files.open()).rejects.toThrow(es.file.systemError('forbidden path'));
+    await expect(createTauriHost().files.open()).rejects.toThrow(strings.file.systemError('forbidden path'));
   });
 
 });
@@ -168,7 +168,7 @@ describe('openBinary: audio', () => {
       multiple: false,
       directory: false,
       filters: [
-        { name: es.sampleImport.pickerDescription, extensions: ['wav', 'mp3', 'ogg', 'flac', 'm4a', 'aac', 'dmc'] },
+        { name: strings.sampleImport.pickerDescription, extensions: ['wav', 'mp3', 'ogg', 'flac', 'm4a', 'aac', 'dmc'] },
       ],
     });
     expect(mocks.readFile).toHaveBeenCalledWith('/música/golpe.WAV');
@@ -189,7 +189,7 @@ describe('openBinary: audio', () => {
   test('un fallo al leer llega en español', async () => {
     mocks.open.mockResolvedValue('/x/a.mp3');
     mocks.readFile.mockRejectedValueOnce('forbidden path');
-    await expect(createTauriHost().files.openBinary('audio')).rejects.toThrow(es.file.systemError('forbidden path'));
+    await expect(createTauriHost().files.openBinary('audio')).rejects.toThrow(strings.file.systemError('forbidden path'));
   });
 });
 
@@ -318,7 +318,7 @@ describe('abrir desde el sistema', () => {
     mocks.state.listener!({ payload: '/y/b.pulso8' });
     await flush();
     expect(hooks.openRequested).not.toHaveBeenCalled();
-    expect(hooks.openFailed).toHaveBeenCalledWith(es.file.systemError('ruta no permitida'));
+    expect(hooks.openFailed).toHaveBeenCalledWith(strings.file.systemError('ruta no permitida'));
   });
 });
 
@@ -362,7 +362,7 @@ describe('arrastrar paquetes a la ventana', () => {
     await flush();
     drag({ type: 'drop', paths: ['/x/roto.pulso8pack', '/x/bien.pulso8pack'], position: { x: 1, y: 1 } });
     await flush();
-    expect(hooks.openFailed).toHaveBeenCalledWith(es.file.systemError('sin permiso'));
+    expect(hooks.openFailed).toHaveBeenCalledWith(strings.file.systemError('sin permiso'));
     expect(hooks.packsDropped).toHaveBeenCalledWith([{ name: 'bien.pulso8pack', text: '{}', handle: '/x/bien.pulso8pack' }]);
   });
 });

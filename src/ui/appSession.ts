@@ -1,5 +1,5 @@
 import { playback } from '../audio/playback';
-import { es } from '../i18n/es';
+import { getLocale, strings } from '../i18n';
 import type { FilePort, Host } from '../platform/files';
 import { loadHost } from '../platform';
 import { createAutosave } from '../song/autosave';
@@ -41,7 +41,7 @@ export const askSave: AskSave = async (request) => {
 };
 
 // Una edición que pasaría del límite de notas no se hace: se dice por qué.
-studioHooks.onRefused = () => fileUi.notify(es.roll.tooManyNotes(MAX_NOTES_PER_PATTERN.toLocaleString('es-ES')));
+studioHooks.onRefused = () => fileUi.notify(strings.roll.tooManyNotes(MAX_NOTES_PER_PATTERN.toLocaleString(getLocale())));
 
 export const autosave = createAutosave({
   studio: useStudio,
@@ -99,7 +99,7 @@ export async function attachHost(): Promise<void> {
       await Promise.allSettled([autosave.flush(), session.settled()]);
     },
     openRequested: (file) => void session.openFile(file),
-    openFailed: (reason) => fileUi.notify(es.file.openFailedAny(reason)),
+    openFailed: (reason) => fileUi.notify(strings.file.openFailedAny(reason)),
     packsDropped: (dropped) => void installPackFiles(dropped).then((messages) => fileUi.notify(messages.join(' '))),
     packDragging: (dragging) => usePackDrag.setState({ dragging }),
   });

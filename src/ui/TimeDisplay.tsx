@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatMusical, formatTime } from '../audio/clock';
 import { playback, usePlayback } from '../audio/playback';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { useStudio } from '../song/store';
 import { TICKS_PER_BEAT } from '../song/types';
 import { Tooltip } from './components/Tooltip';
 
-const t = es.time;
+const t = strings.time;
 
 /** Si dejan de llegar cuadros, el reloj no se adelanta más de esto (ms). */
 const MAX_EXTRAPOLATION = 100;

@@ -4,7 +4,7 @@
  * remuestrea y corta a 4081 bytes (~1 s) con un fundido.
  */
 
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { DPCM_MAX_BYTES, DPCM_RATE_HZ, encodePcm } from './dpcm';
 
 /** Lo que se usa de un `AudioBuffer`. */
@@ -58,7 +58,7 @@ export async function importAudio(
   data: ArrayBuffer,
   decode: (data: ArrayBuffer) => Promise<DecodedAudio> = decodeWithWebAudio,
 ): Promise<ImportResult> {
-  const unreadable = { ok: false, error: es.sampleImport.unreadable } as const;
+  const unreadable = { ok: false, error: strings.sampleImport.unreadable } as const;
   let audio: DecodedAudio;
   try {
     audio = await decode(data);
@@ -71,7 +71,7 @@ export async function importAudio(
   const mono = toMono(audio);
   let start = 0;
   while (start < mono.length && Math.abs(mono[start]!) < SILENCE) start++;
-  if (start === mono.length) return { ok: false, error: es.sampleImport.silent };
+  if (start === mono.length) return { ok: false, error: strings.sampleImport.silent };
   let end = mono.length;
   while (Math.abs(mono[end - 1]!) < SILENCE) end--;
 

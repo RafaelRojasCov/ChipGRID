@@ -1,4 +1,4 @@
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { PixelArt } from './PixelArt';
 
 const WAVE = [
@@ -25,7 +25,7 @@ export function Logo() {
   return (
     <h1 className="flex items-center gap-2.5">
       <PixelArt rows={WAVE} className="text-pulse-1" />
-      <PixelArt rows={NAME} label={es.app.title} />
+      <PixelArt rows={NAME} label={strings.app.title} />
     </h1>
   );
 }

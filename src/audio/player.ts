@@ -1,4 +1,4 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { assetUrl } from './wasm';
 
 const TRACKS = 5;
@@ -210,7 +210,7 @@ export class Player {
     try {
       this.node?.port.postMessage(message);
     } catch {
-      this.report(es.audio.songFailed);
+      this.report(strings.audio.songFailed);
     }
   }
 
@@ -250,7 +250,7 @@ export class Player {
       context = null;
     }
     if (!context) {
-      this.report(es.audio.unsupported);
+      this.report(strings.audio.unsupported);
       return;
     }
     this.context = context;
@@ -283,7 +283,7 @@ export class Player {
       await this.resumeContext();
     } catch {
       this.teardown();
-      if (!this.closed) this.report(es.audio.engineFailed);
+      if (!this.closed) this.report(strings.audio.engineFailed);
     }
   }
 
@@ -329,7 +329,7 @@ export class Player {
         }
       }
     } else if (message.type === 'error') {
-      this.report(message.kind === 'song' ? es.audio.songFailed : es.audio.engineFailed);
+      this.report(message.kind === 'song' ? strings.audio.songFailed : strings.audio.engineFailed);
     }
   }
 
@@ -341,7 +341,7 @@ export class Player {
     } catch {
       // Se comprueba el estado abajo.
     }
-    if (!this.closed && context.state !== 'running') this.report(es.audio.outputLost);
+    if (!this.closed && context.state !== 'running') this.report(strings.audio.outputLost);
   }
 
   /** El contexto dejó de sonar sin que se pidiera (cambio de salida, 'interrupted' de Safari). */
@@ -350,7 +350,7 @@ export class Player {
     if (!context || !this.ready || this.closed || this.recovering) return;
     if (context.state === 'running') return;
     if (context.state === 'closed') {
-      this.report(es.audio.outputLost);
+      this.report(strings.audio.outputLost);
       return;
     }
     this.recovering = true;

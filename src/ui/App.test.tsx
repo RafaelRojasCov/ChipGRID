@@ -2,7 +2,7 @@
 import { MotionGlobalConfig } from 'motion/react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { createNote, createSong } from '../song/factory';
 import { useStudio } from '../song/store';
 
@@ -68,7 +68,7 @@ test('todos los botones tienen nombre', () => {
 });
 
 test('espacio con un botón enfocado reproduce sin pulsar el botón', () => {
-  const loop = button(es.topBar.loop);
+  const loop = button(strings.topBar.loop);
   loop.focus();
   expect(fireEvent.keyDown(loop, { code: 'Space', key: ' ' })).toBe(false);
   expect(fireEvent.keyUp(loop, { code: 'Space', key: ' ' })).toBe(false);
@@ -83,7 +83,7 @@ test('la primera tecla o clic prepara el motor, una sola vez', () => {
 });
 
 test('el título se edita en un paso; vacío o con Escape no cambia', () => {
-  const field = screen.getByRole('textbox', { name: es.topBar.songTitle }) as HTMLInputElement;
+  const field = screen.getByRole('textbox', { name: strings.topBar.songTitle }) as HTMLInputElement;
   const write = (text: string, key: string) => {
     field.focus();
     fireEvent.change(field, { target: { value: text } });
@@ -126,10 +126,10 @@ test('cambiar el compás no altera las notas', () => {
 });
 
 test('escala y salida', () => {
-  fireEvent.click(screen.getByRole('combobox', { name: es.topBar.scaleRoot }), { detail: 1 });
-  fireEvent.click(screen.getByRole('option', { name: es.notes[9]! }));
-  fireEvent.click(screen.getByRole('combobox', { name: es.topBar.scaleKind }), { detail: 1 });
-  fireEvent.click(screen.getByRole('option', { name: es.scales.minor.name }));
+  fireEvent.click(screen.getByRole('combobox', { name: strings.topBar.scaleRoot }), { detail: 1 });
+  fireEvent.click(screen.getByRole('option', { name: strings.notes[9]! }));
+  fireEvent.click(screen.getByRole('combobox', { name: strings.topBar.scaleKind }), { detail: 1 });
+  fireEvent.click(screen.getByRole('option', { name: strings.scales.minor.name }));
   expect(studio().song.scale).toEqual({ root: 9, kind: 'minor' });
   const clean = screen.getByRole('radio', { name: 'Limpio' });
   fireEvent.keyDown(clean, { key: 'ArrowRight' });
@@ -147,18 +147,18 @@ test('deshacer y rehacer se apagan cuando no hay nada que hacer', () => {
 });
 
 test('añadir, duplicar y eliminar patrones; el último no se puede eliminar', () => {
-  expect(button(es.patterns.remove).getAttribute('aria-disabled')).toBe('true');
-  fireEvent.click(button(es.patterns.remove));
+  expect(button(strings.patterns.remove).getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(button(strings.patterns.remove));
   expect(names()).toEqual(['Patrón 1']);
 
-  fireEvent.click(button(es.patterns.add));
+  fireEvent.click(button(strings.patterns.add));
   expect(tab('Patrón 2').getAttribute('aria-selected')).toBe('true');
   fireEvent.click(tab('Patrón 1'));
-  fireEvent.click(button(es.patterns.duplicate));
+  fireEvent.click(button(strings.patterns.duplicate));
   expect(names()).toEqual(['Patrón 1', 'Patrón 1 (copia)', 'Patrón 2']);
   expect(tab('Patrón 1 (copia)').getAttribute('aria-selected')).toBe('true');
 
-  fireEvent.click(button(es.patterns.remove));
+  fireEvent.click(button(strings.patterns.remove));
   expect(names()).toEqual(['Patrón 1', 'Patrón 2']);
   expect(tab('Patrón 2').getAttribute('aria-selected')).toBe('true');
   fireEvent.click(button('Deshacer'));
@@ -167,7 +167,7 @@ test('añadir, duplicar y eliminar patrones; el último no se puede eliminar', (
 
 test('cambiar el nombre de un patrón', () => {
   fireEvent.doubleClick(tab('Patrón 1'));
-  const field = screen.getByRole('textbox', { name: es.patterns.name });
+  const field = screen.getByRole('textbox', { name: strings.patterns.name });
   expect(document.activeElement).toBe(field);
   fireEvent.change(field, { target: { value: 'Estribillo' } });
   fireEvent.keyDown(field, { key: 'Enter' });
@@ -175,44 +175,44 @@ test('cambiar el nombre de un patrón', () => {
 });
 
 test('la duración del patrón va de 1 a 16 compases', () => {
-  expect(button(es.patterns.fewerBars).getAttribute('aria-disabled')).toBe('true');
-  fireEvent.click(button(es.patterns.moreBars));
+  expect(button(strings.patterns.fewerBars).getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(button(strings.patterns.moreBars));
   expect(studio().song.patterns[0]!.bars).toBe(2);
-  const bars = screen.getByRole('spinbutton', { name: es.patterns.bars });
+  const bars = screen.getByRole('spinbutton', { name: strings.patterns.bars });
   bars.focus();
   fireEvent.change(bars, { target: { value: '40' } });
   fireEvent.keyDown(bars, { key: 'Enter' });
   expect(studio().song.patterns[0]!.bars).toBe(16);
-  expect(button(es.patterns.moreBars).getAttribute('aria-disabled')).toBe('true');
+  expect(button(strings.patterns.moreBars).getAttribute('aria-disabled')).toBe('true');
 });
 
 test('un fallo de audio se avisa sin interrumpir, con reintentar y cerrar', () => {
   cleanup();
-  playing.error = es.audio.engineFailed;
+  playing.error = strings.audio.engineFailed;
   render(<App />);
-  const notice = screen.getAllByRole('status').find((el) => el.textContent?.includes(es.audio.engineFailed))!;
-  expect(notice.textContent).toContain(es.audio.engineFailed);
+  const notice = screen.getAllByRole('status').find((el) => el.textContent?.includes(strings.audio.engineFailed))!;
+  expect(notice.textContent).toContain(strings.audio.engineFailed);
   fireEvent.click(within(notice).getByRole('button', { name: 'Reintentar' }));
-  fireEvent.click(within(notice).getByRole('button', { name: es.notice.dismiss }));
+  fireEvent.click(within(notice).getByRole('button', { name: strings.notice.dismiss }));
   expect(sound.retry).toHaveBeenCalledTimes(1);
   expect(sound.dismissError).toHaveBeenCalledTimes(1);
 });
 
 test('el panel inferior se pliega y cambia de altura con el teclado', () => {
-  const handle = () => screen.queryByRole('separator', { name: es.panel.resize });
+  const handle = () => screen.queryByRole('separator', { name: strings.panel.resize });
   fireEvent.keyDown(handle()!, { key: 'Home' });
   expect(handle()!.getAttribute('aria-valuenow')).toBe('160');
   fireEvent.keyDown(handle()!, { key: 'ArrowDown' });
   expect(handle()!.getAttribute('aria-valuenow')).toBe('160');
   fireEvent.keyDown(handle()!, { key: 'ArrowUp' });
   expect(handle()!.getAttribute('aria-valuenow')).toBe('176');
-  fireEvent.click(button(es.panel.hide));
+  fireEvent.click(button(strings.panel.hide));
   expect(handle()).toBeNull();
-  expect(button(es.panel.show)).toBeTruthy();
+  expect(button(strings.panel.show)).toBeTruthy();
 });
 
 test('la explicación aparece al pasar el cursor, con el atajo, y se cierra con Escape', async () => {
-  const play = button(es.topBar.play);
+  const play = button(strings.topBar.play);
   vi.useFakeTimers();
   try {
     fireEvent.pointerEnter(play, { pointerType: 'mouse' });
@@ -220,7 +220,7 @@ test('la explicación aparece al pasar el cursor, con el atajo, y se cierra con 
     act(() => void vi.advanceTimersByTime(500));
     const tip = screen.getByRole('tooltip');
     expect(tip.textContent).toContain('Espacio');
-    expect(document.getElementById(play.getAttribute('aria-describedby')!)?.textContent).toBe(es.topBar.playHint);
+    expect(document.getElementById(play.getAttribute('aria-describedby')!)?.textContent).toBe(strings.topBar.playHint);
     act(() => void fireEvent.keyDown(window, { key: 'Escape' }));
     expect(screen.queryByRole('tooltip')).toBeNull();
   } finally {
@@ -284,8 +284,8 @@ test('la ventana de guardado está montada: se abre al pedírsela', async () => 
     audioDisabled: false,
     perform: async () => {},
   });
-  const dialog = await screen.findByRole('dialog', { name: es.save.title });
+  const dialog = await screen.findByRole('dialog', { name: strings.save.title });
   expect((dialog as HTMLDialogElement).open).toBe(true);
-  act(() => fireEvent.click(within(dialog).getByRole('button', { name: es.save.cancel })));
+  act(() => fireEvent.click(within(dialog).getByRole('button', { name: strings.save.cancel })));
   expect(await asked).toBeNull();
 });

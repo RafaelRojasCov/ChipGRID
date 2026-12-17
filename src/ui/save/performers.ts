@@ -1,5 +1,5 @@
 import { type ExportPlan, loadWasmBytes, startExport } from '../../audio/exportClient';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { BINARY_TYPES, type FilePort } from '../../platform/files';
 import type { SaveRequest } from './saveTypes';
 
@@ -10,7 +10,7 @@ import type { SaveRequest } from './saveTypes';
 
 type Perform = SaveRequest['perform'];
 
-const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : es.file.unknownError);
+const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : strings.file.unknownError);
 
 /** Escribe un texto (la canción, o un paquete) y pasa a `onWritten` el handle para volver a escribir ahí. */
 export function songPerformer(text: string, files: FilePort, onWritten: (handle: unknown) => void): Perform {
@@ -48,7 +48,7 @@ export function audioPerformer(plan: ExportPlan, files: FilePort): Perform {
       }
     } catch (error) {
       if (signal.aborted) return;
-      throw new Error(es.export.failed(reasonOf(error)));
+      throw new Error(strings.export.failed(reasonOf(error)));
     }
     // Se canceló justo cuando terminaba: lo calculado no se escribe.
     if (signal.aborted) return;

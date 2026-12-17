@@ -1,6 +1,6 @@
 import { useStore } from 'zustand';
 import { create } from 'zustand';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { hasExtension, PACK_EXTENSION } from '../platform/files';
 import { createPackLibrary } from '../song/packLibrary';
 import { createUserSounds, type PackMeta, type UserSound } from '../song/userSounds';
@@ -26,7 +26,7 @@ export function usePacks() {
 }
 
 const reasonOf = (error: unknown) =>
-  error instanceof Error && error.message ? error.message : typeof error === 'string' && error ? error : es.file.unknownError;
+  error instanceof Error && error.message ? error.message : typeof error === 'string' && error ? error : strings.file.unknownError;
 
 /** Archivo que se soltó o se eligió: su nombre y cómo leerlo. */
 export interface PackFile {
@@ -39,14 +39,14 @@ export async function installPackFiles(list: readonly PackFile[]): Promise<strin
   const messages: string[] = [];
   for (const file of list) {
     if (!hasExtension(file.name, PACK_EXTENSION)) {
-      messages.push(es.packs.notAPackFile(file.name));
+      messages.push(strings.packs.notAPackFile(file.name));
       continue;
     }
     let text: string;
     try {
       text = typeof file.text === 'string' ? file.text : await file.text();
     } catch (error) {
-      messages.push(es.packs.readFailed(file.name, reasonOf(error)));
+      messages.push(strings.packs.readFailed(file.name, reasonOf(error)));
       continue;
     }
     messages.push((await packLibrary.install(text, file.name)).message);
@@ -60,7 +60,7 @@ export async function pickAndInstallPack(): Promise<string | null> {
   try {
     file = await files.open('pack');
   } catch (error) {
-    return es.file.openFailedAny(reasonOf(error));
+    return strings.file.openFailedAny(reasonOf(error));
   }
   if (!file) return null;
   const [message] = await installPackFiles([file]);
@@ -89,7 +89,7 @@ export async function runUserPackExport(ids: readonly string[], meta: PackMeta):
     perform: songPerformer(result.text, files, () => {}),
   });
   if (target === null) return null;
-  return { ok: true, message: es.exportPack.saved(target.fileName, ids.length) };
+  return { ok: true, message: strings.exportPack.saved(target.fileName, ids.length) };
 }
 
 /** Exporta Mis sonidos como paquete: el mensaje de lo que pasó, o null si se canceló. */

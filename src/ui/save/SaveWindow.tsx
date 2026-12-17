@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { FolderError, type FolderPort } from '../../platform/folders';
 import { Button } from '../components/Button';
 import { Segmented } from '../components/Segmented';
@@ -9,8 +9,8 @@ import { lastFolders, memoryOf } from './lastFolders';
 import { SAVE_EXTENSIONS, type SampleRate, type SaveFormat, type SaveTarget } from './saveTypes';
 import { type PendingSave, useSaveUi } from './saveUi';
 
-const t = es.save;
-const RATES = ([44100, 48000] as const).map((value) => ({ value, label: es.export.rates[value] }));
+const t = strings.save;
+const rateOptions = () => ([44100, 48000] as const).map((value) => ({ value, label: strings.export.rates[value] }));
 
 /** Lo que se está haciendo con el botón Guardar. */
 type Phase =
@@ -23,7 +23,7 @@ type Phase =
   | { kind: 'working'; fraction: number };
 
 const isAudio = (format: SaveFormat) => format === 'wav' || format === 'mp3';
-const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : es.file.unknownError);
+const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : strings.file.unknownError);
 
 /** Un error de carpetas trae el motivo; el de `perform`, el mensaje entero. */
 function failureOf(error: unknown): string {
@@ -272,13 +272,13 @@ function SaveForm({ pending, folders, titleId, cancelRef }: SaveFormProps) {
             <>
               <span className="text-ink-soft">{t.rate}</span>
               <div className="flex flex-col items-start gap-1">
-                <Segmented label={t.rate} value={rate} options={RATES} onChange={setRate} />
+                <Segmented label={t.rate} value={rate} options={rateOptions()} onChange={setRate} />
                 <p className="text-ink-soft">{format === 'mp3' ? t.mp3Hint : t.wavHint}</p>
               </div>
             </>
           )}
         </div>
-        {blocked && <p className="font-medium">{es.export.nothing}</p>}
+        {blocked && <p className="font-medium">{strings.export.nothing}</p>}
         {folders ? (
           <>
             <FolderBrowser

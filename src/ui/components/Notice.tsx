@@ -1,6 +1,6 @@
 import { CircleAlert, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { FAST, useTransition } from '../motion';
 import { Button, IconButton } from './Button';
 
@@ -30,7 +30,7 @@ export function Notice({ message, action, onDismiss, lift = false }: NoticeProps
             <CircleAlert size={18} aria-hidden className="shrink-0 text-ink-soft" />
             <p className="max-w-[48rem]">{message}</p>
             <Button onClick={action.onClick}>{action.label}</Button>
-            <IconButton icon={X} label={es.notice.dismiss} onClick={onDismiss} />
+            <IconButton icon={X} label={strings.notice.dismiss} onClick={onDismiss} />
           </motion.div>
         )}
       </AnimatePresence>

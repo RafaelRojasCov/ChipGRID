@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { safeFileName } from '../platform/files';
 import type { KeyValue } from './autosave';
 import { bytesToBase64 } from './base64';
@@ -97,7 +97,7 @@ describe('Mis sonidos', () => {
     const result = await sounds.add(pulse('Chispa'));
     expect(result.ok).toBe(true);
     const [preset] = lastPublished();
-    expect(preset).toMatchObject({ own: true, pack: { id: USER_PACK_ID, name: es.userSounds.name } });
+    expect(preset).toMatchObject({ own: true, pack: { id: USER_PACK_ID, name: strings.userSounds.name } });
     expect(preset!.instrument.id).toBe(userPresetId('chispa'));
     expect(preset!.instrument.id).toBe(`pack:mis-sonidos/chispa`);
     expect(data.has(USER_SOUNDS_KEY)).toBe(true);

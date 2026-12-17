@@ -1,4 +1,4 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { compilePattern } from '../song/compile';
 import type { Song } from '../song/types';
 import { patternTicks } from '../song/types';
@@ -39,7 +39,7 @@ let wasmLoading: Promise<ArrayBuffer> | null = null;
 export function loadWasmBytes(): Promise<ArrayBuffer> {
   wasmLoading ??= (async () => {
     const response = await fetch(assetUrl('pulso8.wasm'));
-    if (!response.ok) throw new Error(es.audio.engineFailed);
+    if (!response.ok) throw new Error(strings.audio.engineFailed);
     return response.arrayBuffer();
   })();
   // Un fallo no se recuerda: la próxima vez se vuelve a intentar.
@@ -99,11 +99,11 @@ export function startExport(
       else if (data.type === 'done') end(() => resolve(new Uint8Array(data.bytes)));
       else fail(data.message);
     };
-    worker.onerror = () => fail(es.export.workerFailed);
-    worker.onmessageerror = () => fail(es.export.workerFailed);
+    worker.onerror = () => fail(strings.export.workerFailed);
+    worker.onmessageerror = () => fail(strings.export.workerFailed);
     worker.postMessage(request);
   } catch {
-    fail(es.export.workerFailed);
+    fail(strings.export.workerFailed);
   }
 
   return {

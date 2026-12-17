@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { noteFates } from '../../song/sounding';
 import { NEW_VELOCITY } from '../../song/steps';
 import { useStudio } from '../../song/store';
@@ -23,7 +23,7 @@ import { hasVelocity, VelocityStrip } from './VelocityStrip';
 
 export const PIANO_ROLL_ID = 'piano-roll';
 
-const t = es.roll;
+const t = strings.roll;
 const NONE: ReadonlySet<string> = new Set();
 
 interface RollEditorProps {

@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { open } from '@tauri-apps/plugin-dialog';
 import { readFile, readTextFile } from '@tauri-apps/plugin-fs';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import {
   BINARY_OPEN_TYPES,
   type BinaryKind,
@@ -61,13 +61,13 @@ const files: FilePort = {
   },
 
   async save(text, _name, handle) {
-    if (typeof handle !== 'string') throw new FolderError('other', es.file.unknownError);
+    if (typeof handle !== 'string') throw new FolderError('other', strings.file.unknownError);
     await writeFileAt(handle, new TextEncoder().encode(text));
   },
 
   async writeTarget(target, bytes) {
     // La ventana siempre da una ruta en el escritorio; sin ella no hay dónde escribir.
-    if (target.path === null) throw new FolderError('other', es.file.unknownError);
+    if (target.path === null) throw new FolderError('other', strings.file.unknownError);
     await writeFileAt(target.path, bytes);
     return target.path;
   },

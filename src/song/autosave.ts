@@ -1,6 +1,6 @@
 import { del, get, set } from 'idb-keyval';
 import type { StoreApi } from 'zustand/vanilla';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { parseSong, serializeSong } from './file';
 import type { StudioState } from './store';
 import type { Song } from './types';
@@ -99,7 +99,7 @@ export function createAutosave({
       } catch (error) {
         if (!warned) {
           warned = true;
-          notify(es.file.autosaveFailed);
+          notify(strings.file.autosaveFailed);
         }
         throw error;
       }
@@ -116,7 +116,7 @@ export function createAutosave({
 
   const unavailable = (): RestoreResult => {
     writable = false;
-    notify(es.file.unavailable);
+    notify(strings.file.unavailable);
     return 'unavailable';
   };
 
@@ -155,7 +155,7 @@ export function createAutosave({
       } catch {
         return unavailable();
       }
-      notify(es.file.rescued);
+      notify(strings.file.rescued);
       return 'rescued';
     },
 

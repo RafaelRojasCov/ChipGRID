@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { playback } from '../audio/playback';
-import { es } from '../i18n/es';
+import { getLocale, strings } from '../i18n';
 import { PRESET_MIME, applyPreset, presetFits } from '../song/applyPreset';
 import {
   CATEGORIES,
@@ -54,7 +54,7 @@ function sections(presets: readonly Preset[]): Array<{ group: string | null; pre
   ];
 }
 
-const list = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' });
+const list = { format: (items: string[]) => new Intl.ListFormat(getLocale(), { style: 'long', type: 'conjunction' }).format(items) };
 
 /** Pistas para las que sirve un sonido, con el nombre que se les ve. */
 function tracksFor(tracks: readonly Track[], preset: Preset): Track[] {
@@ -174,7 +174,7 @@ export function SoundLibrary() {
   const drum = isDrumKind(track.kind);
   const hit = drum ? track.kit?.[hitRow] : undefined;
   const current = drum ? hit?.instrument : (overrides?.[track.id] ?? track.instrument);
-  const targetName = hit ? es.sounds.target(track.name, hit.name) : es.sounds.target(track.name);
+  const targetName = hit ? strings.sounds.target(track.name, hit.name) : strings.sounds.target(track.name);
 
   const groups = useMemo(
     () =>
@@ -203,17 +203,17 @@ export function SoundLibrary() {
     const names = tracksFor(tracks, preset).map((t) => t.name);
     setMessage(
       applied
-        ? es.sounds.applied(preset.instrument.name, drum && hit ? `${track.name} · ${hit.name}` : track.name)
-        : es.sounds.wrongTrack(preset.instrument.name, list.format(names)),
+        ? strings.sounds.applied(preset.instrument.name, drum && hit ? `${track.name} · ${hit.name}` : track.name)
+        : strings.sounds.wrongTrack(preset.instrument.name, list.format(names)),
     );
   };
 
   const menuItems = (preset: Preset): MenuItem[] => {
     const own = preset.own ? ownId(preset) : null;
     return [
-      ...(own ? [{ label: es.creator.library.edit, onSelect: () => openCreator({ kind: 'edit', id: own }) }] : []),
-      { label: es.creator.library.editCopy, onSelect: () => openCreator({ kind: 'copy', presetId: preset.instrument.id }) },
-      ...(own ? [{ label: es.creator.library.remove, onSelect: () => setRemoving(preset) }] : []),
+      ...(own ? [{ label: strings.creator.library.edit, onSelect: () => openCreator({ kind: 'edit', id: own }) }] : []),
+      { label: strings.creator.library.editCopy, onSelect: () => openCreator({ kind: 'copy', presetId: preset.instrument.id }) },
+      ...(own ? [{ label: strings.creator.library.remove, onSelect: () => setRemoving(preset) }] : []),
     ];
   };
 
@@ -246,26 +246,26 @@ export function SoundLibrary() {
 
   return (
     <aside
-      aria-label={es.sounds.title}
+      aria-label={strings.sounds.title}
       data-own-space
       className="relative flex min-h-0 flex-col border-r border-line bg-panel"
     >
       <div className="flex h-bar shrink-0 items-center gap-2 pr-2 pl-4">
-        <h2 className="flex-1 text-title font-medium">{es.sounds.title}</h2>
+        <h2 className="flex-1 text-title font-medium">{strings.sounds.title}</h2>
         <IconButton
           icon={Plus}
-          label={es.creator.library.newSound}
-          hint={es.creator.library.newSoundHint}
+          label={strings.creator.library.newSound}
+          hint={strings.creator.library.newSoundHint}
           onClick={() => openCreator({ kind: 'new' })}
         />
-        <IconButton icon={Package} label={es.packs.manage} hint={es.packs.manageHint} onClick={() => setPacksOpen(true)} />
+        <IconButton icon={Package} label={strings.packs.manage} hint={strings.packs.manageHint} onClick={() => setPacksOpen(true)} />
       </div>
       <p className="shrink-0 truncate px-4 pb-2 text-label text-ink-soft">{targetName}</p>
-      <div ref={listRef} role="group" aria-label={es.sounds.list} className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <div ref={listRef} role="group" aria-label={strings.sounds.list} className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {groups.map(({ category, sections }) => (
           <section key={category} aria-labelledby={`sounds-${category}`}>
             <h3 id={`sounds-${category}`} className="px-2 pt-3 pb-1 text-label font-medium text-ink-soft">
-              {es.sounds.categories[category]}
+              {strings.sounds.categories[category]}
             </h3>
             {sections.map(({ group, presets }) => (
               <div key={group ?? ''}>
@@ -274,7 +274,7 @@ export function SoundLibrary() {
                     id={`sounds-${category}-${group}`}
                     className="px-2 pt-2 pb-0.5 text-label text-ink-soft opacity-80"
                   >
-                    {es.sounds.groups[group] ?? group}
+                    {strings.sounds.groups[group] ?? group}
                   </h4>
                 )}
                 <ul aria-labelledby={group ? `sounds-${category}-${group}` : undefined}>
@@ -323,10 +323,10 @@ export function SoundLibrary() {
             className="inline-flex h-8 items-center gap-2 rounded-control px-3 font-medium text-ink transition-colors hover:bg-raised-hover"
           >
             <PackagePlus size={16} aria-hidden />
-            {es.packs.install}
+            {strings.packs.install}
           </button>
           <p className="text-center text-label text-ink-soft">
-            {es.packs.dropHint}
+            {strings.packs.dropHint}
           </p>
         </div>
       </div>
@@ -335,19 +335,19 @@ export function SoundLibrary() {
           aria-hidden
           className="pointer-events-none absolute inset-1 z-10 flex items-center justify-center rounded-well border-2 border-dashed border-accent bg-panel/90 px-6 text-center font-medium"
         >
-          {es.packs.dropHere}
+          {strings.packs.dropHere}
         </div>
       )}
       <PacksDialog open={packsOpen} onClose={() => setPacksOpen(false)} />
       <PopupMenu
-        label={menu ? es.creator.library.more(menu.preset.instrument.name) : ''}
+        label={menu ? strings.creator.library.more(menu.preset.instrument.name) : ''}
         items={menu ? menuItems(menu.preset) : []}
         at={menu?.at ?? null}
         onClose={closeMenu}
       />
       <RemoveSoundDialog preset={removing} onClose={() => setRemoving(null)} />
       <div className="shrink-0 border-t border-line p-2">
-        {!drum && <Switch label={es.sounds.onlyPattern} hint={es.sounds.onlyPatternHint} checked={onlyPattern} onChange={setOnlyPattern} />}
+        {!drum && <Switch label={strings.sounds.onlyPattern} hint={strings.sounds.onlyPatternHint} checked={onlyPattern} onChange={setOnlyPattern} />}
         <p aria-live="polite" data-testid="sounds-message" className="min-h-8 px-3 pt-1 text-label text-ink-soft">
           {message}
         </p>
@@ -393,8 +393,8 @@ function PresetItem({
 }: PresetItemProps) {
   const { instrument } = preset;
   const notes = [
-    fits ? null : es.sounds.forTracks(forTracks, list.format(forTracks)),
-    preset.own ? es.creator.library.fromOwn : preset.pack ? es.sounds.fromPack(preset.pack.name) : null,
+    fits ? null : strings.sounds.forTracks(forTracks, list.format(forTracks)),
+    preset.own ? strings.creator.library.fromOwn : preset.pack ? strings.sounds.fromPack(preset.pack.name) : null,
   ].filter((note) => note !== null);
   const hint = notes.length > 0 ? notes.join(' ') : undefined;
   const press = (event: PointerEvent) => {
@@ -469,7 +469,7 @@ function PresetItem({
         <button
           type="button"
           tabIndex={tabStop ? 0 : -1}
-          aria-label={es.creator.library.more(instrument.name)}
+          aria-label={strings.creator.library.more(instrument.name)}
           aria-haspopup="menu"
           onClick={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
@@ -482,11 +482,11 @@ function PresetItem({
         <button
           type="button"
           tabIndex={tabStop ? 0 : -1}
-          aria-label={es.sounds.useHint(instrument.name)}
+          aria-label={strings.sounds.useHint(instrument.name)}
           onClick={onUse}
           className="flex h-7 items-center rounded-control bg-raised-hover px-2 font-medium text-ink inset-ring inset-ring-edge hover:bg-edge hover:text-on-color"
         >
-          {es.sounds.use}
+          {strings.sounds.use}
         </button>
       </div>
     </li>

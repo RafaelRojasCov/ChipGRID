@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, Headphones, Plus, VolumeX, X } from 'lucide-react';
 import { memo, type MouseEvent, type ReactNode, useCallback, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { applyPreset } from '../../song/applyPreset';
 import { addHit, canAddHit, removeHit } from '../../song/kit';
 import { isGridCompatible, rowNotes, stepMarks } from '../../song/steps';
@@ -20,7 +20,7 @@ import { StepGrid } from './StepGrid';
 import { usePresetDrop } from './usePresetDrop';
 import { VolumeKnob } from './VolumeKnob';
 
-const t = es.grid;
+const t = strings.grid;
 
 /** Lo que tienen en común todas las filas de la cuadrícula. */
 export interface GridLayout {
@@ -99,10 +99,10 @@ export const TrackRow = memo(function TrackRow({ track, index, color, silent, la
   return (
     <div ref={root} role="group" aria-label={t.track(track.name)} className="border-b border-line">
       <PopupMenu
-        label={es.creator.track.menu(track.name)}
+        label={strings.creator.track.menu(track.name)}
         items={[
           {
-            label: es.creator.track.editSoundTitle,
+            label: strings.creator.track.editSoundTitle,
             onSelect: () => {
               if (menuRef.current?.hit !== undefined) select(track.id, menuRef.current.hit);
               openCreator({ kind: 'track', trackId: track.id });

@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { createNote, createPattern, createSong } from '../../song/factory';
 import { useStudio } from '../../song/store';
 
@@ -162,7 +162,7 @@ describe('con el ratón', () => {
     drop();
     expect(notes()).toEqual([[0, 24, 75]]);
     expect(sound.preview).not.toHaveBeenCalled();
-    fireEvent.pointerDown(screen.getByRole('group', { name: es.roll.keys }), point(0, 60));
+    fireEvent.pointerDown(screen.getByRole('group', { name: strings.roll.keys }), point(0, 60));
     expect(sound.preview).toHaveBeenCalledTimes(1);
   });
 
@@ -427,7 +427,7 @@ describe('con el teclado', () => {
 describe('batería', () => {
   test('las filas son los golpes del kit, en su orden', () => {
     choose(3);
-    expect(screen.getByRole('button', { name: es.roll.playKey('Hi-hat') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: strings.roll.playKey('Hi-hat') })).toBeTruthy();
     fireEvent.pointerDown(lanes(), { clientX: 30, clientY: 40, pointerId: 1, button: 0 });
     drop();
     expect(notes()).toEqual([[24, 24, 1]]);
@@ -442,11 +442,11 @@ describe('lo que no suena', () => {
   test('se explica en la nota', () => {
     put([0, 24, 60], [0, 24, 64], [48, 96, 60], [72, 24, 60], [400, 24, 60]);
     expect(els().map((el) => el.getAttribute('aria-description'))).toEqual([
-      es.roll.covered('Mi4'),
+      strings.roll.covered('Mi4'),
       null,
-      es.roll.cutByNote,
+      strings.roll.cutByNote,
       null,
-      es.roll.outside,
+      strings.roll.outside,
     ]);
   });
 });
@@ -475,9 +475,9 @@ describe('fuerza', () => {
   test('el triángulo y los samples explican por qué no la tienen', () => {
     choose(2);
     expect(screen.queryByTestId('velocity')).toBeNull();
-    expect(screen.getByText(es.roll.noVelocity.triangle)).toBeTruthy();
+    expect(screen.getByText(strings.roll.noVelocity.triangle)).toBeTruthy();
     choose(4);
-    expect(screen.getByText(es.roll.noVelocity.dpcm)).toBeTruthy();
+    expect(screen.getByText(strings.roll.noVelocity.dpcm)).toBeTruthy();
     choose(3);
     expect(screen.getByTestId('velocity')).toBeTruthy();
   });
@@ -485,7 +485,7 @@ describe('fuerza', () => {
 
 describe('teclas', () => {
   test('suenan mientras se pulsan y callan al soltar, al cancelar y al perder el foco', () => {
-    const keys = screen.getByRole('group', { name: es.roll.keys });
+    const keys = screen.getByRole('group', { name: strings.roll.keys });
     // Suelta lo que siguiera sonando de otra prueba.
     fireEvent.pointerDown(keys, { ...point(0, 50) });
     fireEvent.pointerUp(keys, { pointerId: 1 });
@@ -514,7 +514,7 @@ test('cambiar de pista al poner una nota no deja sonando la escucha', () => {
 });
 
 describe('el asa del cabezal', () => {
-  const slider = () => screen.getByRole('slider', { name: es.playhead.label });
+  const slider = () => screen.getByRole('slider', { name: strings.playhead.label });
 
   test('está en la regla del piano roll, con su nombre, y no tapa los clics sobre las notas', () => {
     expect(slider().getAttribute('aria-valuemax')).toBe(String(pattern().bars * 384));

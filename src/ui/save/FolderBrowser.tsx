@@ -22,7 +22,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { es } from '../../i18n/es';
+import { getLocale, strings } from '../../i18n';
 import { FolderError, type FolderEntry, type FolderListing, type FolderPort, type Place, type PlaceKind } from '../../platform/folders';
 import { IconButton } from '../components/Button';
 import { baseNameOf } from './fileNames';
@@ -36,7 +36,7 @@ export type FolderView =
   | { kind: 'error'; message: string };
 
 const SEPARATOR = /[\\/]/;
-const COLLATOR = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+const COLLATOR = { compare: (a: string, b: string) => new Intl.Collator(getLocale(), { sensitivity: 'base', numeric: true }).compare(a, b) };
 
 /** «Pulso8» de «/Users/r/Music/Pulso8». */
 export function folderName(path: string): string {
@@ -51,11 +51,11 @@ function tidy(listing: FolderListing): FolderListing {
   return { ...listing, entries };
 }
 
-const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : es.file.unknownError);
+const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : strings.file.unknownError);
 
 function listMessage(error: unknown): string {
-  if (error instanceof FolderError && error.kind === 'permissionDenied') return es.save.noPermission;
-  return es.save.listFailed(reasonOf(error));
+  if (error instanceof FolderError && error.kind === 'permissionDenied') return strings.save.noPermission;
+  return strings.save.listFailed(reasonOf(error));
 }
 
 /**
@@ -108,7 +108,7 @@ export function useFolders(port: FolderPort | null, memory: FolderMemory) {
       const home = found.find((place) => place.kind === 'home')?.path;
       const usual = found.find((place) => place.kind === (memory === 'audio' ? 'music' : 'documents'))?.path;
       const start = remembered ?? usual ?? home;
-      if (start === undefined) setView({ kind: 'error', message: es.save.noFolder });
+      if (start === undefined) setView({ kind: 'error', message: strings.save.noFolder });
       else go(start, home);
     })();
     return () => {
@@ -339,13 +339,13 @@ export function FolderBrowser({ port, places, path, view, format, onOpen, onPick
   };
 
   const text =
-    view.kind === 'loading' ? es.save.loading : view.kind === 'error' ? view.message : entries.length === 0 ? es.save.empty : null;
+    view.kind === 'loading' ? strings.save.loading : view.kind === 'error' ? view.message : entries.length === 0 ? strings.save.empty : null;
 
   return (
     <div onKeyDown={onKeyDown} className={`grid h-80 gap-3 ${places.length > 0 ? 'grid-cols-[11rem_1fr]' : ''}`}>
       {places.length > 0 && (
         <ListBox
-          label={es.save.places}
+          label={strings.save.places}
           items={places}
           keyOf={(place) => place.path}
           isSelected={(place) => place.path === path}
@@ -364,8 +364,8 @@ export function FolderBrowser({ port, places, path, view, format, onOpen, onPick
       )}
       <div className="flex min-w-0 flex-col rounded-well bg-sunken">
         <div className="flex min-w-0 items-center gap-1 border-b border-line p-1">
-          <IconButton icon={ChevronLeft} label={es.save.up} size="sm" disabled={parent === null} onClick={() => up()} />
-          <nav aria-label={es.save.path} className="min-w-0 overflow-x-auto">
+          <IconButton icon={ChevronLeft} label={strings.save.up} size="sm" disabled={parent === null} onClick={() => up()} />
+          <nav aria-label={strings.save.path} className="min-w-0 overflow-x-auto">
             <ol className="flex items-center whitespace-nowrap">
               {crumbs.map((crumb, index) => {
                 const last = index === crumbs.length - 1;
@@ -393,7 +393,7 @@ export function FolderBrowser({ port, places, path, view, format, onOpen, onPick
             <ListBox
               key={path}
               ref={list}
-              label={es.save.contents}
+              label={strings.save.contents}
               items={entries}
               keyOf={(entry) => `${entry.kind}:${entry.name}`}
               isDisabled={(entry) => entry.kind === 'file'}

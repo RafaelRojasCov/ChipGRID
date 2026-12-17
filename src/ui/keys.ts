@@ -1,4 +1,4 @@
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 
 export function isMac(): boolean {
   return /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
@@ -7,14 +7,14 @@ const system = isMac() ? 'mac' : 'other';
 
 /** Cómo se escriben los atajos en este sistema. */
 export const SHORTCUTS = {
-  toggle: es.shortcuts.toggle,
-  stop: es.shortcuts.stop[system],
-  undo: es.shortcuts.undo[system],
-  redo: es.shortcuts.redo[system],
-  open: es.menu.shortcuts.open[system],
-  save: es.menu.shortcuts.save[system],
-  saveAs: es.menu.shortcuts.saveAs[system],
-  zoom: es.roll.zoomHint[system],
+  get toggle() { return strings.shortcuts.toggle; },
+  get stop() { return strings.shortcuts.stop[system]; },
+  get undo() { return strings.shortcuts.undo[system]; },
+  get redo() { return strings.shortcuts.redo[system]; },
+  get open() { return strings.menu.shortcuts.open[system]; },
+  get save() { return strings.menu.shortcuts.save[system]; },
+  get saveAs() { return strings.menu.shortcuts.saveAs[system]; },
+  get zoom() { return strings.roll.zoomHint[system]; },
 };
 
 /** ¿Es un clic derecho? En macOS también lo es Ctrl + clic; en los demás sistemas, no. */

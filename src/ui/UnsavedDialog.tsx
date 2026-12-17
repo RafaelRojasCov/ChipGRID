@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { es } from '../i18n/es';
+import { strings } from '../i18n';
 import { Button } from './components/Button';
 import { useFileUi } from './fileUi';
 
@@ -38,15 +38,15 @@ export function UnsavedDialog() {
       {unsaved && (
         <>
           <h2 id={titleId} className="text-title font-medium">
-            {es.unsaved.title(unsaved.title)}
+            {strings.unsaved.title(unsaved.title)}
           </h2>
           <p id={bodyId} className="mt-2 text-ink-soft">
-            {es.unsaved.body}
+            {strings.unsaved.body}
           </p>
           <div className="mt-6 flex justify-end gap-2">
-            <Button onClick={answer('save')}>{es.unsaved.save}</Button>
-            <Button onClick={answer('discard')}>{es.unsaved.discard}</Button>
-            <Button onClick={answer('cancel')}>{es.unsaved.cancel}</Button>
+            <Button onClick={answer('save')}>{strings.unsaved.save}</Button>
+            <Button onClick={answer('discard')}>{strings.unsaved.discard}</Button>
+            <Button onClick={answer('cancel')}>{strings.unsaved.cancel}</Button>
           </div>
         </>
       )}

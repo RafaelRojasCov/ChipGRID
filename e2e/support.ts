@@ -73,6 +73,8 @@ declare global {
 function prepare(): void {
   const w = window as unknown as Record<string, unknown>;
   delete w.showOpenFilePicker;
+  // The support popup must never cover the app during a test.
+  localStorage.setItem('pulso8.supportDismissed', '1');
 
   let peak = 0;
   let outputs = 0;

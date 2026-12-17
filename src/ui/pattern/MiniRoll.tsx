@@ -1,9 +1,9 @@
 import { memo } from 'react';
-import { es } from '../../i18n/es';
+import { strings } from '../../i18n';
 import { isDrumKind, type Note, type Track } from '../../song/types';
 import { Tooltip } from '../components/Tooltip';
 
-const t = es.grid;
+const t = strings.grid;
 /** Con pocas alturas distintas, las notas no se hacen gigantes. */
 const MIN_LANES = 8;
 
