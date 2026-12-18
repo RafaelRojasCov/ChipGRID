@@ -120,11 +120,63 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing
 /* Listen */
 .listen { margin-top: 44px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; background: linear-gradient(135deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: 20px; padding: 36px; }
 .steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
-.steps i { aspect-ratio: 1; border-radius: 4px; background: #2b2545; display: block; }
-.steps i.k { background: var(--pink); } .steps i.s { background: var(--lilac); } .steps i.h { background: #7a64b0; }
+.steps i, .steps .lg-row i { aspect-ratio: 1; border-radius: 4px; background: #2b2545; display: block; transition: background .08s, transform .1s, opacity .2s, box-shadow .1s; }
+.steps i.b { background: var(--blue); } .steps i.l { background: var(--lilac); } .steps i.m { background: var(--mint); } .steps i.y { background: var(--yellow); } .steps i.p { background: var(--pink); }
 .listen audio { width: 100%; margin-top: 18px; color-scheme: dark; }
 .listen h3 { font-size: 1.5rem; margin-bottom: 8px; }
 .listen p { color: var(--muted); }
+.live-cap { font-size: .85rem; margin-top: 12px; }
+
+/* Live tiles (built by assets/landing-audio.js) */
+.steps .lg-row { display: contents; }
+.steps.live i:nth-child(4n+1) { background: #322b50; }
+.steps.live i.on { background: var(--c); }
+.steps.live .lg-row.dim i.on { opacity: .25; }
+.steps.live i.now { background: #5a4f8c; }
+.steps.live i.on.now { background: var(--c); filter: brightness(1.4); transform: scale(1.14); box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
+.steps.live.pre i { opacity: 0; transform: scale(.3); }
+.steps.live.in i { animation: tile-pop .35s cubic-bezier(.2,.9,.3,1.3) backwards; animation-delay: calc(var(--col) * 22ms + var(--row) * 70ms); }
+@keyframes tile-pop { from { opacity: 0; transform: scale(.3); } }
+.lg-bars { display: flex; gap: 5px; margin-bottom: 12px; }
+.lg-bars span { flex: 1; height: 4px; border-radius: 2px; background: #2b2545; transition: background .15s; }
+.lg-bars span.on { background: var(--mint); }
+
+/* Mixer (built by assets/landing-audio.js) */
+.mixer[hidden] { display: none; }
+.mixer { margin-top: 20px; display: grid; gap: 10px; outline: none; }
+.mx-head { display: flex; align-items: center; gap: 12px; }
+.mx-title strong { display: block; line-height: 1.2; }
+.mx-title span { color: var(--muted); font-size: .88rem; }
+.mx-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.mx-row { display: grid; grid-template-columns: minmax(64px, 1fr) 40px 40px minmax(72px, 1.2fr); align-items: center; gap: 6px; padding: 4px 10px 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, var(--bg-2)); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); border-left: 4px solid var(--c); }
+.mx-name { font-weight: 700; color: var(--c); }
+.mx-row.silent .mx-name { opacity: .5; }
+.mx-row .ib { width: 40px; height: 40px; }
+.mx-row .ib[aria-pressed="true"][data-act="solo"] { background: var(--yellow); color: #231a00; }
+.mx-row .ib[aria-pressed="true"][data-act="mute"] { background: var(--pink); color: #2a0c18; }
+.mx-row input[type=range] { --thumb: var(--c); }
+
+/* Shared icon buttons and sliders */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ib { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; transition: background .12s, border-color .12s; font: inherit; }
+.ib:hover { background: var(--panel); border-color: var(--line); }
+.ib svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib svg .fill { fill: currentColor; stroke: none; }
+.ib .i-off, .ib[data-playing="true"] .i-play, .ib[data-playing="false"] .i-pause { display: none; }
+.ib[aria-pressed="true"] .i-on { display: none; }
+.ib[aria-pressed="true"] .i-off { display: block; }
+input[type=range] { --thumb: var(--yellow); -webkit-appearance: none; appearance: none; height: 40px; background: transparent; cursor: pointer; min-width: 0; width: 100%; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--thumb); border: 2px solid var(--bg); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--thumb); border: 2px solid var(--bg); }
+
+/* Floating music control */
+.fc { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: calc(100vw - 24px); }
+.fc-hint { margin: 0; background: var(--yellow); color: #231a00; font-weight: 700; font-size: .85rem; line-height: 1.3; padding: 6px 12px; border-radius: 10px; box-shadow: 0 8px 24px -8px rgba(0,0,0,.6); }
+.fc-hint[hidden] { display: none; }
+.fc-bar { display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 14px; background: rgba(27,23,43,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: 0 12px 30px -8px rgba(0,0,0,.6); }
+.fc-bar input[type=range] { width: 96px; }
 
 /* Code */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 40px; }
@@ -162,9 +214,13 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
   .grid, .channels { grid-template-columns: 1fr; }
   section { padding-top: 72px; }
   .listen { padding: 24px; }
+  .fc-bar input[type=range] { width: 76px; }
+  .mx-row { grid-template-columns: minmax(56px, 1fr) 40px 40px minmax(64px, 1fr); padding-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .steps.live.pre i { opacity: 1; transform: none; }
+  .steps.live i.on.now { transform: none; }
 }
 </style>
 </head>
@@ -236,17 +292,22 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
   <section id="listen">
     <div class="wrap">
       <h2>Hear what the engine sounds like.</h2>
-      <div class="listen">
+      <div class="listen" id="player">
         <div>
           <h3>“Aventura”</h3>
-          <p>An eight-bar example song that ships with the repo, rendered straight from the engine to WAV. Open <code class="i">examples/Aventura.pulso8</code> in the app to take it apart.</p>
+          <p>An eight-bar example song that ships with the repo, rendered straight from the engine to WAV. It loops while you read. Mute or solo a track to hear how the five channels fit together, or open <code class="i">examples/Aventura.pulso8</code> in the app to take it apart.</p>
           <audio controls preload="none" src="assets/Aventura.wav"></audio>
+          <div class="mixer" id="mixer" tabindex="-1" role="group" aria-label="Track mixer" hidden></div>
         </div>
-        <div class="steps" aria-hidden="true">
-          <i class="k"></i><i></i><i></i><i></i><i class="k"></i><i></i><i></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i class="k"></i><i></i><i></i><i></i>
-          <i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i class="s"></i><i class="s"></i>
-          <i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i class="h"></i><i class="h"></i>
-          <i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i>
+        <div class="live">
+          <div class="steps" id="tiles" aria-hidden="true">
+          <i class="b"></i><i></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i></i>
+          <i></i><i></i><i class="l"></i><i></i><i></i><i></i><i class="l"></i><i></i><i></i><i></i><i class="l"></i><i></i><i></i><i class="l"></i><i class="l"></i><i></i>
+          <i class="m"></i><i></i><i></i><i class="m"></i><i class="m"></i><i></i><i></i><i class="m"></i><i class="m"></i><i></i><i></i><i class="m"></i><i class="m"></i><i></i><i></i><i class="m"></i>
+          <i></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i>
+          <i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i></i><i></i><i class="p"></i><i></i><i></i><i></i><i></i>
+          </div>
+          <p class="live-cap">Five tracks, sixteen steps per bar. The tiles follow the music while it plays.</p>
         </div>
       </div>
     </div>
@@ -279,7 +340,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
 <span class="c"># engine, unit and end-to-end tests</span>
 <span class="p">$</span> cargo test --workspace
 <span class="p">$</span> pnpm test &amp;&amp; pnpm e2e</pre>
-          <p class="note">The interface is currently in Spanish. An English UI is on the roadmap.</p>
+          <p class="note">The app is available in English and Spanish. Switch the language in Help → Language.</p>
         </div>
       </div>
     </div>
@@ -297,6 +358,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
             <li>Sound library, sound creator and <code class="i">.pulso8pack</code> packs</li>
             <li>Save and open songs, autosave</li>
             <li>WAV (with loop point) and MP3 export</li>
+            <li>Bilingual interface (English and Spanish)</li>
             <li>macOS desktop app</li>
           </ul></div>
         <div class="card todo"><h3>Not yet</h3>
@@ -305,7 +367,6 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
             <li>Full songs: a timeline of patterns, mixer, OGG export</li>
             <li>Custom samples and a free-form mode</li>
             <li>Installers and a hosted web version</li>
-            <li>English interface</li>
             <li>Listening tests inside a real game engine</li>
           </ul></div>
       </div>
@@ -335,5 +396,6 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
     </nav>
   </div>
 </footer>
+<script src="assets/landing-audio.js" defer></script>
 </body>
 </html>
