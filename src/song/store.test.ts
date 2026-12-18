@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createNote, createPattern, createSong } from './factory';
+import { addClip } from './arrangement';
+import { removePattern } from './patterns';
 import { MAX_HISTORY, createStudioStore } from './store';
 
 function setup() {
@@ -207,4 +209,19 @@ describe('golpe seleccionado', () => {
     s().replaceSong(createSong());
     expect([s().selectedTrackId, s().selectedHit]).toEqual([s().song.tracks[0]!.id, 0]);
   });
+});
+
+test('borrar un patrón quita sus clips en la misma edición, y deshacer devuelve ambos', () => {
+  const { s } = setup();
+  s().edit((song) => {
+    song.patterns.push(createPattern('B', 1));
+    addClip(song, song.patterns[0]!.id);
+    addClip(song, song.patterns[1]!.id);
+  });
+  const before = s().song;
+  const gone = before.patterns[0]!.id;
+  s().edit((song) => removePattern(song, gone));
+  expect(s().song.arrangement.map((c) => c.patternId)).toEqual([before.patterns[1]!.id]);
+  s().undo();
+  expect(s().song).toBe(before);
 });

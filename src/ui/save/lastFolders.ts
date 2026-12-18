@@ -11,7 +11,7 @@ type Stored = Partial<Record<FolderMemory, string>>;
 
 /** WAV y MP3 recuerdan la misma carpeta; canción y paquete, cada uno la suya. */
 export function memoryOf(format: SaveFormat): FolderMemory {
-  return format === 'wav' || format === 'mp3' ? 'audio' : format;
+  return format === 'wav' || format === 'mp3' || format === 'ogg' ? 'audio' : format;
 }
 
 function isStored(value: unknown): value is Record<string, unknown> {
@@ -71,11 +71,12 @@ export function createLastFolders(kv: KeyValue = idbKeyValue, readTimeout = READ
     },
 
     /** El formato de audio que se guardó la última vez; WAV la primera. */
-    async lastAudio(): Promise<'wav' | 'mp3'> {
-      return (await readKey(AUDIO_KEY)) === 'mp3' ? 'mp3' : 'wav';
+    async lastAudio(): Promise<'wav' | 'mp3' | 'ogg'> {
+      const stored = await readKey(AUDIO_KEY);
+      return stored === 'mp3' || stored === 'ogg' ? stored : 'wav';
     },
 
-    async setLastAudio(format: 'wav' | 'mp3'): Promise<void> {
+    async setLastAudio(format: 'wav' | 'mp3' | 'ogg'): Promise<void> {
       try {
         await kv.set(AUDIO_KEY, format);
       } catch {

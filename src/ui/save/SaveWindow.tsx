@@ -6,7 +6,7 @@ import { Segmented } from '../components/Segmented';
 import { finalFileName } from './fileNames';
 import { FolderBrowser, folderName, useFolders } from './FolderBrowser';
 import { lastFolders, memoryOf } from './lastFolders';
-import { SAVE_EXTENSIONS, type SampleRate, type SaveFormat, type SaveTarget } from './saveTypes';
+import { SAVE_EXTENSIONS, type SampleRate, type SaveFormat, type SaveScope, type SaveTarget } from './saveTypes';
 import { type PendingSave, useSaveUi } from './saveUi';
 
 const t = strings.save;
@@ -22,7 +22,7 @@ type Phase =
   /** `perform` trabajando; `fraction` de 0 a 1. */
   | { kind: 'working'; fraction: number };
 
-const isAudio = (format: SaveFormat) => format === 'wav' || format === 'mp3';
+const isAudio = (format: SaveFormat) => format === 'wav' || format === 'mp3' || format === 'ogg';
 const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : strings.file.unknownError);
 
 /** Un error de carpetas trae el motivo; el de `perform`, el mensaje entero. */
@@ -92,7 +92,14 @@ interface SaveFormProps {
 function SaveForm({ pending, folders, titleId, cancelRef }: SaveFormProps) {
   const { request } = pending;
   const [format, setFormat] = useState<SaveFormat>(request.initial);
-  const proposed = (next: SaveFormat) => request.names[next] ?? request.names[request.initial] ?? '';
+  const [scope, setScope] = useState<SaveScope>(
+    request.scope && request.scope.songAvailable ? request.scope.initial : 'pattern',
+  );
+  /** The whole song is named after the song; a pattern, after the pattern. */
+  const proposed = (next: SaveFormat, nextScope: SaveScope = scope) =>
+    isAudio(next) && nextScope === 'song' && request.scope
+      ? request.scope.songName
+      : (request.names[next] ?? request.names[request.initial] ?? '');
   const [name, setName] = useState(() => proposed(request.initial));
   /** Escrito o elegido a mano: se queda al cambiar de formato. */
   const [edited, setEdited] = useState(false);
@@ -129,7 +136,7 @@ function SaveForm({ pending, folders, titleId, cancelRef }: SaveFormProps) {
   });
 
   const audio = isAudio(format);
-  const blocked = audio && request.audioDisabled;
+  const blocked = audio && scope === 'pattern' && request.audioDisabled;
   const busy = phase.kind !== 'idle';
   /** En el escritorio, sin carpeta todavía no hay dónde guardar. */
   const noFolder = folders !== null && nav.path === null;
@@ -140,6 +147,11 @@ function SaveForm({ pending, folders, titleId, cancelRef }: SaveFormProps) {
   const changeFormat = (next: SaveFormat) => {
     setFormat(next);
     if (!edited) setName(proposed(next));
+  };
+
+  const changeScope = (next: SaveScope) => {
+    setScope(next);
+    if (!edited) setName(proposed(format, next));
   };
 
   async function write(target: SaveTarget, folder: string | null) {
@@ -181,6 +193,7 @@ function SaveForm({ pending, folders, titleId, cancelRef }: SaveFormProps) {
       fileName,
       path: folders && folder !== null ? folders.join(folder, fileName) : null,
       sampleRate: rate,
+      scope: audio && request.scope ? scope : undefined,
     };
     if (folders && target.path !== null) {
       // Lo pregunta al sistema de archivos, no a la lista: en un disco sin mayúsculas,
@@ -268,12 +281,29 @@ function SaveForm({ pending, folders, titleId, cancelRef }: SaveFormProps) {
               <Segmented label={t.format} value={format} options={formatOptions} onChange={changeFormat} />
             </>
           )}
+          {audio && request.scope && (
+            <>
+              <span className="text-ink-soft">{t.scope}</span>
+              <div className="flex flex-col items-start gap-1">
+                <Segmented
+                  label={t.scope}
+                  value={scope}
+                  options={[
+                    { value: 'pattern', label: t.scopes.pattern },
+                    { value: 'song', label: t.scopes.song, disabled: !request.scope.songAvailable },
+                  ]}
+                  onChange={changeScope}
+                />
+                {!request.scope.songAvailable && <p className="text-ink-soft">{t.scopeEmpty}</p>}
+              </div>
+            </>
+          )}
           {audio && (
             <>
               <span className="text-ink-soft">{t.rate}</span>
               <div className="flex flex-col items-start gap-1">
                 <Segmented label={t.rate} value={rate} options={rateOptions()} onChange={setRate} />
-                <p className="text-ink-soft">{format === 'mp3' ? t.mp3Hint : t.wavHint}</p>
+                <p className="text-ink-soft">{format === 'mp3' ? t.mp3Hint : format === 'ogg' ? t.oggHint : t.wavHint}</p>
               </div>
             </>
           )}

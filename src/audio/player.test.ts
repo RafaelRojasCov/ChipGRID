@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { strings } from '../i18n';
-import { type ContextLike, type NodeLike, openAudioContext, Player, type PlayerDeps } from './player';
+import { type ContextLike, type GainLike, type NodeLike, openAudioContext, Player, type PlayerDeps } from './player';
 
 interface Fakes {
   deps: PlayerDeps;
@@ -19,6 +19,17 @@ class FakeContext implements ContextLike {
   resumes = 0;
   closes = 0;
   canResume = true;
+  currentTime = 0;
+  gains: { gain: { value: number; targets: number[] }; routed: unknown }[] = [];
+  createGain(): GainLike {
+    const entry = { gain: { value: 1, targets: [] as number[] }, routed: null as unknown };
+    this.gains.push(entry);
+    return {
+      gain: { get value() { return entry.gain.value; }, set value(v: number) { entry.gain.value = v; }, setTargetAtTime: (t: number) => entry.gain.targets.push(t) },
+      connect: (d: unknown) => (entry.routed = d),
+      disconnect: () => {},
+    };
+  }
   audioWorklet = { addModule: () => Promise.resolve() };
   resume() {
     this.resumes++;
@@ -101,6 +112,25 @@ function errors(player: Player): string[] {
 }
 
 describe('Player', () => {
+  test('master volume: unity by default, remembered before boot, ramped after', async () => {
+    const f = setup();
+    const player = new Player(f.deps);
+    player.setMasterVolume(50);
+    const started = f.deps && player.start();
+    f.finishLoading();
+    await started;
+    const gain = f.contexts[0].gains[0];
+    expect(gain.gain.value).toBe(0.5);
+    expect(gain.routed).toBe(f.contexts[0].destination);
+    player.setMasterVolume(100);
+    expect(gain.gain.targets).toEqual([1]);
+    const g = setup();
+    const second = new Player(g.deps).start();
+    g.finishLoading();
+    await second;
+    expect(g.contexts[0].gains[0].gain.value).toBe(1);
+  });
+
   test('recuerda load, play y preview hasta estar listo y los aplica en orden', async () => {
     const fakes = setup();
     const player = new Player(fakes.deps);

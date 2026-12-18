@@ -125,7 +125,7 @@ test('Exportar abre la ventana de guardado con el último audio', () => {
 describe('menú Ayuda', () => {
   test('ofrece las tres acciones y el cambio de idioma, con el idioma en uso marcado', () => {
     render(<TopBar />);
-    fireEvent.click(button(strings.help.button));
+    fireEvent.click(button(strings.menu.button));
     for (const name of [strings.help.star, strings.help.feedback, strings.help.reportIssue]) {
       screen.getByRole('menuitem', { name });
     }

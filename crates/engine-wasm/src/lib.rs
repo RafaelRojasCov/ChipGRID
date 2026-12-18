@@ -18,7 +18,6 @@ const ERR_NOT_INIT: i32 = -6;
 
 struct Shared {
     engine: Option<Engine>,
-    song: [i32; MAX_WORDS],
     left: [f32; MAX_FRAMES],
     right: [f32; MAX_FRAMES],
     silent_scope: [f32; SCOPE_LEN],
@@ -32,11 +31,19 @@ unsafe impl Sync for Global {}
 
 static GLOBAL: Global = Global(UnsafeCell::new(Shared {
     engine: None,
-    song: [0; MAX_WORDS],
     left: [0.0; MAX_FRAMES],
     right: [0.0; MAX_FRAMES],
     silent_scope: [0.0; SCOPE_LEN],
 }));
+
+/// The song words, apart from `GLOBAL`: an all-zero static goes to `.bss` and adds nothing to the
+/// `.wasm` file (inside `Shared` it would be written out as data, ~1.8 MB of zeros).
+struct SongWords(UnsafeCell<[i32; MAX_WORDS]>);
+
+// SAFETY: same single-threaded use as `Global`.
+unsafe impl Sync for SongWords {}
+
+static SONG: SongWords = SongWords(UnsafeCell::new([0; MAX_WORDS]));
 
 fn shared() -> *mut Shared {
     GLOBAL.0.get()
@@ -58,8 +65,7 @@ pub extern "C" fn p8_init(sample_rate: f32) {
 /// Donde el llamador escribe las palabras de la canción antes de `p8_load_song`.
 #[unsafe(no_mangle)]
 pub extern "C" fn p8_song_ptr() -> *mut i32 {
-    // SAFETY: solo se calcula la dirección.
-    unsafe { addr_of_mut!((*shared()).song).cast() }
+    SONG.0.get().cast()
 }
 
 /// Capacidad, en palabras, del búfer de `p8_song_ptr`.

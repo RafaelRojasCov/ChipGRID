@@ -3,13 +3,14 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { strings } from '../../i18n';
 import { createPattern } from '../../song/factory';
 import { MAX_PATTERNS } from '../../song/file';
-import { copyPattern, MAX_BARS, MIN_BARS, neighbourPattern, newPatternName } from '../../song/patterns';
+import { copyPattern, MAX_BARS, MIN_BARS, neighbourPattern, newPatternName, removePattern } from '../../song/patterns';
 import { useStudio } from '../../song/store';
 import type { Pattern } from '../../song/types';
 import { IconButton, ON } from '../components/Button';
 import { NumberField } from '../components/NumberField';
 import { TextField } from '../components/TextField';
 import { Tooltip } from '../components/Tooltip';
+import { GeneratorButton } from '../generator/GeneratorDialog';
 import { PATTERN_VIEW_ID } from './PatternView';
 
 const t = strings.patterns;
@@ -38,9 +39,7 @@ export function PatternBar() {
     if (!next) return;
     // Se elige antes de borrar: la canción nunca queda apuntando a un patrón que no está.
     selectPattern(next.id);
-    edit((song) => {
-      song.patterns = song.patterns.filter((p) => p.id !== selectedId);
-    });
+    edit((song) => removePattern(song, selectedId));
   };
   const rename = (id: string, name: string) =>
     edit((song) => {
@@ -118,6 +117,7 @@ export function PatternBar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
+        <GeneratorButton />
         <IconButton icon={Pencil} label={t.rename} onClick={() => setRenaming(selectedId)} />
         <IconButton
           icon={Copy}

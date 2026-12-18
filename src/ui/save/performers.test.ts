@@ -12,7 +12,8 @@ const job = vi.hoisted(() => ({
   reject: null as null | ((error: Error) => void),
   cancel: null as null | Mock<() => void>,
 }));
-vi.mock('../../audio/exportClient', () => ({
+vi.mock('../../audio/exportClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../audio/exportClient')>()),
   loadWasmBytes: async () => new ArrayBuffer(8),
   startExport: (request: unknown, onProgress: (fraction: number) => void) => {
     job.request = request;
@@ -62,6 +63,27 @@ describe('audio', () => {
     job.resolve!(bytes);
     await done;
     expect(files.writeTarget).toHaveBeenCalledWith(target('mp3'), bytes, 'audio/mpeg');
+  });
+
+  test('arma la petición con el alcance y el volumen maestro del plan', async () => {
+    const songPlan: ExportPlan = { ...plan, scope: 'song', masterVolume: 60 };
+    const asked: string[] = [];
+    const done = audioPerformer((scope) => (asked.push(scope), songPlan), fakeFiles())(
+      { ...target('ogg'), scope: 'song' },
+      () => {},
+      new AbortController().signal,
+    );
+    await started();
+    expect(asked).toEqual(['song']);
+    expect(job.request).toMatchObject({ format: 'ogg', scope: 'song', masterVolume: 60 });
+    job.resolve!(new Uint8Array(4));
+    await done;
+  });
+
+  test('too-large rechaza con su propio texto', async () => {
+    await expect(
+      audioPerformer(() => ({ error: 'too-large' }), fakeFiles())(target('wav'), () => {}, new AbortController().signal),
+    ).rejects.toThrow(strings.export.tooLarge);
   });
 
   test('el progreso llega a onProgress', async () => {

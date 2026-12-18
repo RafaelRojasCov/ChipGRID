@@ -138,7 +138,7 @@ describe('abrir', () => {
   test('un archivo de una versión más nueva lo dice', async () => {
     const t = setup();
     const before = t.state().song;
-    t.files.open.mockResolvedValue(file(JSON.stringify({ format: 'pulso8', version: 4 })));
+    t.files.open.mockResolvedValue(file(JSON.stringify({ format: 'pulso8', version: 5 })));
     await t.session.open();
     expect(t.state().song).toBe(before);
     expect(t.notify).toHaveBeenCalledWith(expect.stringContaining('versión más nueva de Pulso8'));
@@ -295,10 +295,10 @@ describe('la ventana de guardado', () => {
   test('Cmd+S sin archivo y Guardar como ofrecen canción, WAV y MP3', async () => {
     const t = setup();
     await t.session.save();
-    expect(t.request()).toMatchObject({ formats: ['song', 'wav', 'mp3'], initial: 'song' });
+    expect(t.request()).toMatchObject({ formats: ['song', 'wav', 'mp3', 'ogg'], initial: 'song' });
     await t.session.saveAs();
     expect(t.askSave).toHaveBeenCalledTimes(2);
-    expect(t.request()).toMatchObject({ formats: ['song', 'wav', 'mp3'], initial: 'song' });
+    expect(t.request()).toMatchObject({ formats: ['song', 'wav', 'mp3', 'ogg'], initial: 'song' });
   });
 
   test('propone los nombres de hoy, sin la extensión', async () => {
@@ -310,6 +310,7 @@ describe('la ventana de guardado', () => {
       song: 'Sin título!',
       wav: `Sin título! - ${pattern}`,
       mp3: `Sin título! - ${pattern}`,
+      ogg: `Sin título! - ${pattern}`,
     });
   });
 
@@ -326,7 +327,7 @@ describe('la ventana de guardado', () => {
     const t = setup();
     t.choose(null);
     await t.session.exportAudio('mp3');
-    expect(t.request()).toMatchObject({ formats: ['song', 'wav', 'mp3'], initial: 'mp3' });
+    expect(t.request()).toMatchObject({ formats: ['song', 'wav', 'mp3', 'ogg'], initial: 'mp3' });
     await t.session.exportAudio('wav');
     expect(t.request()).toMatchObject({ initial: 'wav' });
   });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { bytesToBase64 } from './base64';
-import { compilePattern } from './compile';
-import { createInstrument, createNote, createSong } from './factory';
+import { MAX_COMPILED_NOTES, compileArrangement, compilePattern } from './compile';
+import { createInstrument, createNote, createPattern, createSong } from './factory';
 import type { Song } from './types';
 import { SAMPLES } from './samples';
 import { TICKS_PER_BEAT, TICKS_PER_STEP, patternTicks } from './types';
@@ -329,5 +329,83 @@ describe('compilePattern', () => {
 
   test('patrón inexistente lanza un error claro', () => {
     expect(() => compilePattern(createSong(), 'nope')).toThrow(/nope/);
+  });
+});
+
+describe('compileArrangement', () => {
+  /** Pattern A (1 bar, one note) twice, then pattern B (2 bars, one note with its own lead). */
+  function twoClips() {
+    const { song, pattern: a, ids } = setup();
+    a.notes.push(createNote({ trackId: ids[0]!, start: 24, length: 500, pitch: 60 }));
+    const b = createPattern('B', 2);
+    b.notes.push(createNote({ trackId: ids[0]!, start: 0, length: 48, pitch: 64 }));
+    b.overrides[ids[0]!] = createInstrument('Own', 'pulse');
+    song.patterns.push(b);
+    song.arrangement = [
+      { id: 'c1', patternId: a.id, repeat: 2 },
+      { id: 'c2', patternId: b.id, repeat: 1 },
+      { id: 'c3', patternId: a.id, repeat: 1 },
+    ];
+    return { song, a, b, ids };
+  }
+
+  test('clips and repeats in a row: offsets, clamped ends, header ticks and loop', () => {
+    const { song } = twoClips();
+    const out = compileArrangement(song);
+    const parsed = parse(out.words);
+    expect(parsed.header[3]).toBe(0);
+    expect(parsed.header[4]).toBe(384 + 384 + 768 + 384);
+    expect(parsed.header[9]! & 2).toBe(2);
+    expect(compileArrangement(song, { loop: false }).words[9]! & 2).toBe(0);
+    // [track, start, length, pitch]: the note of A is clamped to its own pattern's end.
+    expect(parsed.notes.map((n) => n.slice(0, 4))).toEqual([
+      [0, 24, 360, 60],
+      [0, 408, 360, 60],
+      [0, 768, 48, 64],
+      [0, 1560, 360, 60],
+    ]);
+    expect(out.noteCount).toBe(4);
+    expect(parsed.length).toBe(parsed.expectedLength + 1 + Math.ceil(SAMPLES.bombo!.length / 4));
+  });
+
+  test('one table: the override of a pattern is added once and only its notes use it', () => {
+    const { song } = twoClips();
+    const out = compileArrangement(song, { audition: createInstrument('Try', 'triangle') });
+    const parsed = parse(out.words);
+    // 6 track instruments, B's override (6), the audition (7).
+    expect(parsed.header[6]).toBe(8);
+    expect(parsed.notes.map((n) => n[5])).toEqual([0, 0, 6, 0]);
+    expect(out.trackInstrument[0]).toBe(0);
+    expect(out.auditionIndex).toBe(7);
+  });
+
+  test('missing patterns are skipped; empty or all missing throws', () => {
+    const { song, a } = twoClips();
+    song.arrangement.push({ id: 'x', patternId: 'gone', repeat: 3 });
+    expect(compileArrangement(song).words[4]).toBe(1920);
+    song.arrangement = [];
+    expect(() => compileArrangement(song)).toThrow(/empty arrangement/);
+    song.arrangement = [{ id: 'x', patternId: 'gone', repeat: 1 }];
+    expect(() => compileArrangement(song)).toThrow(/empty arrangement/);
+    song.arrangement = [{ id: 'y', patternId: a.id, repeat: 1 }];
+    expect(compileArrangement(song).words[4]).toBe(384);
+  });
+
+  test('past the engine note cap: arrangement too large', () => {
+    const { song, pattern, ids } = setup();
+    for (let s = 0; s < 16; s++) pattern.notes.push(createNote({ trackId: ids[0]!, start: s * 24, length: 24, pitch: 60 }));
+    const clips = Math.ceil(MAX_COMPILED_NOTES / 16 / 64);
+    song.arrangement = Array.from({ length: clips }, (_, i) => ({ id: `c${i}`, patternId: pattern.id, repeat: 64 }));
+    expect(compileArrangement(song).words[7]).toBe(MAX_COMPILED_NOTES);
+    song.arrangement.push({ id: 'one-more', patternId: pattern.id, repeat: 1 });
+    expect(() => compileArrangement(song)).toThrow(/arrangement too large/);
+  });
+
+  test('a single clip compiles to the same words as its pattern', () => {
+    const { song, a, b } = twoClips();
+    song.arrangement = [{ id: 'c', patternId: b.id, repeat: 1 }];
+    expect(compileArrangement(song).words).toEqual(compilePattern(song, b.id).words);
+    song.arrangement = [{ id: 'c', patternId: a.id, repeat: 1 }];
+    expect(compileArrangement(song).words).toEqual(compilePattern(song, a.id).words);
   });
 });

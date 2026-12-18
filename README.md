@@ -23,7 +23,7 @@ Export seamless WAV loops, ready for Unity, Godot or the web.
 </div>
 
 > [!NOTE]
-> The app ships in **English and Spanish**. It follows the browser or system language by default; switch at any time from **Help → Language**.
+> The app ships in **English and Spanish**. It follows the browser or system language by default; switch at any time from **the menu (top left) → Help → Language**.
 
 ## Why Pulso8
 
@@ -45,15 +45,16 @@ Most chiptune tools either play samples that imitate a console or expose every r
 - Sound packs (`.pulso8pack`): validated on install, persisted, and embedded in songs so they sound the same without the pack. See [the format](docs/paquetes-de-sonidos.md).
 - "Clean" or "TV" output (less bass, like an old television).
 - Undo and redo up to 200 steps, autosave, and `.pulso8` song files.
-- Export as 16-bit WAV (44.1 or 48 kHz, with loop point) or 192 kbps MP3. For a game loop, prefer WAV: MP3 adds a tiny leading silence.
+- Export as 16-bit WAV (44.1 or 48 kHz, with loop point), 192 kbps MP3 or OGG Vorbis, for the selected pattern or the whole song. For a game loop, prefer WAV: MP3 adds a tiny leading silence.
+- Full songs: a timeline of patterns (repeats, reorder, play the whole song) and a mixer with per-track faders and a master volume.
+- A rule-based **music generator** (wand button next to the patterns): pick a mood and a seed, lock the tracks you want to keep; each result is one undo step.
 - Desktop app for macOS with native menu and a save prompt on close.
-- Bilingual interface (English and Spanish), following the system language or chosen from Help → Language.
+- Bilingual interface (English and Spanish), following the system language or chosen from the menu → Help → Language.
 - Accessible: full keyboard support, visible focus, reduced motion, checked with axe.
 
 ### Not yet
 
 - Windows and Linux builds (never opened or listened to there).
-- Full songs: a timeline of patterns, a mixer, OGG export. Exporting saves the selected pattern, not the whole song.
 - Custom samples and a free-form mode.
 - Installers and a hosted web version.
 - Listening tests in a real game engine.
@@ -102,9 +103,9 @@ End-to-end tests cover the full flow (open, play, make a loop, undo, save, reope
 
 ## Feedback & support
 
-The **Help** menu offers three options: star the project on GitHub, send feedback and report an issue. The last two open a prefilled GitHub issue form (labels `feedback` or `bug`, plus `from-app`) that states it comes from the app, with the platform and OS version. Never any song data.
+The **Help** section of the top-left menu offers three options: star the project on GitHub, send feedback and report an issue. The last two open a prefilled GitHub issue form (labels `feedback` or `bug`, plus `from-app`) that states it comes from the app, with the platform and OS version. Never any song data.
 
-A popup points to these options after 5 to 10 minutes of use, at most once a day. Dismiss it for good with "Don't show again"; the options always stay in Help.
+A popup points to these options after 5 to 10 minutes of use, at most once a day. Dismiss it for good with "Don't show again"; the options always stay in the menu.
 
 ## Keyboard shortcuts
 
@@ -128,7 +129,7 @@ Use <kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> elsewhere.
 | `crates/engine/` | The sound engine: chip channels, mixing and filters, instruments, sequencer. No browser or Tauri dependency. |
 | `crates/engine-wasm/` | The engine's WebAssembly exports. |
 | `public/pulso8-worklet.js` | The AudioWorklet that runs the engine in the browser. |
-| `src/audio/` | Player, engine loading, loop rendering, WAV and MP3 encoding, export worker. |
+| `src/audio/` | Player, engine loading, loop rendering, WAV, MP3 and OGG encoding, export worker. |
 | `src/song/` | Song types, undo store, compilation to the engine, presets, scales, files, autosave and sound packs. |
 | `src/platform/` | Files, folders and window close: `web.ts` for the browser, `tauri.ts` for desktop. |
 | `src/ui/` | Top bar, sounds, pattern grid, piano roll, save dialog, shortcuts, theme. |

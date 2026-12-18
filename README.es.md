@@ -23,7 +23,7 @@ Exporta loops WAV sin cortes, listos para Unity, Godot o la web.
 </div>
 
 > [!NOTE]
-> La app viene en **inglés y español**. Sigue por defecto el idioma del navegador o del sistema; puedes cambiarlo cuando quieras desde **Ayuda → Idioma** (Help → Language).
+> La app viene en **inglés y español**. Sigue por defecto el idioma del navegador o del sistema; puedes cambiarlo cuando quieras desde **menú (arriba a la izquierda) → Ayuda → Idioma**.
 
 ## Por qué Pulso8
 
@@ -45,15 +45,16 @@ La mayoría de las herramientas chiptune reproducen samples que imitan una conso
 - Paquetes de sonidos (`.pulso8pack`): se validan al instalar, se guardan y se incrustan en las canciones para que suenen igual sin el paquete. Mira [el formato](docs/paquetes-de-sonidos.md).
 - Salida "limpia" o "TV" (menos graves, como una televisión antigua).
 - Deshacer y rehacer hasta 200 pasos, autoguardado y archivos de canción `.pulso8`.
-- Exporta como WAV de 16 bits (44,1 o 48 kHz, con punto de loop) o MP3 de 192 kbps. Para un loop de juego, prefiere WAV: el MP3 agrega un pequeño silencio al inicio.
+- Exporta como WAV de 16 bits (44,1 o 48 kHz, con punto de loop), MP3 de 192 kbps u OGG Vorbis, del patrón seleccionado o de la canción entera. Para un loop de juego, prefiere WAV: el MP3 agrega un pequeño silencio al inicio.
+- Canciones completas: línea de tiempo de patrones (repeticiones, reordenar, reproducir la canción entera) y mezclador con faders por pista y volumen general.
+- Un **generador de música** por reglas (botón de varita junto a los patrones): elige un ánimo y una semilla, y bloquea las pistas que quieras conservar; cada resultado es un paso de deshacer.
 - App de escritorio para macOS con menú nativo y aviso para guardar al cerrar.
-- Interfaz bilingüe (inglés y español), según el idioma del sistema o elegida desde Ayuda → Idioma.
+- Interfaz bilingüe (inglés y español), según el idioma del sistema o elegida desde el menú → Ayuda → Idioma.
 - Accesible: soporte completo de teclado, foco visible, movimiento reducido, verificado con axe.
 
 ### Aún no
 
 - Versiones para Windows y Linux (nunca se han abierto ni escuchado allí).
-- Canciones completas: línea de tiempo de patrones, mezclador, exportación OGG. Al exportar se guarda el patrón seleccionado, no la canción entera.
 - Samples propios y un modo libre.
 - Instaladores y una versión web alojada.
 - Pruebas de escucha en un motor de juegos real.
@@ -102,9 +103,9 @@ Las pruebas end-to-end cubren el flujo completo (abrir, reproducir, hacer un loo
 
 ## Comentarios y soporte
 
-El menú **Ayuda** ofrece tres opciones: dar una estrella al proyecto en GitHub, enviar comentarios y reportar un problema. Las dos últimas abren un formulario de issue de GitHub prellenado (etiquetas `feedback` o `bug`, más `from-app`) que indica que viene de la app, con la plataforma y la versión del sistema operativo. Nunca incluye datos de tus canciones.
+La sección **Ayuda** del menú de arriba a la izquierda ofrece tres opciones: dar una estrella al proyecto en GitHub, enviar comentarios y reportar un problema. Las dos últimas abren un formulario de issue de GitHub prellenado (etiquetas `feedback` o `bug`, más `from-app`) que indica que viene de la app, con la plataforma y la versión del sistema operativo. Nunca incluye datos de tus canciones.
 
-Un popup apunta a estas opciones tras 5 a 10 minutos de uso, como máximo una vez al día. Puedes descartarlo para siempre con "No volver a mostrar"; las opciones siempre siguen disponibles en Ayuda.
+Un popup apunta a estas opciones tras 5 a 10 minutos de uso, como máximo una vez al día. Puedes descartarlo para siempre con "No volver a mostrar"; las opciones siempre siguen disponibles en el menú.
 
 ## Atajos de teclado
 
@@ -128,7 +129,7 @@ Usa <kbd>Cmd</kbd> en macOS y <kbd>Ctrl</kbd> en el resto.
 | `crates/engine/` | El motor de sonido: canales del chip, mezcla y filtros, instrumentos, secuenciador. Sin dependencia del navegador ni de Tauri. |
 | `crates/engine-wasm/` | Las exportaciones WebAssembly del motor. |
 | `public/pulso8-worklet.js` | El AudioWorklet que ejecuta el motor en el navegador. |
-| `src/audio/` | Reproductor, carga del motor, renderizado de loops, codificación WAV y MP3, worker de exportación. |
+| `src/audio/` | Reproductor, carga del motor, renderizado de loops, codificación WAV, MP3 y OGG, worker de exportación. |
 | `src/song/` | Tipos de canción, store de deshacer, compilación hacia el motor, presets, escalas, archivos, autoguardado y paquetes de sonidos. |
 | `src/platform/` | Archivos, carpetas y cierre de ventana: `web.ts` para el navegador, `tauri.ts` para escritorio. |
 | `src/ui/` | Barra superior, sonidos, cuadrícula de patrones, piano roll, diálogo de guardado, atajos, tema. |

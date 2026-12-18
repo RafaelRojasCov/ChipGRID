@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
-import { createNote, createSong } from '../song/factory';
+import { createNote, createPattern, createSong } from '../song/factory';
 import { demoSong } from '../song/demo';
-import { type ExportRequest, type WorkerLike, prepareExport, startExport } from './exportClient';
+import { type ExportRequest, type WorkerLike, exportRequest, prepareExport, startExport } from './exportClient';
 import type { ExportMessage } from './exportRun';
 
 describe('prepareExport', () => {
@@ -58,6 +58,42 @@ describe('prepareExport', () => {
     const song = demoSong();
     song.patterns[0]!.notes = [];
     expect(prepareExport(song, song.patterns[0]!.id)).toEqual({ error: 'nothing-to-export' });
+  });
+});
+
+describe('prepareExport, scope song', () => {
+  function arranged() {
+    const song = demoSong();
+    const extra = createPattern('Extra', 2);
+    song.patterns.push(extra);
+    song.arrangement = [
+      { id: 'a', patternId: song.patterns[0]!.id, repeat: 2 },
+      { id: 'b', patternId: extra.id, repeat: 1 },
+    ];
+    song.masterVolume = 70;
+    return song;
+  }
+
+  test('the whole arrangement: song ticks, bars, title, scope and master volume reach the request', () => {
+    const song = arranged();
+    const plan = prepareExport(song, song.patterns[0]!.id, 'song');
+    if ('error' in plan) throw new Error('debía poder exportarse');
+    expect(plan.loopTicks).toBe(2 * 4 * 4 * 96 + 2 * 4 * 96);
+    expect(plan.bars).toBe(10);
+    expect(plan.patternName).toBe(song.title);
+    expect(plan.words[9]! & 2).toBe(2);
+    const request = exportRequest(plan, { format: 'wav', wasm: new ArrayBuffer(4), sampleRate: 44100 });
+    expect(request).toMatchObject({ scope: 'song', masterVolume: 70, loopTicks: plan.loopTicks, bpm: 140 });
+  });
+
+  test('empty arrangement, only missing patterns or nothing audible: nothing-to-export', () => {
+    const song = arranged();
+    song.arrangement = [];
+    expect(prepareExport(song, song.patterns[0]!.id, 'song')).toEqual({ error: 'nothing-to-export' });
+    song.arrangement = [{ id: 'x', patternId: 'gone', repeat: 1 }];
+    expect(prepareExport(song, song.patterns[0]!.id, 'song')).toEqual({ error: 'nothing-to-export' });
+    song.arrangement = [{ id: 'b', patternId: song.patterns[1]!.id, repeat: 4 }];
+    expect(prepareExport(song, song.patterns[0]!.id, 'song')).toEqual({ error: 'nothing-to-export' });
   });
 });
 

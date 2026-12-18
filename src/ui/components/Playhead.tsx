@@ -2,6 +2,7 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useS
 import { playback } from '../../audio/playback';
 import { strings } from '../../i18n';
 import { useStudio } from '../../song/store';
+import { transportTick, viewTick } from '../songPosition';
 import { barTicks, createScrubber, DEFAULT_GRID, describeTick, keyToTick, pixelToTick, scrub } from '../scrub';
 
 interface PlayheadProps {
@@ -24,20 +25,21 @@ interface Head {
  */
 function useHead(paint: (head: Head) => void, deps: readonly unknown[]): void {
   useEffect(() => {
-    let last = { tick: 0, playing: false, paused: false };
+    let last = { tick: 0 as number | null, playing: false, paused: false };
     const show = () => {
       const dragged = scrub.getState().tick;
       if (dragged !== null) paint({ tick: dragged, shown: true, playing: last.playing, dragging: true });
-      else paint({ tick: last.tick, shown: last.playing || last.paused, playing: last.playing, dragging: false });
+      // In song mode the head only shows while the selected pattern is the one playing.
+      else paint({ tick: last.tick ?? 0, shown: last.tick !== null && (last.playing || last.paused), playing: last.playing, dragging: false });
     };
     const offFrame = playback.onFrame(({ tick, playing, paused }) => {
-      last = { tick, playing, paused };
+      last = { tick: viewTick(tick), playing, paused };
       show();
     });
     // Un salto se ve en el acto, sin esperar al siguiente cuadro del motor.
     const offSeek = playback.onSeek((tick) => {
       const { playing, paused } = playback.store.getState();
-      last = { tick, playing, paused };
+      last = { tick: viewTick(tick), playing, paused };
       show();
     });
     const offScrub = scrub.subscribe(show);
@@ -105,7 +107,14 @@ export function PlayheadHandle({ pixelsPerTick, offset, ticks, grid = DEFAULT_GR
   const bubble = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const scrubber = useMemo(
-    () => createScrubber({ seek: (tick) => playback.seek(tick), status: () => playback.position().status }),
+    () =>
+      createScrubber({
+        seek: (tick) => {
+          const to = transportTick(tick, playback.position().tick);
+          if (to !== null) playback.seek(to);
+        },
+        status: () => playback.position().status,
+      }),
     [],
   );
   const spokenAt = useRef(0);
@@ -166,7 +175,7 @@ export function PlayheadHandle({ pixelsPerTick, offset, ticks, grid = DEFAULT_GR
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.metaKey || event.ctrlKey) return;
     const to = keyToTick(event.key, {
-      tick: playback.position().tick,
+      tick: viewTick(playback.position().tick) ?? 0,
       grid,
       bar: barTicks(beatsPerBar),
       max: ticks,
@@ -177,7 +186,8 @@ export function PlayheadHandle({ pixelsPerTick, offset, ticks, grid = DEFAULT_GR
     // Solo con el asa enfocada: ni la cuadrícula ni el piano roll ven estas teclas.
     event.preventDefault();
     event.stopPropagation();
-    playback.seek(to);
+    const target = transportTick(to, playback.position().tick);
+    if (target !== null) playback.seek(target);
   };
 
   return (

@@ -1497,8 +1497,8 @@ fn bad_magic_version_or_truncated_is_error_and_keeps_old_song() {
         (with(4, 0), SongError::BadValue),
         (with(5, 17), SongError::TooLarge),
         (with(5, -1), SongError::BadValue),
-        (with(6, 129), SongError::TooLarge),
-        (with(7, 8_193), SongError::TooLarge),
+        (with(6, 257), SongError::TooLarge),
+        (with(7, 65_537), SongError::TooLarge),
         (with(7, i32::MIN), SongError::BadValue),
         (with(8, 17), SongError::TooLarge),
         (with(16, 4), SongError::BadValue), // tipo de pista

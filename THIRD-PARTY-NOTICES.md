@@ -15,6 +15,8 @@ Pulso8 se distribuye con la licencia GNU AGPL v3 o posterior (`AGPL-3.0-or-later
 | idb-keyval | Apache-2.0 |
 | `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-fs` | Apache-2.0 OR MIT |
 | `@breezystack/lamejs` (codificador MP3, port de LAME; se carga aparte, solo al exportar en MP3) | LGPL-3.0 |
+| `wasm-media-encoders` (codificador Ogg Vorbis en WebAssembly, https://github.com/arseneyr/wasm-media-encoders; se carga aparte, solo al exportar en OGG) | MIT |
+| libvorbis y libogg (compiladas dentro del WASM de `wasm-media-encoders`; https://xiph.org/vorbis/ y https://xiph.org/ogg/) | BSD-3-Clause |
 
 ## Tipografía
 

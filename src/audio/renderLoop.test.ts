@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { compilePattern } from '../song/compile';
+import { compileArrangement, compilePattern } from '../song/compile';
 import { demoSong } from '../song/demo';
-import { createNote, createSong } from '../song/factory';
+import { createNote, createPattern, createSong } from '../song/factory';
 import { type Song, patternTicks } from '../song/types';
-import { renderLoop } from './renderLoop';
+import { renderLoop, renderSong } from './renderLoop';
 import { createEngine } from './wasm';
 
 const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
@@ -134,5 +134,28 @@ describe('progreso', () => {
     const { words, ticks, out } = await render(song, 44100);
     const again = renderLoop(await createEngine(44100, wasm), words, ticks, song.bpm, 44100, () => {});
     expect(again.left).toEqual(out.left);
+  });
+});
+
+describe('renderSong', () => {
+  test('lasts one pass of the whole arrangement, and a one-clip song renders like its pattern', async () => {
+    const song = barWith(0, 72, 96, 137);
+    const two = createPattern('B', 2);
+    two.notes.push(createNote({ trackId: song.tracks[1]!.id, start: 0, length: 96, pitch: 48 }));
+    song.patterns.push(two);
+    song.arrangement = [
+      { id: 'a', patternId: song.patterns[0]!.id, repeat: 3 },
+      { id: 'b', patternId: two.id, repeat: 1 },
+    ];
+    const { words } = compileArrangement(song);
+    const ticks = 3 * 384 + 768;
+    const out = renderSong(await createEngine(44100, wasm), words, ticks, song.bpm, 44100);
+    expect(out.left.length).toBe(lapLength(ticks, 137, 44100));
+    expect(out.right.length).toBe(out.left.length);
+    expect(peak(out.left)).toBeGreaterThan(0.01);
+
+    song.arrangement = [{ id: 'a', patternId: song.patterns[0]!.id, repeat: 1 }];
+    const single = renderSong(await createEngine(44100, wasm), compileArrangement(song).words, 384, song.bpm, 44100);
+    expect(single.left).toEqual((await render(song, 44100)).out.left);
   });
 });

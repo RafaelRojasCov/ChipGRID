@@ -6,14 +6,18 @@ import { BottomPanel } from './BottomPanel';
 import { CreatorDialog } from './creator/CreatorDialog';
 import { Notice } from './components/Notice';
 import { fileUi, useFileUi } from './fileUi';
+import { useFollowSongPattern } from './follow';
 import { keyOff, keyOn } from './notePreview';
 import { session } from './appSession';
+import { Mixer } from './mixer/Mixer';
+import { MixerToggle } from './mixer/MixerToggle';
 import { PatternBar } from './pattern/PatternBar';
 import { PatternView } from './pattern/PatternView';
 import { PIANO_ROLL_ID, PianoRoll } from './piano/PianoRoll';
 import { RollTools } from './piano/RollTools';
 import { SaveWindow } from './save/SaveWindow';
 import { SoundLibrary } from './SoundLibrary';
+import { Timeline } from './timeline/Timeline';
 import { TopBar } from './TopBar';
 import { UnsavedDialog } from './UnsavedDialog';
 import { useShortcuts } from './useShortcuts';
@@ -59,7 +63,9 @@ function PlaybackError() {
 export function App() {
   const locale = useLocale();
   const [panelOpen, setPanelOpen] = useState(true);
+  const [mixerOpen, setMixerOpen] = useState(false);
   useAudioOnFirstGesture();
+  useFollowSongPattern();
   useShortcuts({
     toggle: playback.toggle,
     stop: playback.stop,
@@ -78,6 +84,7 @@ export function App() {
 
   const openRoll = () => {
     setPanelOpen(true);
+    setMixerOpen(false);
     // Plegado no admite el foco: se espera a que se despliegue.
     requestAnimationFrame(() => document.getElementById(PIANO_ROLL_ID)?.focus({ preventScroll: true }));
   };
@@ -90,10 +97,23 @@ export function App() {
       <div className="flex min-h-0 flex-col">
         <main aria-label={strings.patterns.area} className="flex min-h-0 flex-1 flex-col">
           <PatternBar />
+          <Timeline />
           <PatternView onOpenRoll={openRoll} />
         </main>
-        <BottomPanel open={panelOpen} onOpenChange={setPanelOpen} tools={<RollTools />}>
-          <PianoRoll />
+        <BottomPanel open={panelOpen} onOpenChange={setPanelOpen} tools={
+            <>
+              {!mixerOpen && <RollTools />}
+              <MixerToggle
+                open={mixerOpen}
+                onToggle={() => {
+                  setMixerOpen(!mixerOpen);
+                  setPanelOpen(true);
+                }}
+              />
+            </>
+          }
+        >
+          {mixerOpen ? <Mixer /> : <PianoRoll />}
         </BottomPanel>
       </div>
       <PlaybackError />

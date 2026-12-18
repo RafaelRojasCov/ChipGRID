@@ -33,10 +33,10 @@ describe('parseSong', () => {
     expect(parseSong(serializeSong(song))).toEqual({ ok: true, song });
   });
 
-  test('JSON roto → damaged; version 4 → newer', () => {
+  test('JSON roto → damaged; version 5 → newer', () => {
     expect(parseSong('{"format":')).toEqual(DAMAGED);
     expect(parseSong('')).toEqual(DAMAGED);
-    expect(parseSong(broken((s) => (s.version = 4 as never)))).toEqual({ ok: false, reason: 'newer' });
+    expect(parseSong(broken((s) => (s.version = 5 as never)))).toEqual({ ok: false, reason: 'newer' });
     expect(parseSong(broken((s) => (s.version = 7.5 as never)))).toEqual({ ok: false, reason: 'newer' });
     expect(parseSong(broken((s) => (s.version = '2' as never)))).toEqual(DAMAGED);
     expect(parseSong(broken((s) => (s.version = 1.5 as never)))).toEqual(DAMAGED);
@@ -89,6 +89,14 @@ describe('parseSong', () => {
     ['override de otro tipo', (s) => (s.patterns[0]!.overrides[s.tracks[0]!.id]!.kind = 'noise')],
     ['escala desconocida', (s) => (s.scale.kind = 'lidia' as never)],
     ['salida desconocida', (s) => (s.output = 'hifi' as never)],
+    ['clip de un patrón que no existe', (s) => void s.arrangement.push({ id: 'c', patternId: 'zzz', repeat: 1 })],
+    ['clip con repetición 0', (s) => void s.arrangement.push({ id: 'c', patternId: s.patterns[0]!.id, repeat: 0 })],
+    ['clip con repetición 65', (s) => void s.arrangement.push({ id: 'c', patternId: s.patterns[0]!.id, repeat: 65 })],
+    ['clip con repetición fraccionaria', (s) => void s.arrangement.push({ id: 'c', patternId: s.patterns[0]!.id, repeat: 1.5 })],
+    ['ids de clip repetidos', (s) => void s.arrangement.push(...[0, 1].map(() => ({ id: 'c', patternId: s.patterns[0]!.id, repeat: 1 })))],
+    ['257 clips', (s) => (s.arrangement = Array.from({ length: 257 }, (_, i) => ({ id: `c${i}`, patternId: s.patterns[0]!.id, repeat: 1 })))],
+    ['volumen general 101 %', (s) => (s.masterVolume = 101)],
+    ['volumen general fraccionario', (s) => (s.masterVolume = 50.5)],
   ];
   test.each(cases)('%s → damaged', (_name, change) => {
     expect(parseSong(broken(change))).toEqual(DAMAGED);
@@ -98,7 +106,7 @@ describe('parseSong', () => {
     const song = sample();
     song.tracks.forEach((track, i) => (track.volume = [100, 0, 37, 80, 5][i]!));
     const text = serializeSong(song);
-    expect(JSON.parse(text)).toMatchObject({ version: 3 });
+    expect(JSON.parse(text)).toMatchObject({ version: 4 });
     expect(parseSong(text)).toEqual({ ok: true, song });
   });
 
@@ -114,7 +122,7 @@ describe('parseSong', () => {
 
     test('se abren con el volumen al 100 %, que suena igual que antes', () => {
       const result = parseSong(v1([15, 15, 15, 15, 15]));
-      expect(result.ok && result.song.version).toBe(3);
+      expect(result.ok && result.song.version).toBe(4);
       expect(result.ok && result.song.tracks.map((t) => t.volume)).toEqual([100, 100, 100, 100, 100]);
       // Lo demás no cambia.
       expect(result).toEqual({ ok: true, song: base });
@@ -143,6 +151,8 @@ describe('parseSong', () => {
 
   const rawCases: [string, (raw: Record<string, unknown>) => void][] = [
     ['versión 3 sin samples', (raw) => delete raw.samples],
+    ['versión 4 sin línea de tiempo', (raw) => delete raw.arrangement],
+    ['versión 4 sin volumen general', (raw) => delete raw.masterVolume],
     ['samples que no son un objeto', (raw) => (raw.samples = [])],
     ['sample que no es texto', (raw) => (raw.samples = { x: 3 })],
     ['sample que no es base64', (raw) => (raw.samples = { x: 'no es base64!' })],
@@ -156,7 +166,7 @@ describe('parseSong', () => {
     expect(parseSong(JSON.stringify(raw))).toEqual(DAMAGED);
   });
 
-  test.each([1, 2])('una canción de la versión %i se abre como versión 3, sin samples propios', (version) => {
+  test.each([1, 2])('una canción de la versión %i se abre como versión 4, sin samples propios', (version) => {
     const song = sample();
     const old = JSON.parse(serializeSong(song)) as { version: number; samples?: unknown; tracks: { volume: number }[] };
     old.version = version;
@@ -169,13 +179,38 @@ describe('parseSong', () => {
     expect(parseSong(JSON.stringify(old))).toEqual({ ok: true, song });
   });
 
+  test('la versión 4 guarda la línea de tiempo y el volumen general', () => {
+    const song = sample();
+    const id = song.patterns[0]!.id;
+    song.arrangement = [
+      { id: 'c1', patternId: id, repeat: 1 },
+      { id: 'c2', patternId: id, repeat: 64 },
+    ];
+    song.masterVolume = 0;
+    const text = serializeSong(song);
+    expect(JSON.parse(text)).toMatchObject({ version: 4, masterVolume: 0, arrangement: song.arrangement });
+    expect(parseSong(text)).toEqual({ ok: true, song });
+  });
+
+  test('una canción de la versión 3 se abre sin línea de tiempo y con el volumen general al 100 %', () => {
+    const song = sample();
+    const old = JSON.parse(serializeSong(song)) as Record<string, unknown>;
+    old.version = 3;
+    // Lo que traiga de más se ignora: en la versión 3 no existía.
+    old.arrangement = 'basura';
+    old.masterVolume = 999;
+    expect(parseSong(JSON.stringify(old))).toEqual({ ok: true, song });
+    expect(song.arrangement).toEqual([]);
+    expect(song.masterVolume).toBe(100);
+  });
+
   test('guarda los samples que usa la canción, y solo esos', () => {
     const song = sample();
     const dpcm = song.tracks[4]!.kit![0]!;
     dpcm.instrument.sampleId = 'pack:p/golpe#1';
     song.samples = { 'pack:p/golpe#1': PACK_SAMPLE, 'pack:p/viejo#2': PACK_SAMPLE };
     const text = serializeSong(song);
-    expect(JSON.parse(text).version).toBe(3);
+    expect(JSON.parse(text).version).toBe(4);
     expect(JSON.parse(text).samples).toEqual({ 'pack:p/golpe#1': PACK_SAMPLE });
     const parsed = parseSong(text);
     expect(parsed.ok && parsed.song.samples).toEqual({ 'pack:p/golpe#1': PACK_SAMPLE });

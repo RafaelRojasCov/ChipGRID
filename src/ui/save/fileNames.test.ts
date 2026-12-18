@@ -22,7 +22,7 @@ test('cambia una extensión conocida por la del formato', () => {
 
 test('deja las desconocidas como parte del nombre', () => {
   expect(finalFileName('v1.2', 'wav')).toBe('v1.2.wav');
-  expect(finalFileName('Aventura.ogg', 'mp3')).toBe('Aventura.ogg.mp3');
+  expect(finalFileName('Aventura.flac', 'mp3')).toBe('Aventura.flac.mp3');
 });
 
 test('limpia como safeFileName', () => {

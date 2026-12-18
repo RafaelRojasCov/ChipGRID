@@ -1,26 +1,66 @@
 import { strings } from '../i18n';
-import { compilePattern } from '../song/compile';
+import { type Compiled, compileArrangement, compilePattern } from '../song/compile';
 import type { Song } from '../song/types';
 import { patternTicks } from '../song/types';
-import type { ExportMessage, ExportRequest } from './exportRun';
+import type { ExportFormat, ExportMessage, ExportRequest } from './exportRun';
 import { assetUrl } from './wasm';
 
-export type { ExportMessage, ExportRequest };
+export type { ExportFormat, ExportMessage, ExportRequest };
+
+export type ExportScope = 'pattern' | 'song';
 
 export interface ExportPlan {
   words: Int32Array;
+  /** Ticks of one pass: the pattern's, or the whole arrangement's for scope `song`. */
   loopTicks: number;
   bpm: number;
+  /** Bars of one pass (for scope `song`, of the whole arrangement, repeats included). */
   bars: number;
+  /** The pattern's name; for scope `song`, the song title. */
   patternName: string;
+  /** Optional so plans built before scopes existed still type-check; `prepareExport` always sets them. */
+  scope?: ExportScope;
+  /** `Song.masterVolume`, applied by the worker to the rendered mix. */
+  masterVolume?: number;
 }
 
+export type ExportPlanError = { error: 'nothing-to-export' } | { error: 'too-large' };
+
 /**
- * Lo que se exporta es el patrón elegido, compilado como al reproducirlo en bucle y sin escucha:
- * los silencios, el solo y la salida (Limpio o Televisor) cuentan igual. Si no sonaría ninguna nota,
- * no hay nada que exportar.
+ * Lo que se exporta es el patrón elegido (scope `pattern`) o la canción entera según su línea de
+ * tiempo (scope `song`), compilado como al reproducirlo en bucle y sin escucha: los silencios, el
+ * solo y la salida (Limpio o Televisor) cuentan igual. Si no sonaría ninguna nota, no hay nada que
+ * exportar. A song past the engine's capacity gives `too-large`.
  */
-export function prepareExport(song: Song, patternId: string): ExportPlan | { error: 'nothing-to-export' } {
+export function prepareExport(
+  song: Song,
+  patternId: string,
+  scope: ExportScope = 'pattern',
+): ExportPlan | ExportPlanError {
+  const masterVolume = song.masterVolume ?? 100;
+  if (scope === 'song') {
+    const patterns = new Map(song.patterns.map((p) => [p.id, p]));
+    const clips = song.arrangement.filter((clip) => patterns.has(clip.patternId));
+    if (clips.length === 0) return { error: 'nothing-to-export' };
+    let compiled: Compiled;
+    try {
+      compiled = compileArrangement(song, { loop: true });
+    } catch (error) {
+      if (error instanceof Error && error.message === 'arrangement too large') return { error: 'too-large' };
+      throw error;
+    }
+    if (compiled.noteCount === 0) return { error: 'nothing-to-export' };
+    const bars = clips.reduce((sum, clip) => sum + patterns.get(clip.patternId)!.bars * Math.max(1, Math.floor(clip.repeat) || 1), 0);
+    return {
+      words: compiled.words,
+      loopTicks: compiled.words[4]!,
+      bpm: song.bpm,
+      bars,
+      patternName: song.title,
+      scope,
+      masterVolume,
+    };
+  }
   const pattern = song.patterns.find((p) => p.id === patternId);
   if (!pattern) return { error: 'nothing-to-export' };
   const compiled = compilePattern(song, patternId, { loop: true });
@@ -31,6 +71,23 @@ export function prepareExport(song: Song, patternId: string): ExportPlan | { err
     bpm: song.bpm,
     bars: pattern.bars,
     patternName: pattern.name,
+    scope,
+    masterVolume,
+  };
+}
+
+/** The worker request for a plan: callers only add what the save target decides. */
+export function exportRequest(
+  plan: ExportPlan,
+  target: { format: ExportFormat; wasm: ArrayBuffer; sampleRate: number },
+): ExportRequest {
+  return {
+    ...target,
+    words: plan.words,
+    loopTicks: plan.loopTicks,
+    bpm: plan.bpm,
+    scope: plan.scope ?? 'pattern',
+    masterVolume: plan.masterVolume ?? 100,
   };
 }
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { compilePattern } from '../song/compile';
 import { createNote, createSong } from '../song/factory';
-import { type ExportMessage, type ExportRequest, runExport } from './exportRun';
+import { type ExportMessage, type ExportRequest, applyMasterGain, runExport } from './exportRun';
 import { renderLoop } from './renderLoop';
 import { encodeWav } from './wav';
 import { createEngine } from './wasm';
@@ -57,6 +57,11 @@ describe('runExport (lo que hace el Web Worker)', () => {
     expect(bytes[1]! & 0xe0).toBe(0xe0);
   });
 
+  test('format ogg entrega un Ogg Vorbis', async () => {
+    const message = (await run({ ...request(), format: 'ogg' })).at(-1)!.message as Extract<ExportMessage, { type: 'done' }>;
+    expect(String.fromCharCode(...new Uint8Array(message.bytes, 0, 4))).toBe('OggS');
+  });
+
   test('format wav sigue entregando el WAV de siempre', async () => {
     const message = (await run({ ...request(), format: 'wav' })).at(-1)!.message as Extract<ExportMessage, { type: 'done' }>;
     const bytes = new Uint8Array(message.bytes);
@@ -76,5 +81,23 @@ describe('runExport (lo que hace el Web Worker)', () => {
     const posted = await run({ ...request(), wasm: new Uint8Array([1, 2, 3]).buffer });
     expect(posted).toHaveLength(1);
     expect(posted[0]!.message.type).toBe('error');
+  });
+});
+
+describe('master volume', () => {
+  test('applyMasterGain scales both channels; 100 leaves them untouched', () => {
+    const audio = { left: Float32Array.from([1, -0.5]), right: Float32Array.from([0.25, 0]) };
+    expect(applyMasterGain(audio, 100).left).toEqual(Float32Array.from([1, -0.5]));
+    applyMasterGain(audio, 50);
+    expect(Array.from(audio.left)).toEqual([0.5, -0.25]);
+    expect(Array.from(audio.right)).toEqual([0.125, 0]);
+    applyMasterGain(audio, -3);
+    expect(Array.from(audio.left)).toEqual([0, -0]);
+  });
+
+  test('runExport applies it before encoding: at 0 % the WAV is silent', async () => {
+    const message = (await run({ ...request(), masterVolume: 0 })).at(-1)!.message as Extract<ExportMessage, { type: 'done' }>;
+    const pcm = new Int16Array(message.bytes.slice(44, 44 + 4 * 1000));
+    expect(pcm.every((v) => v === 0)).toBe(true);
   });
 });

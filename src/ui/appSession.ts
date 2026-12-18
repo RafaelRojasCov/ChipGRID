@@ -36,7 +36,7 @@ export const files: FilePort = {
 export const askSave: AskSave = async (request) => {
   await host();
   const target = await saveUi.ask(request);
-  if (target?.format === 'wav' || target?.format === 'mp3') void lastFolders.setLastAudio(target.format);
+  if (target?.format === 'wav' || target?.format === 'mp3' || target?.format === 'ogg') void lastFolders.setLastAudio(target.format);
   return target;
 };
 

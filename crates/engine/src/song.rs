@@ -4,13 +4,14 @@ use crate::dpcm::SAMPLE_CAPACITY;
 use crate::macros::{MAX_STEPS, Sequence};
 use std::ops::Range;
 
-/// Palabras máximas de una canción compilada.
-pub const MAX_WORDS: usize = 90_000;
 pub const MAX_TRACKS: usize = 16;
 pub const TICKS_PER_BEAT: f64 = 96.0;
 
-const MAX_INSTRUMENTS: usize = 128;
-const MAX_NOTES: usize = 8192;
+/// A whole arrangement (every clip of the timeline) is one song: room for one instrument per
+/// pattern override in use, and notes enough for long, dense songs (256 bars of 16 tracks in sixteenths = 65 536).
+/// Mirrored by `MAX_COMPILED_INSTRUMENTS` / `MAX_COMPILED_NOTES` in src/song/compile.ts.
+const MAX_INSTRUMENTS: usize = 256;
+const MAX_NOTES: usize = 65_536;
 const MAX_SAMPLES: usize = 16;
 
 const MAGIC: i32 = 0x50554C38;
@@ -23,6 +24,13 @@ const SEQUENCE_WORDS: usize = 3 + MAX_STEPS;
 const NOTE_WORDS: usize = 6;
 const OPTION_TV: i32 = 1;
 const OPTION_LOOP: i32 = 2;
+
+/// Palabras máximas de una canción compilada: la más grande que admite el formato.
+pub const MAX_WORDS: usize = HEADER_WORDS
+    + MAX_TRACKS * TRACK_WORDS
+    + MAX_INSTRUMENTS * INSTRUMENT_WORDS
+    + MAX_NOTES * NOTE_WORDS
+    + MAX_SAMPLES * (1 + SAMPLE_CAPACITY.div_ceil(4));
 
 /// Canales del chip, en el orden del mezclador.
 pub const SLOTS: usize = 5;

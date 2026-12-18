@@ -6,6 +6,7 @@ export const FILE_EXTENSION = 'pulso8';
 export const PACK_EXTENSION = 'pulso8pack';
 export const WAV_EXTENSION = 'wav';
 export const MP3_EXTENSION = 'mp3';
+export const OGG_EXTENSION = 'ogg';
 
 /** Los archivos de texto que se abren: canciones y paquetes de sonidos. */
 export type TextKind = 'song' | 'pack';
@@ -23,6 +24,7 @@ export function hasExtension(name: string, extension: string): boolean {
 export const BINARY_TYPES: Record<string, { mime: string }> = {
   [WAV_EXTENSION]: { mime: 'audio/wav' },
   [MP3_EXTENSION]: { mime: 'audio/mpeg' },
+  [OGG_EXTENSION]: { mime: 'audio/ogg' },
 };
 
 /** Los archivos binarios que se abren: audio para hacer un sample. */
@@ -121,7 +123,7 @@ export function songFileName(title: string): string {
   return safeFileName(title, FILE_EXTENSION);
 }
 
-/** «título - patrón.wav» (o «.mp3») */
-export function exportFileName(title: string, pattern: string, format: 'wav' | 'mp3' = 'wav'): string {
-  return safeFileName(`${title} - ${pattern}`, format === 'mp3' ? MP3_EXTENSION : WAV_EXTENSION);
+/** «título - patrón.wav» (o «.mp3» / «.ogg») */
+export function exportFileName(title: string, pattern: string, format: 'wav' | 'mp3' | 'ogg' = 'wav'): string {
+  return safeFileName(`${title} - ${pattern}`, format === 'mp3' ? MP3_EXTENSION : format === 'ogg' ? OGG_EXTENSION : WAV_EXTENSION);
 }

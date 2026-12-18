@@ -1,11 +1,12 @@
 /** Lo que comparten la ventana de guardado y quien la abre (la sesión, Exportar, los paquetes). */
 
-export type SaveFormat = 'song' | 'wav' | 'mp3' | 'pack';
+export type SaveFormat = 'song' | 'wav' | 'mp3' | 'ogg' | 'pack';
+export type SaveScope = 'pattern' | 'song';
 export type SampleRate = 44100 | 48000;
 
-export const SAVE_EXTENSIONS: Record<SaveFormat, string> = { song: 'pulso8', wav: 'wav', mp3: 'mp3', pack: 'pulso8pack' };
+export const SAVE_EXTENSIONS: Record<SaveFormat, string> = { song: 'pulso8', wav: 'wav', mp3: 'mp3', ogg: 'ogg', pack: 'pulso8pack' };
 
-/** Para recordar la última carpeta: canción y paquete aparte, WAV y MP3 juntos. */
+/** Para recordar la última carpeta: canción y paquete aparte, WAV, MP3 y OGG juntos. */
 export type FolderMemory = 'song' | 'audio' | 'pack';
 
 /** Dónde y cómo se guarda lo que se eligió en la ventana. */
@@ -17,6 +18,8 @@ export interface SaveTarget {
   path: string | null;
   /** Solo cuenta en WAV y MP3. */
   sampleRate: SampleRate;
+  /** Solo cuenta en audio: el patrón elegido o la canción entera. Por omisión, el patrón. */
+  scope?: SaveScope;
 }
 
 export interface SaveRequest {
@@ -26,6 +29,14 @@ export interface SaveRequest {
   names: Partial<Record<SaveFormat, string>>;
   /** El patrón no suena: WAV y MP3 no se pueden guardar. */
   audioDisabled: boolean;
+  /** El selector «Patrón | Canción entera» del audio; sin esto no se ofrece. */
+  scope?: {
+    initial: SaveScope;
+    /** Sin clips en la línea de tiempo no hay canción entera que exportar. */
+    songAvailable: boolean;
+    /** Nombre propuesto, sin extensión, para la canción entera. */
+    songName: string;
+  };
   /**
    * Escribe el archivo. Avisa del progreso (0–1) si tarda. Rechaza con un mensaje en español si
    * falla; con la señal abortada deja de trabajar y no escribe.

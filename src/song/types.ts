@@ -68,10 +68,22 @@ export interface Pattern {
   overrides: Record<string, Instrument>;
 }
 
+/** One slot of the song timeline: a pattern played `repeat` times in a row. */
+export interface Clip {
+  id: string;
+  patternId: string;
+  /** Whole number, 1..MAX_CLIP_REPEAT. */
+  repeat: number;
+}
+
+export const MAX_CLIP_REPEAT = 64;
+export const MAX_CLIPS = 256;
+export const DEFAULT_MASTER_VOLUME = 100;
+
 export interface Song {
   format: 'pulso8';
-  /** 2: volumen de pista en % (en la 1 iba de 0 a 15). 3: la canción guarda sus samples propios. */
-  version: 3;
+  /** 2: volumen de pista en % (en la 1 iba de 0 a 15). 3: la canción guarda sus samples propios. 4: línea de tiempo y volumen general. */
+  version: 4;
   title: string;
   bpm: number;
   beatsPerBar: 3 | 4;
@@ -85,6 +97,13 @@ export interface Song {
    * se busca primero aquí y luego en los incorporados (`SAMPLES`).
    */
   samples: Record<string, string>;
+  /**
+   * The song timeline: patterns in play order. Empty means the song has no arrangement yet and only
+   * single patterns can be played or exported.
+   */
+  arrangement: Clip[];
+  /** Overall volume after the mix, 0..100 %. 100 leaves the chip mix untouched. */
+  masterVolume: number;
 }
 
 export const TICKS_PER_STEP = 24;

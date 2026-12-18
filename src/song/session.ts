@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla';
 import { prepareExport } from '../audio/exportClient';
+import { getPlayMode } from '../audio/playMode';
 import { strings } from '../i18n';
 import { exportFileName, type FilePort, type OpenedFile, songFileName } from '../platform/files';
 import { audioPerformer, songPerformer } from '../ui/save/performers';
@@ -32,7 +33,7 @@ function reasonOf(error: unknown): string {
 }
 
 /** Lo que ofrece la ventana: todo, o solo la canción cuando hay que guardarla para seguir (cerrar, Nueva, Abrir). */
-const EVERYTHING: readonly SaveFormat[] = ['song', 'wav', 'mp3'];
+const EVERYTHING: readonly SaveFormat[] = ['song', 'wav', 'mp3', 'ogg'];
 const SONG_ONLY: readonly SaveFormat[] = ['song'];
 
 /** Cómo se guarda: si `always`, siempre con la ventana; si no, solo cuando la canción aún no tiene archivo. */
@@ -80,18 +81,21 @@ export function createSession(deps: SessionDeps) {
 
     let written: unknown = null;
     const plan = prepareExport(song, selectedPatternId);
+    const songAvailable = song.arrangement.length > 0;
     const pattern = song.patterns.find((p) => p.id === selectedPatternId);
     // Un solo ejecutor de audio por petición: así un reintento reutiliza lo calculado.
-    const audio = 'error' in plan ? null : audioPerformer(plan, files);
+    const audio = audioPerformer((scope) => prepareExport(song, selectedPatternId, scope), files);
     const audioName = pattern ? withoutExtension(exportFileName(song.title, pattern.name)) : undefined;
+    const initialScope = songAvailable && getPlayMode() === 'song' ? 'song' : 'pattern';
+    const songName = withoutExtension(songFileName(song.title));
     const request: SaveRequest = {
       formats: mode.formats,
       initial: mode.initial,
-      names: { song: withoutExtension(songFileName(song.title)), wav: audioName, mp3: audioName },
+      names: { song: withoutExtension(songFileName(song.title)), wav: audioName, mp3: audioName, ogg: audioName },
       audioDisabled: 'error' in plan,
+      scope: { initial: initialScope, songAvailable, songName },
       perform(target, onProgress, signal) {
         if (target.format === 'song') return songPerformer(text, files, (next) => (written = next))(target, onProgress, signal);
-        if (audio === null) return Promise.reject(new Error(strings.export.nothing));
         return audio(target, onProgress, signal);
       },
     };
@@ -168,7 +172,7 @@ export function createSession(deps: SessionDeps) {
     saveAs: () => save({ always: true, formats: EVERYTHING, initial: 'song' }),
 
     /** El botón Exportar: la ventana con ese audio elegido. */
-    exportAudio: (initial: 'wav' | 'mp3') => save({ always: true, formats: EVERYTHING, initial }),
+    exportAudio: (initial: 'wav' | 'mp3' | 'ogg') => save({ always: true, formats: EVERYTHING, initial }),
 
     newSong: () =>
       exclusive(async () => {

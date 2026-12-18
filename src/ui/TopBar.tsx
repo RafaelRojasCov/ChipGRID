@@ -1,4 +1,4 @@
-import { ChevronsUpDown, CircleHelp, Download, Menu as MenuIcon, Pause, Play, Redo2, Repeat, Square, Undo2 } from 'lucide-react';
+import { ChevronsUpDown, Download, Menu as MenuIcon, Pause, Play, Redo2, Repeat, Square, Undo2 } from 'lucide-react';
 import { playback, usePlayback } from '../audio/playback';
 import { getLocale, LOCALE_NAMES, LOCALES, setLocale, strings, useLocale } from '../i18n';
 import { useStudio } from '../song/store';
@@ -44,7 +44,6 @@ export function TopBar() {
       <div className="flex min-w-0 items-center gap-3">
         <Logo />
         <FileMenu />
-        <HelpMenu />
         <SongTitle />
         <UnsavedDot />
       </div>
@@ -59,34 +58,17 @@ export function TopBar() {
           {strings.export.button}
         </Button>
       </div>
-    <SupportDialog />
+      <SupportDialog />
     </header>
   );
 }
 
-function HelpMenu() {
-  const current = getLocale();
-  return (
-    <Menu
-      icon={CircleHelp}
-      label={strings.help.button}
-      hint={strings.help.buttonHint}
-      items={[
-        { label: strings.help.star, onSelect: () => void runSupportAction('star') },
-        { label: strings.help.feedback, onSelect: () => void runSupportAction('feedback') },
-        { label: strings.help.reportIssue, onSelect: () => void runSupportAction('issue') },
-        ...LOCALES.map((locale, index) => ({
-          label: locale === current ? strings.help.languageCurrent(LOCALE_NAMES[locale]) : LOCALE_NAMES[locale],
-          group: index === 0 ? strings.help.language : undefined,
-          checked: locale === current,
-          onSelect: () => setLocale(locale),
-        })),
-      ]}
-    />
-  );
-}
-
+/**
+ * One menu for the file and the help: a separate help button would take the room the song title
+ * needs at 1280 px.
+ */
 function FileMenu() {
+  const current = getLocale();
   return (
     <Menu
       icon={MenuIcon}
@@ -97,6 +79,15 @@ function FileMenu() {
         { label: strings.menu.open, shortcut: SHORTCUTS.open, onSelect: () => void session.open() },
         { label: strings.menu.save, shortcut: SHORTCUTS.save, onSelect: () => void session.save() },
         { label: strings.menu.saveAs, shortcut: SHORTCUTS.saveAs, onSelect: () => void session.saveAs() },
+        { label: strings.help.star, group: strings.help.button, onSelect: () => void runSupportAction('star') },
+        { label: strings.help.feedback, onSelect: () => void runSupportAction('feedback') },
+        { label: strings.help.reportIssue, onSelect: () => void runSupportAction('issue') },
+        ...LOCALES.map((locale, index) => ({
+          label: locale === current ? strings.help.languageCurrent(LOCALE_NAMES[locale]) : LOCALE_NAMES[locale],
+          group: index === 0 ? strings.help.language : undefined,
+          checked: locale === current,
+          onSelect: () => setLocale(locale),
+        })),
       ]}
     />
   );

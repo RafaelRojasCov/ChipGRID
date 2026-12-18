@@ -178,6 +178,18 @@ describe('abrir', () => {
     expect(screen.getByText('.pulso8')).toBeTruthy();
   });
 
+  test('ofrece OGG y desactiva la canción entera si la línea de tiempo está vacía', async () => {
+    await open({
+      formats: ['song', 'wav', 'mp3', 'ogg'],
+      scope: { initial: 'pattern', songAvailable: false, songName: 'Aventura' },
+    });
+    fireEvent.click(screen.getByRole('radio', { name: 'OGG' }));
+    expect(screen.getByText('.ogg')).toBeTruthy();
+    expect(screen.getByText(strings.save.oggHint)).toBeTruthy();
+    expect((screen.getByRole('radio', { name: strings.save.scopes.song }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(strings.save.scopeEmpty)).toBeTruthy();
+  });
+
   test('audioDisabled desactiva Guardar con WAV o MP3 y enseña strings.export.nothing', async () => {
     const { req } = await open({ audioDisabled: true });
     expect(saveButton().getAttribute('aria-disabled')).toBe('true');

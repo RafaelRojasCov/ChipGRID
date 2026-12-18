@@ -1,10 +1,22 @@
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { strings } from '../i18n';
-import { compilePattern } from '../song/compile';
+import { addClip, songTicks } from '../song/arrangement';
+import { compileArrangement, compilePattern } from '../song/compile';
 import { createInstrument, createNote, createPattern } from '../song/factory';
 import { createStudioStore } from '../song/store';
-import { createPlayback, type PlayerLike, ticksToSeconds } from './playback';
+import { playback as appPlayback, createPlayback, type PlayerLike, ticksToSeconds } from './playback';
 import type { PlayerFrame } from './player';
+import { getPlayMode, setPlayMode } from './playMode';
+
+// The app's own instance follows the global play mode too (and its empty song would undo it).
+appPlayback.close();
+
+/** Every playback listens to the global play mode: close them so old ones do not react. */
+const opened: { close(): void }[] = [];
+afterEach(() => {
+  for (const playback of opened.splice(0)) playback.close();
+  setPlayMode('pattern');
+});
 
 vi.mock('../song/compile', async (original) => {
   const module = await original<typeof import('../song/compile')>();
@@ -51,6 +63,10 @@ class FakePlayer implements PlayerLike {
   previewOff() {
     this.log.push('previewOff');
   }
+  masters: number[] = [];
+  setMasterVolume(percent: number) {
+    this.masters.push(percent);
+  }
   onFrame(callback: (frame: PlayerFrame) => void) {
     this.frame = callback;
     return () => {};
@@ -76,6 +92,7 @@ function setup(hasGesture = true) {
     studio,
     hasGesture: () => hasGesture,
   });
+  opened.push(playback);
   const s = () => studio.getState();
   const state = () => playback.store.getState();
   const frame = (playing: boolean, tick = 0, paused = false, seeks = 0) =>
@@ -704,4 +721,45 @@ test('al cerrar deja de seguir a la canción', () => {
   });
   expect(player.loads).toHaveLength(1);
   expect(player.log.at(-1)).toBe('close');
+});
+
+describe('modo canción', () => {
+  const withSong = () => {
+    const ctx = setup();
+    const [first] = ctx.s().song.patterns;
+    ctx.s().edit((song) => {
+      addClip(song, first!.id);
+      addClip(song, first!.id);
+    });
+    return ctx;
+  };
+
+  test('reproduce toda la línea de tiempo, y al cambiar de modo sonando vuelve a empezar', () => {
+    const { playback, player, s } = withSong();
+    setPlayMode('song');
+    expect(player.loads.at(-1)).toEqual(compileArrangement(s().song, { loop: true }).words);
+    expect(playback.position().durationTicks).toBe(songTicks(s().song));
+    playback.toggle();
+    player.log.length = 0;
+    setPlayMode('pattern');
+    expect(player.loads.at(-1)).toEqual(compilePattern(s().song, s().selectedPatternId, { loop: true }).words);
+    expect(player.log).toEqual(['load', 'start', 'play 0']);
+  });
+
+  test('si la línea de tiempo queda vacía sonando, vuelve al patrón y lo avisa', () => {
+    const { playback, player, s, state } = withSong();
+    setPlayMode('song');
+    playback.toggle();
+    s().edit((song) => void song.arrangement.splice(0));
+    expect(getPlayMode()).toBe('pattern');
+    expect(player.loads.at(-1)).toEqual(compilePattern(s().song, s().selectedPatternId, { loop: true }).words);
+    expect(state()).toMatchObject({ playing: true, error: strings.audio.arrangementEmpty });
+  });
+});
+
+test('el volumen general llega al reproductor al crearlo y solo cuando cambia', () => {
+  const { player, s } = setup();
+  s().edit((song) => void (song.bpm = 140));
+  s().edit((song) => void (song.masterVolume = 40));
+  expect(player.masters).toEqual([100, 40]);
 });

@@ -25,29 +25,66 @@ export function renderLoop(
   sampleRate: number,
   onProgress?: (fraction: number) => void,
 ): { left: Float32Array; right: Float32Array } {
-  const length = loopLength(loopTicks, bpm, sampleRate);
+  return renderSeamless(engine, words, loopLength(loopTicks, bpm, sampleRate), sampleRate, onProgress);
+}
+
+/**
+ * The whole arrangement (`compileArrangement` words, `totalTicks` = song ticks) as a seamless loop,
+ * with the same technique as `renderLoop`: the file lasts exactly one pass of the song.
+ */
+export function renderSong(
+  engine: OfflineEngine,
+  words: Int32Array,
+  totalTicks: number,
+  bpm: number,
+  sampleRate: number,
+  onProgress?: (fraction: number) => void,
+): { left: Float32Array; right: Float32Array } {
+  return renderSeamless(engine, words, loopLength(totalTicks, bpm, sampleRate), sampleRate, onProgress);
+}
+
+/**
+ * Plays two passes of `length` samples plus the seam and keeps only the second pass and the seam:
+ * the first one is rendered and dropped, so memory stays at one pass even for a whole song.
+ */
+function renderSeamless(
+  engine: OfflineEngine,
+  words: Int32Array,
+  length: number,
+  sampleRate: number,
+  onProgress?: (fraction: number) => void,
+): { left: Float32Array; right: Float32Array } {
   const seam = Math.min(Math.round(SEAM_SECONDS * sampleRate), length);
   const total = 2 * length + seam;
   const chunk = Math.max(1, Math.round(CHUNK_SECONDS * sampleRate));
 
   engine.load(words);
   engine.play(0);
-  const left = new Float32Array(total);
-  const right = new Float32Array(total);
+  const left = new Float32Array(length);
+  const right = new Float32Array(length);
+  const tailLeft = new Float32Array(seam);
+  const tailRight = new Float32Array(seam);
   onProgress?.(0);
-  for (let done = 0; done < total; done += chunk) {
-    const part = engine.render(Math.min(chunk, total - done));
-    left.set(part.left, done);
-    right.set(part.right, done);
-    onProgress?.((done + part.left.length) / total);
+  for (let done = 0; done < total; ) {
+    // Chunks never straddle the end of a pass, so each one goes whole to one place.
+    const boundary = done < length ? length : done < 2 * length ? 2 * length : total;
+    const part = engine.render(Math.min(chunk, boundary - done));
+    if (done >= 2 * length) {
+      tailLeft.set(part.left, done - 2 * length);
+      tailRight.set(part.right, done - 2 * length);
+    } else if (done >= length) {
+      left.set(part.left, done - length);
+      right.set(part.right, done - length);
+    }
+    done += part.left.length;
+    onProgress?.(done / total);
   }
 
-  const result = { left: left.slice(length, 2 * length), right: right.slice(length, 2 * length) };
   for (let i = 0; i < seam; i++) {
     // Empieza siendo la continuación del final y termina siendo la propia vuelta.
     const own = i / seam;
-    result.left[i] = left[2 * length + i]! * (1 - own) + result.left[i]! * own;
-    result.right[i] = right[2 * length + i]! * (1 - own) + result.right[i]! * own;
+    left[i] = tailLeft[i]! * (1 - own) + left[i]! * own;
+    right[i] = tailRight[i]! * (1 - own) + right[i]! * own;
   }
-  return result;
+  return { left, right };
 }

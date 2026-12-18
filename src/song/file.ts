@@ -1,4 +1,5 @@
 import type {
+  Clip,
   DrumHit,
   Instrument,
   Macro,
@@ -9,7 +10,7 @@ import type {
   Track,
   TrackKind,
 } from './types';
-import { MAX_VOLUME } from './types';
+import { DEFAULT_MASTER_VOLUME, MAX_CLIP_REPEAT, MAX_CLIPS, MAX_VOLUME } from './types';
 import { base64ToBytes } from './base64';
 
 const SCALE_KINDS: readonly ScaleKind[] = [
@@ -25,9 +26,10 @@ const SCALE_KINDS: readonly ScaleKind[] = [
 const TRACK_KINDS: readonly TrackKind[] = ['pulse', 'pulse', 'triangle', 'noise', 'dpcm'];
 /**
  * Versión que se escribe. Las anteriores se abren y se convierten: la 1 tenía el volumen de pista
- * de 0 a 15, y la 1 y la 2 no tenían `samples` (todos los samples eran los de Pulso8).
+ * de 0 a 15, y la 1 y la 2 no tenían `samples` (todos los samples eran los de Pulso8). Hasta la 3
+ * no había línea de tiempo (`arrangement`) ni volumen general (`masterVolume`).
  */
-export const VERSION = 3;
+export const VERSION = 4;
 /** En la versión 1, el volumen de pista iba de 0 a 15 (siempre 15: no había con qué cambiarlo). */
 const V1_MAX_VOLUME = 15;
 const MAX_STEPS = 32;
@@ -216,6 +218,19 @@ function samples(value: unknown): Record<string, string> {
   );
 }
 
+/** The timeline: every clip must point to a pattern of the song; nothing is dropped silently. */
+function arrangement(value: unknown, song: Pattern[]): Clip[] {
+  const ids = new Set<string>();
+  const patternIds = new Set(song.map((p) => p.id));
+  return list(value, 0, MAX_CLIPS).map((item) => {
+    const raw = record(item);
+    const id = uniqueId(raw.id, ids);
+    const patternId = text(raw.patternId);
+    if (!patternIds.has(patternId)) fail();
+    return { id, patternId, repeat: int(raw.repeat, 1, MAX_CLIP_REPEAT) };
+  });
+}
+
 function song(raw: Raw, version: number): Song {
   const scale = record(raw.scale);
   if (!SCALE_KINDS.includes(scale.kind as ScaleKind)) fail();
@@ -223,6 +238,7 @@ function song(raw: Raw, version: number): Song {
   if (raw.beatsPerBar !== 3 && raw.beatsPerBar !== 4) fail();
   if (typeof raw.bpm !== 'number' || !(raw.bpm >= 60 && raw.bpm <= 240)) fail();
   const parsedTracks = tracks(raw.tracks, version);
+  const parsedPatterns = patterns(raw.patterns, parsedTracks);
   return {
     format: 'pulso8',
     version: VERSION,
@@ -232,9 +248,12 @@ function song(raw: Raw, version: number): Song {
     scale: { root: int(scale.root, 0, 11), kind: scale.kind as ScaleKind },
     output: raw.output,
     tracks: parsedTracks,
-    patterns: patterns(raw.patterns, parsedTracks),
+    patterns: parsedPatterns,
     // La versión 1 no tenía samples propios: todos eran los de Pulso8.
     samples: version < 3 ? {} : samples(raw.samples),
+    // Before version 4 there was no timeline nor master volume.
+    arrangement: version < 4 ? [] : arrangement(raw.arrangement, parsedPatterns),
+    masterVolume: version < 4 ? DEFAULT_MASTER_VOLUME : int(raw.masterVolume, 0, 100),
   };
 }
 
@@ -245,7 +264,7 @@ export function parseSong(source: string): ParseResult {
     const top = record(raw);
     if (top.format !== 'pulso8') return { ok: false, reason: 'damaged' };
     if (typeof top.version === 'number' && top.version > VERSION) return { ok: false, reason: 'newer' };
-    if (top.version !== 1 && top.version !== 2 && top.version !== VERSION) return { ok: false, reason: 'damaged' };
+    if (top.version !== 1 && top.version !== 2 && top.version !== 3 && top.version !== VERSION) return { ok: false, reason: 'damaged' };
     return { ok: true, song: song(top, top.version) };
   } catch {
     return { ok: false, reason: 'damaged' };

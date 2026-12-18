@@ -28,10 +28,22 @@ export interface ContextLike {
   /** Frecuencia a la que corre el motor, en Hz. */
   readonly sampleRate?: number;
   readonly destination: unknown;
+  readonly currentTime?: number;
+  /** Optional: without it the engine connects straight to the destination (no master gain). */
+  createGain?(): GainLike;
   readonly audioWorklet: { addModule(url: string): Promise<void> };
   onstatechange: (() => void) | null;
   resume(): Promise<void>;
   close(): Promise<void>;
+}
+
+export interface GainLike {
+  readonly gain: {
+    value: number;
+    setTargetAtTime(target: number, startTime: number, timeConstant: number): unknown;
+  };
+  connect(destination: unknown): unknown;
+  disconnect(): void;
 }
 
 export interface NodeLike {
@@ -112,6 +124,8 @@ export class Player {
   private readonly deps: PlayerDeps;
   private context: ContextLike | null = null;
   private node: NodeLike | null = null;
+  private master: GainLike | null = null;
+  private masterLevel = 1;
   private starting: Promise<void> | null = null;
   private ready = false;
   private closed = false;
@@ -123,6 +137,19 @@ export class Player {
 
   constructor(deps: PlayerDeps = browserDeps) {
     this.deps = deps;
+  }
+
+  /** Overall volume after the mix, 0..100 %. Ramps in ~20 ms to avoid clicks; remembered across restarts. */
+  setMasterVolume(percent: number): void {
+    this.masterLevel = Math.min(100, Math.max(0, percent)) / 100;
+    this.applyMaster(false);
+  }
+
+  private applyMaster(initial: boolean): void {
+    const { master, context } = this;
+    if (!master) return;
+    if (initial) master.gain.value = this.masterLevel;
+    else master.gain.setTargetAtTime(this.masterLevel, context?.currentTime ?? 0, 0.007);
   }
 
   /** Crea o reanuda el AudioContext. Hay que llamarla tras un gesto del usuario. */
@@ -225,9 +252,15 @@ export class Player {
   }
 
   private teardown(): void {
-    const { context, node } = this;
+    const { context, node, master } = this;
     this.context = null;
     this.node = null;
+    this.master = null;
+    try {
+      master?.disconnect();
+    } catch {
+      // Already disconnected.
+    }
     if (node) {
       node.port.onmessage = null;
       try {
@@ -276,7 +309,13 @@ export class Player {
         return;
       }
       node.port.onmessage = (event) => this.onWorkletMessage(event.data);
-      node.connect(context.destination);
+      const master = context.createGain?.() ?? null;
+      this.master = master;
+      if (master) {
+        node.connect(master);
+        master.connect(context.destination);
+        this.applyMaster(true);
+      } else node.connect(context.destination);
       context.onstatechange = () => void this.recover();
       this.ready = true;
       this.flush();

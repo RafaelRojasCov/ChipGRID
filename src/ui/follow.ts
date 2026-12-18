@@ -1,7 +1,10 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import { playback } from '../audio/playback';
+import { getPlayMode } from '../audio/playMode';
+import { useStudio } from '../song/store';
 import { type GestureView, gestureView } from './editGesture';
 import { scrub } from './scrub';
+import { patternAt, viewTick } from './songPosition';
 
 /** Lo que se ve a la izquierda del cabezal tras pasar página, en px. */
 const MARGIN = 24;
@@ -46,10 +49,11 @@ export function useFollowPlayhead({ scroller, view, pixelsPerTick, fixed, width,
       following.current = false;
     };
     element.addEventListener('scroll', onScroll);
-    const offFrame = playback.onFrame(({ tick, playing }) => {
+    const offFrame = playback.onFrame(({ tick: transport, playing }) => {
       if (!playing) return;
       if (gestureView() === view) following.current = false;
-      if (!following.current) return;
+      const tick = viewTick(transport);
+      if (!following.current || tick === null) return;
       const next = followScroll(tick * pixelsPerTick, element.scrollLeft, element.clientWidth - fixed);
       if (next === null) return;
       element.scrollLeft = next;
@@ -60,7 +64,9 @@ export function useFollowPlayhead({ scroller, view, pixelsPerTick, fixed, width,
     });
     // Mover el cabezal a mano (clic, arrastre o teclado) lo lleva a la vista, como al reproducir.
     // Mientras se arrastra no: la página saltaría bajo el ratón y el cabezal se iría al final.
-    const goTo = (tick: number) => {
+    const goTo = (transport: number) => {
+      const tick = viewTick(transport);
+      if (tick === null) return;
       following.current = true;
       const next = followScroll(tick * pixelsPerTick, element.scrollLeft, element.clientWidth - fixed);
       if (next === null) return;
@@ -81,4 +87,40 @@ export function useFollowPlayhead({ scroller, view, pixelsPerTick, fixed, width,
       offScrub();
     };
   }, [scroller, view, pixelsPerTick, fixed, following]);
+}
+
+const clock = () => performance.now();
+
+/** After the user edits or picks a pattern, the song does not take the selection back for this long (ms). */
+export const SONG_FOLLOW_QUIET = 4000;
+
+/**
+ * While the whole song plays, selects the pattern of the clip being played so the editor shows it,
+ * unless the user touched the song or the selection in the last `SONG_FOLLOW_QUIET` ms.
+ */
+export function useFollowSongPattern(now: () => number = clock): void {
+  useEffect(() => {
+    let touchedAt = -Infinity;
+    let ours = false;
+    const offStudio = useStudio.subscribe((state, before) => {
+      if (ours) return;
+      if (state.song !== before.song || state.selectedPatternId !== before.selectedPatternId) touchedAt = now();
+    });
+    const offFrame = playback.onFrame(({ tick, playing }) => {
+      if (!playing || getPlayMode() !== 'song' || now() - touchedAt < SONG_FOLLOW_QUIET) return;
+      const { song, selectedPatternId, selectPattern } = useStudio.getState();
+      const patternId = patternAt(song, tick);
+      if (patternId === null || patternId === selectedPatternId) return;
+      ours = true;
+      try {
+        selectPattern(patternId);
+      } finally {
+        ours = false;
+      }
+    });
+    return () => {
+      offStudio();
+      offFrame();
+    };
+  }, [now]);
 }

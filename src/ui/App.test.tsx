@@ -248,7 +248,8 @@ describe('archivo', () => {
 
   test('Escape cierra el menú y devuelve el foco al botón', () => {
     fireEvent.click(button('Archivo'));
-    const items = screen.getAllByRole('menuitem');
+    // The menu ends with the language items (menuitemradio).
+    const items = [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
     expect(document.activeElement).toBe(items[0]);
     fireEvent.keyDown(items[0]!, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(items.at(-1));

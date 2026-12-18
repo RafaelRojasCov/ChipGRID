@@ -280,7 +280,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
       <h2>Everything for a game loop, nothing you don't need.</h2>
       <div class="grid">
         <article class="card" style="--c:var(--blue)"><div class="ico" aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b></div><h3>Patterns &amp; piano roll</h3><p>A step grid and a piano roll side by side. Patterns of 1 to 16 bars in 3/4 or 4/4, 60 to 240 BPM, with scale hints on the keys.</p></article>
-        <article class="card" style="--c:var(--yellow)"><div class="ico" aria-hidden="true"><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b></div><h3>Loop-ready export</h3><p>WAV at 16-bit, 44.1 or 48 kHz with the loop point marked in an <code class="i">smpl</code> chunk and joined without a click. MP3 at 192 kbps too.</p></article>
+        <article class="card" style="--c:var(--yellow)"><div class="ico" aria-hidden="true"><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b></div><h3>Loop-ready export</h3><p>WAV at 16-bit, 44.1 or 48 kHz with the loop point marked in an <code class="i">smpl</code> chunk and joined without a click. MP3 at 192 kbps and OGG Vorbis too.</p></article>
         <article class="card" style="--c:var(--pink)"><div class="ico" aria-hidden="true"><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b></div><h3>Sound library</h3><p>Original leads, basses, arpeggios, drums and effects to drop on any track. Build your own in the sound creator, no JSON needed.</p></article>
         <article class="card" style="--c:var(--lilac)"><div class="ico" aria-hidden="true"><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b></div><h3>Sound packs</h3><p>Share sounds as <code class="i">.pulso8pack</code> files: plain data, never code, fully validated on install. Songs embed what they use, so they sound the same without the pack.</p></article>
         <article class="card" style="--c:var(--mint)"><div class="ico" aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b class="on"></b></div><h3>Web and desktop</h3><p>The same app runs in the browser and as a Tauri 2 desktop app for macOS. Autosave, undo up to 200 steps, safe atomic file writes.</p></article>
@@ -340,7 +340,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
 <span class="c"># engine, unit and end-to-end tests</span>
 <span class="p">$</span> cargo test --workspace
 <span class="p">$</span> pnpm test &amp;&amp; pnpm e2e</pre>
-          <p class="note">The app is available in English and Spanish. Switch the language in Help → Language.</p>
+          <p class="note">The app is available in English and Spanish. Switch the language from the menu → Help → Language.</p>
         </div>
       </div>
     </div>
@@ -357,15 +357,15 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
             <li>Patterns, piano roll, scales, undo and redo</li>
             <li>Sound library, sound creator and <code class="i">.pulso8pack</code> packs</li>
             <li>Save and open songs, autosave</li>
-            <li>WAV (with loop point) and MP3 export</li>
+            <li>WAV (with loop point), MP3 and OGG export</li>
+            <li>Full songs: a timeline of patterns, a mixer with master volume</li>
             <li>Bilingual interface (English and Spanish)</li>
             <li>macOS desktop app</li>
           </ul></div>
         <div class="card todo"><h3>Not yet</h3>
           <ul>
             <li>Windows and Linux builds (untested)</li>
-            <li>Full songs: a timeline of patterns, mixer, OGG export</li>
-            <li>Custom samples and a free-form mode</li>
+                        <li>Custom samples and a free-form mode</li>
             <li>Installers and a hosted web version</li>
             <li>Listening tests inside a real game engine</li>
           </ul></div>

@@ -3,7 +3,7 @@
 mod common;
 
 use common::*;
-use pulso8_engine::Engine;
+use pulso8_engine::{Engine, MAX_WORDS};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
@@ -49,10 +49,10 @@ fn largest_song() -> Song {
             muted: false,
         },
     );
-    song.instruments.resize(128, Instr::default());
+    song.instruments.resize(256, Instr::default());
     song.samples.resize(16, vec![0x55; 4081]);
     let last = song.notes[song.notes.len() - 1];
-    song.notes.resize(8192, last);
+    song.notes.resize(65_536, last);
     song
 }
 
@@ -60,6 +60,8 @@ fn largest_song() -> Song {
 fn render_and_load_do_not_allocate() {
     let dense = dense_song().words();
     let largest = largest_song().words();
+    // The wasm-side buffer (`MAX_WORDS`) holds the largest song.
+    assert!(largest.len() <= MAX_WORDS);
     let truncated = &largest[..largest.len() - 1];
     let mut quieter = dense_song();
     quieter.tracks[0].volume = 40;

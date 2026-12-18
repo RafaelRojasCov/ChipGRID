@@ -4,7 +4,7 @@ import { ON } from './Button';
 interface SegmentedProps<T extends string | number> {
   label: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; disabled?: boolean }[];
   onChange: (value: T) => void;
 }
 
@@ -15,7 +15,15 @@ export function Segmented<T extends string | number>({ label, value, options, on
     if (step === undefined) return;
     event.preventDefault();
     const current = options.findIndex((option) => option.value === value);
-    const next = (current + step + options.length) % options.length;
+    let next = current;
+    // Skips disabled options; stays put if every other one is disabled.
+    for (let i = 1; i <= options.length; i++) {
+      const candidate = (current + step * i + options.length * i) % options.length;
+      if (!options[candidate]!.disabled) {
+        next = candidate;
+        break;
+      }
+    }
     onChange(options[next]!.value);
     (event.currentTarget.children[next] as HTMLElement).focus();
   };
@@ -29,10 +37,11 @@ export function Segmented<T extends string | number>({ label, value, options, on
             type="button"
             role="radio"
             aria-checked={on}
+            disabled={option.disabled}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={`h-6 rounded-control px-2 font-medium transition-colors ${
-              on ? ON : 'text-ink-soft hover:bg-raised-hover hover:text-ink'
+              on ? ON : 'text-ink-soft hover:bg-raised-hover hover:text-ink disabled:opacity-50 disabled:hover:bg-transparent'
             }`}
           >
             {option.label}

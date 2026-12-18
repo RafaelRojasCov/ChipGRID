@@ -2,11 +2,13 @@ import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { strings } from '../i18n';
 import { ticksToSeconds } from './clock';
-import { compilePattern, type Compiled } from '../song/compile';
+import { songTicks } from '../song/arrangement';
+import { compileArrangement, compilePattern, type Compiled } from '../song/compile';
 import { type StudioState, useStudio } from '../song/store';
 import type { Instrument, Song, TrackKind } from '../song/types';
 import { isDrumKind, patternTicks } from '../song/types';
 import { Player, type PlayerFrame } from './player';
+import { getPlayMode, type PlayMode, setPlayMode, subscribePlayMode } from './playMode';
 
 /** Lo que se usa de `Player`; permite probar sin audio. */
 export type PlayerLike = Pick<
@@ -24,7 +26,8 @@ export type PlayerLike = Pick<
   | 'onError'
   | 'close'
   | 'sampleRate'
->;
+> &
+  Partial<Pick<Player, 'setMasterVolume'>>;
 
 export interface PlaybackState {
   /** Suena y avanza. */
@@ -44,7 +47,7 @@ export type TransportStatus = 'stopped' | 'playing' | 'paused';
 export interface TransportPosition {
   status: TransportStatus;
   /**
-   * Posición dentro del patrón en ticks (96 por negra, decimales incluidos), la de la próxima
+   * Posición en ticks (en modo canción, desde el principio de la línea de tiempo; si no, dentro del patrón) (96 por negra, decimales incluidos), la de la próxima
    * muestra que se va a generar. En pausa se queda quieta; tras parar es 0.
    */
   tick: number;
@@ -54,7 +57,7 @@ export interface TransportPosition {
   samples: number | null;
   /** Frecuencia del motor en Hz (la del dispositivo de audio), o null mientras no está listo. */
   sampleRate: number | null;
-  /** Lo que dura el patrón, en ticks y en segundos (lo que tarda en dar una vuelta). */
+  /** Lo que dura el patrón (en modo canción, toda la línea de tiempo), en ticks y en segundos (lo que tarda en dar una vuelta). */
   durationTicks: number;
   durationSeconds: number;
   /**
@@ -74,6 +77,8 @@ export interface PlaybackDeps {
 }
 
 interface Inputs {
+  /** What was compiled: the arrangement ('song') or the selected pattern. */
+  mode: PlayMode;
   song: Song;
   patternId: string;
   loop: boolean;
@@ -114,11 +119,17 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
   /** Saltos enviados al motor y adónde fue el último: los fotogramas anteriores a él traen un tick viejo. */
   let seeksSent = 0;
   let seekTarget = 0;
+  /** Material in the engine (survives a failed load): switching it restarts the transport. */
+  let materialMode: PlayMode = 'pattern';
+  /** Last master volume sent to the current player. */
+  let lastMaster: number | null = null;
   let player = connect();
 
   function connect(): PlayerLike {
     const next = createPlayer();
     seeksSent = 0;
+    lastMaster = null;
+    applyMaster(next);
     next.onFrame((frame) => {
       const state = store.getState();
       if (frame.seeks < seeksSent) {
@@ -168,25 +179,63 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
     return next;
   }
 
-  /** Pone al motor al día con la canción; no envía nada si no ha cambiado. */
+  function applyMaster(target: PlayerLike): void {
+    const volume = studio.getState().song.masterVolume ?? 100;
+    if (volume === lastMaster) return;
+    lastMaster = volume;
+    target.setMasterVolume?.(volume);
+  }
+
+  /**
+   * Pone al motor al día con la canción; no envía nada si no ha cambiado. En modo canción compila
+   * toda la línea de tiempo (la selección de patrón no cuenta). Si el material cambia de modo, lo
+   * que sonaba vuelve a empezar desde el principio, y lo que estaba en pausa se para. Si la línea
+   * de tiempo está vacía o no cabe en el motor, vuelve al modo patrón.
+   */
   function sync(): Compiled {
     const { song, selectedPatternId: patternId } = studio.getState();
     const { loop } = store.getState();
+    const wantSong = getPlayMode() === 'song';
     const same =
       inputs !== null &&
       inputs.song === song &&
-      inputs.patternId === patternId &&
+      (wantSong ? inputs.mode === 'song' : inputs.mode === 'pattern' && inputs.patternId === patternId) &&
       inputs.loop === loop &&
       inputs.audition === audition &&
       inputs.auditionSamples === auditionSamples &&
       inputs.auditionKind === auditionKind;
     if (loaded && same) return loaded;
-    const compiled = compilePattern(song, patternId, { audition, auditionSamples, auditionKind, loop });
+    const options = { audition, auditionSamples, auditionKind, loop };
+    let compiled: Compiled | null = null;
+    let fellBack = false;
+    let notice: string | null = null;
+    if (wantSong) {
+      try {
+        compiled = compileArrangement(song, options);
+      } catch (error) {
+        fellBack = true;
+        const { playing, paused } = store.getState();
+        if (error instanceof Error && error.message === 'arrangement too large') notice = strings.audio.arrangementTooLarge;
+        else if (playing || paused) notice = strings.audio.arrangementEmpty;
+      }
+    }
+    const mode: PlayMode = compiled ? 'song' : 'pattern';
+    compiled ??= compilePattern(song, patternId, options);
     const changed = !loaded || !sameWords(compiled.words, loaded.words);
-    inputs = { song, patternId, loop, audition, auditionSamples, auditionKind };
+    const switched = mode !== materialMode;
+    materialMode = mode;
+    inputs = { mode, song, patternId, loop, audition, auditionSamples, auditionKind };
     loaded = compiled;
-    // Lo último: `load` puede avisar de un fallo en el acto y olvidar lo recién anotado.
+    // `load` puede avisar de un fallo en el acto y olvidar lo recién anotado.
     if (changed) player.load(compiled.words);
+    if (switched) {
+      const { playing, paused } = store.getState();
+      if (playing) play();
+      else if (paused) stop();
+    }
+    if (notice) store.setState({ error: notice });
+    // Last: the mode listener syncs again, and finds everything already up to date.
+    if (fellBack) setPlayMode('pattern');
     return compiled;
   }
 
@@ -217,6 +266,7 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
     confirmed = false;
     interrupted = false;
     sync();
+    if (!store.getState().paused) return;
     player.resume();
     store.setState({ playing: true, paused: false, error: null });
   }
@@ -259,7 +309,8 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
     const song = inputs?.song ?? studio.getState().song;
     const patternId = inputs?.patternId ?? studio.getState().selectedPatternId;
     const pattern = song.patterns.find((p) => p.id === patternId);
-    const durationTicks = pattern ? patternTicks(pattern, song.beatsPerBar) : 0;
+    const durationTicks =
+      (inputs?.mode ?? materialMode) === 'song' ? songTicks(song) : pattern ? patternTicks(pattern, song.beatsPerBar) : 0;
     const seconds = ticksToSeconds(tick, song.bpm);
     const sampleRate = player.sampleRate;
     return {
@@ -275,14 +326,17 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
   }
 
   const unsubscribe = studio.subscribe(() => {
-    // Otro patrón es otro tiempo: en pausa, se vuelve al principio.
+    // Otro patrón es otro tiempo: en pausa, se vuelve al principio. En modo canción no: el
+    // patrón seleccionado no es lo que suena.
     const { selectedPatternId } = studio.getState();
     if (selectedPatternId !== lastPatternId) {
       lastPatternId = selectedPatternId;
-      if (store.getState().paused) stop();
+      if (store.getState().paused && materialMode === 'pattern' && getPlayMode() === 'pattern') stop();
     }
+    applyMaster(player);
     sync();
   });
+  const unsubscribeMode = subscribePlayMode(() => void sync());
   sync();
 
   return {
@@ -300,7 +354,7 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
     resume,
     seek,
 
-    /** Para y vuelve al principio del patrón; también desde la pausa. */
+    /** Para y vuelve al principio del patrón (o de la canción); también desde la pausa. */
     stop,
 
     /**
@@ -421,6 +475,7 @@ export function createPlayback({ createPlayer, studio, hasGesture }: PlaybackDep
 
     close(): void {
       unsubscribe();
+      unsubscribeMode();
       frameListeners.clear();
       seekListeners.clear();
       player.close();

@@ -84,7 +84,7 @@ describe('el último audio, para Exportar', () => {
   });
 
   test('un valor dañado es WAV', async () => {
-    expect(await createLastFolders(fakeKv({ [AUDIO_KEY]: 'ogg' })).lastAudio()).toBe('wav');
+    expect(await createLastFolders(fakeKv({ [AUDIO_KEY]: 'flac' })).lastAudio()).toBe('wav');
   });
 
   test('no toca las carpetas', async () => {

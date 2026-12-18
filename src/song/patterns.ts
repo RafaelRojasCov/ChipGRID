@@ -1,6 +1,7 @@
 import { strings } from '../i18n';
+import { pruneClips } from './arrangement';
 import { newId } from './factory';
-import type { Pattern } from './types';
+import type { Pattern, Song } from './types';
 
 export const MIN_BARS = 1;
 export const MAX_BARS = 16;
@@ -31,4 +32,10 @@ export function copyPattern(pattern: Pattern, patterns: readonly Pattern[]): Pat
 export function neighbourPattern(patterns: readonly Pattern[], id: string): Pattern | undefined {
   const index = patterns.findIndex((p) => p.id === id);
   return patterns[index + 1] ?? patterns[index - 1];
+}
+
+/** Immer recipe: deletes a pattern and, in the same edit, the timeline clips that played it. */
+export function removePattern(song: Song, id: string): void {
+  song.patterns = song.patterns.filter((p) => p.id !== id);
+  pruneClips(song, id);
 }
