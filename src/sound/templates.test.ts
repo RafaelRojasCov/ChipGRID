@@ -19,7 +19,7 @@ describe('plantillas', () => {
     expect(TEMPLATES.length).toBe(SOUND_TYPES.reduce((n, type) => n + templatesFor(type).length, 0));
   });
 
-  test('ids y nombres únicos, cortos y que no son de Pulso8', () => {
+  test('ids y nombres únicos, cortos y que no son de ChipGRID', () => {
     const builtIn = new Set(BUILT_IN_PRESETS.map((p) => fold(p.instrument.name)));
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     expect(new Set(TEMPLATES.map((t) => fold(t.name))).size).toBe(TEMPLATES.length);
@@ -63,7 +63,7 @@ describe('plantillas', () => {
     for (const t of TEMPLATES) {
       const instrument = { id: t.id, name: t.name, kind: TYPE_KIND[t.type], ...shapeToMacros(t.type, t.shape) };
       const sound = { category: t.category, ...(t.group ? { group: t.group } : {}), instrument, pitch: t.pitch };
-      const text = JSON.stringify({ format: 'pulso8pack', formatVersion: 1, id: 'plantillas', name: 'Plantillas', version: '1', author: 'Pulso8', sounds: [sound] });
+      const text = JSON.stringify({ format: 'chipgridpack', formatVersion: 1, id: 'plantillas', name: 'Plantillas', version: '1', author: 'ChipGRID', sounds: [sound] });
       const result = parsePack(text);
       expect(result.ok ? 'ok' : result.error, t.name).toBe('ok');
     }

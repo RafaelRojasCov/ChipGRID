@@ -28,5 +28,5 @@ createRoot(document.getElementById('root')!).render(
 
 void attachHost().catch(() => {});
 
-// Solo en una construcción para medir (`VITE_PULSO8_MEDIR=1`): la normal no lleva ni el código.
-if (import.meta.env.VITE_PULSO8_MEDIR === '1') void import('./dev/medidor').then((m) => m.mount());
+// Solo en una construcción para medir (`VITE_CHIPGRID_MEDIR=1`): la normal no lleva ni el código.
+if (import.meta.env.VITE_CHIPGRID_MEDIR === '1') void import('./dev/medidor').then((m) => m.mount());

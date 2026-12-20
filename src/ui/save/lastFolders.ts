@@ -1,9 +1,9 @@
 import { idbKeyValue, type KeyValue } from '../../song/autosave';
 import type { FolderMemory, SaveFormat } from './saveTypes';
 
-export const FOLDERS_KEY = 'pulso8:carpetas';
+export const FOLDERS_KEY = 'chipgrid:carpetas';
 /** El último formato de audio guardado: el que Exportar propone. */
-export const AUDIO_KEY = 'pulso8:ultimo-audio';
+export const AUDIO_KEY = 'chipgrid:ultimo-audio';
 /** Cuánto se espera al almacén: si no responde, la ventana abre en la carpeta de siempre. */
 const READ_TIMEOUT = 1000;
 

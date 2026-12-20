@@ -214,7 +214,7 @@ describe('Mis sonidos', () => {
     const result = sounds.exportPack(['chispa', 'golpe'], META);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.fileName).toBe(safeFileName(META.name, 'pulso8pack'));
+    expect(result.fileName).toBe(safeFileName(META.name, 'chipgridpack'));
     const parsed = parsePack(result.text);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;

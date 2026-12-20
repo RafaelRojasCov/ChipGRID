@@ -1,6 +1,6 @@
 [package]
-name = "pulso8-engine"
-description = "Motor de audio de Pulso8 (Rust puro, sin dependencias de navegador ni de Tauri)"
+name = "chipgrid-engine"
+description = "Motor de audio de ChipGRID (Rust puro, sin dependencias de navegador ni de Tauri)"
 edition.workspace = true
 version.workspace = true
 license.workspace = true

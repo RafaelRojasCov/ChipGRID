@@ -1,7 +1,7 @@
 //! Constructor de canciones compiladas, solo para pruebas.
 #![allow(dead_code)] // cada archivo de pruebas usa una parte
 
-use pulso8_engine::Engine;
+use chipgrid_engine::Engine;
 
 pub const PULSE: i32 = 0;
 pub const TRIANGLE: i32 = 1;

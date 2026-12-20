@@ -20,7 +20,7 @@ describe('drumSynth', () => {
     }
   });
 
-  test.each(MODELS)('%s: con los valores de partida es el sample de Pulso8', (model) => {
+  test.each(MODELS)('%s: con los valores de partida es el sample de ChipGRID', (model) => {
     expect(synthDrum(DRUM_DEFAULTS[model])).toEqual(SAMPLES[model]);
   });
 

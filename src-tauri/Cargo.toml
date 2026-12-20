@@ -1,6 +1,6 @@
 [package]
-name = "pulso8-studio"
-description = "Pulso8, estudio de música de 8 bits"
+name = "chipgrid-studio"
+description = "ChipGRID, estudio de música de 8 bits"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
@@ -20,5 +20,5 @@ serde_json = "1"
 objc2 = "0.6"
 
 [lib]
-name = "pulso8_studio_lib"
+name = "chipgrid_studio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]

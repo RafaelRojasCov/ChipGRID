@@ -26,7 +26,7 @@ const SCALE_KINDS: readonly ScaleKind[] = [
 const TRACK_KINDS: readonly TrackKind[] = ['pulse', 'pulse', 'triangle', 'noise', 'dpcm'];
 /**
  * Versión que se escribe. Las anteriores se abren y se convierten: la 1 tenía el volumen de pista
- * de 0 a 15, y la 1 y la 2 no tenían `samples` (todos los samples eran los de Pulso8). Hasta la 3
+ * de 0 a 15, y la 1 y la 2 no tenían `samples` (todos los samples eran los de ChipGRID). Hasta la 3
  * no había línea de tiempo (`arrangement`) ni volumen general (`masterVolume`).
  */
 export const VERSION = 4;
@@ -240,7 +240,7 @@ function song(raw: Raw, version: number): Song {
   const parsedTracks = tracks(raw.tracks, version);
   const parsedPatterns = patterns(raw.patterns, parsedTracks);
   return {
-    format: 'pulso8',
+    format: 'chipgrid',
     version: VERSION,
     title: text(raw.title),
     bpm: raw.bpm,
@@ -249,7 +249,7 @@ function song(raw: Raw, version: number): Song {
     output: raw.output,
     tracks: parsedTracks,
     patterns: parsedPatterns,
-    // La versión 1 no tenía samples propios: todos eran los de Pulso8.
+    // La versión 1 no tenía samples propios: todos eran los de ChipGRID.
     samples: version < 3 ? {} : samples(raw.samples),
     // Before version 4 there was no timeline nor master volume.
     arrangement: version < 4 ? [] : arrangement(raw.arrangement, parsedPatterns),
@@ -262,7 +262,8 @@ export function parseSong(source: string): ParseResult {
   try {
     const raw: unknown = JSON.parse(source);
     const top = record(raw);
-    if (top.format !== 'pulso8') return { ok: false, reason: 'damaged' };
+    // `pulso8` is the format name from before the app was renamed.
+    if (top.format !== 'chipgrid' && top.format !== 'pulso8') return { ok: false, reason: 'damaged' };
     if (typeof top.version === 'number' && top.version > VERSION) return { ok: false, reason: 'newer' };
     if (top.version !== 1 && top.version !== 2 && top.version !== 3 && top.version !== VERSION) return { ok: false, reason: 'damaged' };
     return { ok: true, song: song(top, top.version) };

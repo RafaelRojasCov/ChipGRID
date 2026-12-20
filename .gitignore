@@ -3,8 +3,12 @@ target/
 dist/
 .DS_Store
 .superpowers/
-public/pulso8.wasm
+public/chipgrid.wasm
 src-tauri/gen/
 e2e-results/
 playwright-report/
 test-results/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/hook.cache.json

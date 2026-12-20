@@ -1,6 +1,6 @@
 # Avisos de terceros
 
-Pulso8 se distribuye con la licencia GNU AGPL v3 o posterior (`AGPL-3.0-or-later`, ver `LICENSE`). La web y la aplicación de escritorio incluyen el código de estas dependencias, cada una con su propia licencia. El motor de audio (`crates/engine` y `crates/engine-wasm`) no tiene dependencias externas.
+ChipGRID se distribuye con la licencia GNU AGPL v3 o posterior (`AGPL-3.0-or-later`, ver `LICENSE`). La web y la aplicación de escritorio incluyen el código de estas dependencias, cada una con su propia licencia. El motor de audio (`crates/engine` y `crates/engine-wasm`) no tiene dependencias externas.
 
 ## Web y aplicación (JavaScript y CSS)
 
@@ -28,7 +28,7 @@ El texto completo de la licencia está en `public/licenses/atkinson-hyperlegible
 
 ## Codificador MP3
 
-`@breezystack/lamejs` es un port a JavaScript de LAME (https://lame.sourceforge.io/), publicado bajo la LGPL-3.0. Se carga como un módulo aparte, solo al exportar en MP3, y se puede sustituir por otra versión del mismo paquete: el código fuente completo de Pulso8 está publicado con la AGPL. Los textos de las licencias están en `public/licenses/LGPL-3.0.txt` y `public/licenses/GPL-3.0.txt` (la LGPL-3.0 se apoya en la GPL-3.0) y se copian junto a la fuente en la web (`dist/licenses/`) y en la aplicación.
+`@breezystack/lamejs` es un port a JavaScript de LAME (https://lame.sourceforge.io/), publicado bajo la LGPL-3.0. Se carga como un módulo aparte, solo al exportar en MP3, y se puede sustituir por otra versión del mismo paquete: el código fuente completo de ChipGRID está publicado con la AGPL. Los textos de las licencias están en `public/licenses/LGPL-3.0.txt` y `public/licenses/GPL-3.0.txt` (la LGPL-3.0 se apoya en la GPL-3.0) y se copian junto a la fuente en la web (`dist/licenses/`) y en la aplicación.
 
 ## Aplicación de escritorio (Rust)
 
@@ -46,5 +46,5 @@ El texto completo de la licencia está en `public/licenses/atkinson-hyperlegible
 Las crates con MPL-2.0 se usan sin modificar; su código fuente está publicado en crates.io. La lista completa, con la licencia de cada crate, sale con:
 
 ```sh
-cargo tree -e normal -p pulso8-studio -p pulso8-engine-wasm --prefix none --format "{p} {l}"
+cargo tree -e normal -p chipgrid-studio -p chipgrid-engine-wasm --prefix none --format "{p} {l}"
 ```

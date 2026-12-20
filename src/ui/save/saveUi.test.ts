@@ -11,7 +11,7 @@ const request = (initial: SaveRequest['initial'] = 'song'): SaveRequest => ({
   perform: vi.fn(async () => {}),
 });
 
-const target: SaveTarget = { format: 'song', fileName: 'Aventura.pulso8', path: '/a/Aventura.pulso8', sampleRate: 44100 };
+const target: SaveTarget = { format: 'song', fileName: 'Aventura.chipgrid', path: '/a/Aventura.chipgrid', sampleRate: 44100 };
 
 afterEach(() => {
   useSaveUi.getState().pending?.resolve(null);

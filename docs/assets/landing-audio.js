@@ -1,15 +1,15 @@
-/* Pulso8 landing page: looping demo music, floating volume control, mixer and live tiles.
+/* ChipGRID landing page: looping demo music, floating volume control, mixer, live pads and trace pulses.
    Vanilla JS, Web Audio API, no dependencies, no external requests.
    The page works without this file: the native <audio> element and the static tiles stay as the fallback. */
 (function () {
   'use strict';
 
   var TRACKS = [
-    { id: 'melodia', label: 'Melody', color: 'var(--blue)' },
-    { id: 'armonia', label: 'Harmony', color: 'var(--lilac)' },
-    { id: 'bajo', label: 'Bass', color: 'var(--mint)' },
-    { id: 'ruido', label: 'Noise', color: 'var(--yellow)' },
-    { id: 'samples', label: 'Samples', color: 'var(--pink)' }
+    { id: 'melodia', label: 'Melody', color: 'var(--p1)' },
+    { id: 'armonia', label: 'Harmony', color: 'var(--p2)' },
+    { id: 'bajo', label: 'Bass', color: 'var(--tri)' },
+    { id: 'ruido', label: 'Noise', color: 'var(--noi)' },
+    { id: 'samples', label: 'Samples', color: 'var(--dpcm)' }
   ];
   var IDS = TRACKS.map(function (t) { return t.id; });
   var STEM_DIR = 'assets/stems/';
@@ -67,7 +67,8 @@
   function init() {
     var box = document.getElementById('player');
     var mixerEl = document.getElementById('mixer');
-    var tilesStatic = document.getElementById('tiles');
+    var bankEl = document.getElementById('bank');
+    var barsEl = document.getElementById('bars');
     var nativeAudio = box && box.querySelector('audio');
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!box || !mixerEl || !AC || !window.fetch) return; // leave the static fallback
@@ -85,12 +86,12 @@
     var pattern = null, live = null, gridVisible = false, raf = 0;
 
     try {
-      var v = parseFloat(localStorage.getItem('pulso8.volume'));
+      var v = parseFloat(localStorage.getItem('chipgrid.volume'));
       if (isFinite(v)) st.volume = clamp01(v);
-      st.muted = localStorage.getItem('pulso8.muted') === '1';
+      st.muted = localStorage.getItem('chipgrid.muted') === '1';
     } catch (e) { /* storage unavailable */ }
     function savePrefs() {
-      try { localStorage.setItem('pulso8.volume', String(st.volume)); localStorage.setItem('pulso8.muted', st.muted ? '1' : '0'); } catch (e) { /* ignore */ }
+      try { localStorage.setItem('chipgrid.volume', String(st.volume)); localStorage.setItem('chipgrid.muted', st.muted ? '1' : '0'); } catch (e) { /* ignore */ }
     }
 
     /* ---- Floating control ---- */
@@ -328,58 +329,49 @@
       applyTracks(); render();
     });
 
-    /* ---- Live tiles ---- */
+    /* ---- Live pads and trace pulses ----
+       The pad rows already exist in the HTML (bar 1 of the pattern, as the static fallback). Here they are
+       repainted per bar and the current step is marked; each active step sends a pulse down its trace. */
     function buildTiles() {
-      if (!tilesStatic || !tilesStatic.parentNode) return;
+      if (!bankEl) return;
       var spb = pattern.stepsPerBar, bars = pattern.bars;
-      var grid = document.createElement('div');
-      grid.className = 'steps live' + ('IntersectionObserver' in window ? ' pre' : '');
-      grid.setAttribute('aria-hidden', 'true');
       var rows = [];
-      var order = TRACKS.map(function (t) { return t.id; });
-      order.forEach(function (id, ri) {
-        var def = TRACKS[ri];
-        var pt = pattern.tracks.filter(function (t) { return t.id === id; })[0];
-        if (!pt) return;
-        var rowEl = document.createElement('div');
-        rowEl.className = 'lg-row';
-        rowEl.style.setProperty('--c', def.color);
-        rowEl.style.setProperty('--row', String(rows.length));
+      TRACKS.forEach(function (def, ri) {
+        var pt = pattern.tracks.filter(function (t) { return t.id === def.id; })[0];
+        var unit = bankEl.querySelector('.unit[data-track="' + def.id + '"]');
+        if (!pt || !unit) return;
+        var padsEl = unit.querySelector('.pads');
+        padsEl.textContent = '';
         var cells = [];
         for (var c = 0; c < spb; c++) {
           var cell = document.createElement('i');
           cell.style.setProperty('--col', String(c));
-          rowEl.appendChild(cell);
+          padsEl.appendChild(cell);
           cells.push(cell);
         }
-        grid.appendChild(rowEl);
-        rows.push({ id: id, el: rowEl, cells: cells, steps: pt.steps });
+        rows.push({ id: def.id, el: unit, cells: cells, steps: pt.steps, pulse: unit.querySelector('.pulse'), led: unit.querySelector('.led') });
       });
-      var pips = document.createElement('div');
-      pips.className = 'lg-bars';
-      pips.setAttribute('aria-hidden', 'true');
       var pipEls = [];
-      for (var b = 0; b < bars; b++) { var s = document.createElement('span'); pips.appendChild(s); pipEls.push(s); }
-
-      var wrap = tilesStatic.parentNode;
-      wrap.insertBefore(pips, tilesStatic);
-      wrap.replaceChild(grid, tilesStatic);
-      live = { grid: grid, rows: rows, pips: pipEls, bar: -1, step: -1, spb: spb, bars: bars };
+      if (barsEl) {
+        barsEl.textContent = '';
+        for (var b = 0; b < bars; b++) { var s = document.createElement('span'); barsEl.appendChild(s); pipEls.push(s); }
+      }
+      live = { grid: bankEl, rows: rows, pips: pipEls, bar: -1, step: -1, spb: spb, bars: bars };
       paintBar(0);
 
       if ('IntersectionObserver' in window) {
+        bankEl.classList.add('pre');
         new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
             gridVisible = en.isIntersecting;
-            if (gridVisible && grid.classList.contains('pre')) {
-              // Reflow so the staggered entrance starts from the hidden state.
-              void grid.offsetWidth;
-              grid.classList.remove('pre');
-              grid.classList.add('in');
+            if (gridVisible && bankEl.classList.contains('pre')) {
+              void bankEl.offsetWidth; // reflow so the staggered entrance starts from the hidden state
+              bankEl.classList.remove('pre');
+              bankEl.classList.add('in');
             }
           });
           kick();
-        }, { threshold: 0.15 }).observe(grid);
+        }, { threshold: 0.15 }).observe(bankEl);
       } else {
         gridVisible = true;
       }
@@ -394,6 +386,13 @@
       live.pips.forEach(function (p, i) { p.classList.toggle('on', i === bar); });
     }
 
+    function restart(el, cls) {
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
     function update() {
       var pos = ctx.currentTime - startTime - (ctx.outputLatency || 0);
       if (pos < 0) pos = 0;
@@ -403,6 +402,10 @@
         live.rows.forEach(function (r) {
           if (live.step >= 0) r.cells[live.step].classList.remove('now');
           r.cells[p.step].classList.add('now');
+          if (r.steps[p.bar * live.spb + p.step] && isAudible(r.id, view) && st.vol[r.id] !== 0) {
+            restart(r.pulse, 'go');
+            restart(r.led, 'hit');
+          }
         });
         live.step = p.step;
       }

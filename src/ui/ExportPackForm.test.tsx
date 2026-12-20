@@ -42,7 +42,7 @@ const packTarget = (fileName: string): SaveTarget => ({ format: 'pack', fileName
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  chooser.pick = packTarget('Mi paquete.pulso8pack');
+  chooser.pick = packTarget('Mi paquete.chipgridpack');
   await userSounds.add(pulse('Chispa'));
   await userSounds.add(pulse('Zumbido'));
 });
@@ -84,18 +84,18 @@ test('al guardar abre la ventana solo con Paquete y escribe los sonidos marcados
   expect(askSave.mock.calls[0]![0]).toMatchObject({ formats: ['pack'], initial: 'pack', names: { pack: 'Mi paquete' } });
   expect(files.writeTarget).toHaveBeenCalledTimes(1);
   const [target, bytes] = files.writeTarget.mock.calls[0] as [SaveTarget, Uint8Array];
-  expect(target.fileName).toBe('Mi paquete.pulso8pack');
+  expect(target.fileName).toBe('Mi paquete.chipgridpack');
   const parsed = parsePack(new TextDecoder().decode(bytes));
   expect(parsed.ok && parsed.pack.sounds.map((s) => s.instrument.name)).toEqual(['Chispa']);
-  expect(onSaved).toHaveBeenCalledWith(t.saved('Mi paquete.pulso8pack', 1));
+  expect(onSaved).toHaveBeenCalledWith(t.saved('Mi paquete.chipgridpack', 1));
 });
 
 test('el aviso dice el nombre elegido en la ventana', async () => {
-  chooser.pick = packTarget('Otro nombre.pulso8pack');
+  chooser.pick = packTarget('Otro nombre.chipgridpack');
   show();
   fill();
   await save();
-  expect(onSaved).toHaveBeenCalledWith(t.saved('Otro nombre.pulso8pack', 2));
+  expect(onSaved).toHaveBeenCalledWith(t.saved('Otro nombre.chipgridpack', 2));
 });
 
 test('un error de exportPack se muestra junto al formulario y no abre la ventana', async () => {
@@ -129,8 +129,8 @@ test('exportUserPack devuelve null si se cancela', async () => {
   chooser.pick = null;
   const meta = { id: 'p', name: 'P', version: '1.0', author: 'A', description: '' };
   expect(await exportUserPack(['chispa'], meta)).toBeNull();
-  chooser.pick = packTarget('P.pulso8pack');
-  expect(await exportUserPack(['chispa'], meta)).toBe(t.saved('P.pulso8pack', 1));
+  chooser.pick = packTarget('P.chipgridpack');
+  expect(await exportUserPack(['chispa'], meta)).toBe(t.saved('P.chipgridpack', 1));
 });
 
 test('Cancelar vuelve atrás', () => {

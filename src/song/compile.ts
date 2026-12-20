@@ -198,7 +198,7 @@ function assemble(
 ): { words: Int32Array; auditionTrack: number } {
   const anySolo = song.tracks.some((t) => t.solo);
   // Solo viajan los samples que algún instrumento usa; un id desconocido queda sin sample (-1).
-  // Primero los propios de la canción (de paquetes), luego los de Pulso8 y por último los que trae
+  // Primero los propios de la canción (de paquetes), luego los de ChipGRID y por último los que trae
   // el sonido que se escucha.
   const own = song.samples ?? {};
   const bytesOf = (id: string, audition: boolean): Uint8Array | null => {

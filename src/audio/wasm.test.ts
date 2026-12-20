@@ -5,7 +5,7 @@ import { createNote, createSong } from '../song/factory';
 import type { Song } from '../song/types';
 import { createEngine } from './wasm';
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 
 function oneNote(): Int32Array {
   const song = createSong();

@@ -10,12 +10,12 @@ function validate(type: SoundType, shape: Shape): string {
   const kind = TYPE_KIND[type];
   const instrument = { id: 'azar', name: 'Azar', kind, ...shapeToMacros(type, shape), ...(kind === 'dpcm' ? { sampleId: 'golpe' } : {}) };
   const text = JSON.stringify({
-    format: 'pulso8pack',
+    format: 'chipgridpack',
     formatVersion: 1,
     id: 'azar',
     name: 'Azar',
     version: '1',
-    author: 'Pulso8',
+    author: 'ChipGRID',
     sounds: [{ category: TYPE_CATEGORIES[type][0], instrument, pitch: kind === 'pulse' || kind === 'triangle' ? 60 : 8 }],
     ...(kind === 'dpcm' ? { samples: { golpe: 'VVVV' } } : {}),
   });

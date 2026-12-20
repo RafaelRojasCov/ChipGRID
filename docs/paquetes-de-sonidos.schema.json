@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/RafaelRojasCov/Pulso8/docs/paquetes-de-sonidos.schema.json",
-  "title": "Paquete de sonidos de Pulso8 (.pulso8pack)",
-  "description": "Explicado en docs/paquetes-de-sonidos.md. Pulso8 comprueba además lo que un esquema no puede: ids y nombres únicos, que no se repitan los nombres de los sonidos de Pulso8, que cada sample sea base64 válido de 1 a 4081 bytes y que todos se usen, que loop y release caigan dentro de la secuencia (y loop antes que release), y que el archivo no pase de 512 KB.",
+  "$id": "https://github.com/RafaelRojasCov/ChipGRID/docs/paquetes-de-sonidos.schema.json",
+  "title": "Paquete de sonidos de ChipGRID (.chipgridpack)",
+  "description": "Explicado en docs/paquetes-de-sonidos.md. ChipGRID comprueba además lo que un esquema no puede: ids y nombres únicos, que no se repitan los nombres de los sonidos de ChipGRID, que cada sample sea base64 válido de 1 a 4081 bytes y que todos se usen, que loop y release caigan dentro de la secuencia (y loop antes que release), y que el archivo no pase de 512 KB.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -19,7 +19,7 @@
       "type": "string"
     },
     "format": {
-      "const": "pulso8pack"
+      "const": "chipgridpack"
     },
     "formatVersion": {
       "const": 1
@@ -28,9 +28,9 @@
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
       "maxLength": 48,
-      "description": "Identifica el paquete: instalar otro con el mismo id lo actualiza. Minúsculas sin tildes, números y guiones. «pulso8» está reservado.",
+      "description": "Identifica el paquete: instalar otro con el mismo id lo actualiza. Minúsculas sin tildes, números y guiones. «chipgrid» y «pulso8» están reservados.",
       "not": {
-        "const": "pulso8"
+        "enum": ["chipgrid", "pulso8"]
       }
     },
     "name": {
@@ -78,7 +78,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 40,
-            "description": "Apartado dentro de la categoría: bombos, cajas, toms, platillos, percusion (los de la batería de Pulso8) o un título propio."
+            "description": "Apartado dentro de la categoría: bombos, cajas, toms, platillos, percusion (los de la batería de ChipGRID) o un título propio."
           },
           "pitch": {
             "type": "integer",
@@ -104,7 +104,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 40,
-                "description": "Único dentro del paquete y distinto de los sonidos de Pulso8."
+                "description": "Único dentro del paquete y distinto de los sonidos de ChipGRID."
               },
               "kind": {
                 "enum": [

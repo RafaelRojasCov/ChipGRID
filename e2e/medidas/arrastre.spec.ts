@@ -84,7 +84,7 @@ test('arrastrar notas en el piano roll mientras suena (16 compases, kits llenos)
   await chooseFile(page, async () => {
     await page.getByRole('button', { name: 'Archivo' }).click();
     await page.getByRole('menuitem').filter({ has: page.getByText('Abrir…', { exact: true }) }).click();
-  }, { name: 'pesada.pulso8', mimeType: 'application/json', buffer: heavySongFile() });
+  }, { name: 'pesada.chipgrid', mimeType: 'application/json', buffer: heavySongFile() });
   await page.getByRole('textbox', { name: 'Nombre de la canción' }).waitFor();
 
   const song = heavySong();

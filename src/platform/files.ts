@@ -2,23 +2,30 @@ import { strings } from '../i18n';
 import type { SaveTarget } from '../ui/save/saveTypes';
 import type { FolderPort } from './folders';
 
-export const FILE_EXTENSION = 'pulso8';
-export const PACK_EXTENSION = 'pulso8pack';
+export const FILE_EXTENSION = 'chipgrid';
+export const PACK_EXTENSION = 'chipgridpack';
+/** Extensions from when the app was called Pulso8: still opened, never written. */
+export const LEGACY_FILE_EXTENSION = 'pulso8';
+export const LEGACY_PACK_EXTENSION = 'pulso8pack';
 export const WAV_EXTENSION = 'wav';
 export const MP3_EXTENSION = 'mp3';
 export const OGG_EXTENSION = 'ogg';
 
 /** Los archivos de texto que se abren: canciones y paquetes de sonidos. */
 export type TextKind = 'song' | 'pack';
-export const TEXT_TYPES: Record<TextKind, { extension: string; description: string }> = {
-  song: { extension: FILE_EXTENSION, description: strings.file.pickerDescription },
-  pack: { extension: PACK_EXTENSION, description: strings.packs.pickerDescription },
+export const TEXT_TYPES: Record<TextKind, { extension: string; extensions: string[]; description: string }> = {
+  song: { extension: FILE_EXTENSION, extensions: [FILE_EXTENSION, LEGACY_FILE_EXTENSION], description: strings.file.pickerDescription },
+  pack: { extension: PACK_EXTENSION, extensions: [PACK_EXTENSION, LEGACY_PACK_EXTENSION], description: strings.packs.pickerDescription },
 };
 
 /** ¿Tiene el nombre esa extensión? Sin distinguir mayúsculas. */
 export function hasExtension(name: string, extension: string): boolean {
   return name.toLowerCase().endsWith(`.${extension}`);
 }
+
+/** ¿Es un paquete de sonidos, con la extensión de ahora o la antigua? */
+export const isPackFile = (name: string): boolean =>
+  hasExtension(name, PACK_EXTENSION) || hasExtension(name, LEGACY_PACK_EXTENSION);
 
 /** Cómo se presenta cada tipo de archivo de audio en las descargas. */
 export const BINARY_TYPES: Record<string, { mime: string }> = {

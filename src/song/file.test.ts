@@ -33,6 +33,12 @@ describe('parseSong', () => {
     expect(parseSong(serializeSong(song))).toEqual({ ok: true, song });
   });
 
+  test('a file written as Pulso8 (format "pulso8") still opens', () => {
+    const song = sample();
+    const old = JSON.stringify({ ...JSON.parse(serializeSong(song)), format: 'pulso8' });
+    expect(parseSong(old)).toEqual({ ok: true, song });
+  });
+
   test('JSON roto → damaged; version 5 → newer', () => {
     expect(parseSong('{"format":')).toEqual(DAMAGED);
     expect(parseSong('')).toEqual(DAMAGED);
@@ -45,7 +51,7 @@ describe('parseSong', () => {
   });
 
   test('nunca lanza, sea cual sea el texto', () => {
-    const texts = ['null', '1', '[]', '"x"', '{}', 'true', '{"format":"pulso8"}', '{"format":"pulso8","version":1,"tracks":5}'];
+    const texts = ['null', '1', '[]', '"x"', '{}', 'true', '{"format":"chipgrid"}', '{"format":"chipgrid","version":1,"tracks":5}'];
     for (const text of texts) expect(parseSong(text)).toEqual(DAMAGED);
   });
 
@@ -238,8 +244,8 @@ describe('parseSong', () => {
 });
 
 describe('canción de ejemplo', () => {
-  test('examples/Aventura.pulso8 se abre y tiene notas en las cinco pistas', () => {
-    const text = readFileSync(new URL('../../examples/Aventura.pulso8', import.meta.url), 'utf8');
+  test('examples/Aventura.chipgrid se abre y tiene notas en las cinco pistas', () => {
+    const text = readFileSync(new URL('../../examples/Aventura.chipgrid', import.meta.url), 'utf8');
     const result = parseSong(text);
     expect(result.ok).toBe(true);
     if (!result.ok) return;

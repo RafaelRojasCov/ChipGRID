@@ -253,7 +253,7 @@ test('un golpe nuevo de samples se escucha en la pista de samples', () => {
 });
 
 describe('paquetes de sonidos', () => {
-  const install = () => act(async () => void (await packLibrary.install(examplePackText(), 'sonidos-extra.pulso8pack')));
+  const install = () => act(async () => void (await packLibrary.install(examplePackText(), 'sonidos-extra.chipgridpack')));
 
   test('sus sonidos salen en su categoría y apartado, con la marca del paquete', async () => {
     vi.useRealTimers();
@@ -310,10 +310,10 @@ describe('paquetes de sonidos', () => {
     expect(studio().song).toBe(song);
   });
 
-  test('arrastrar un .pulso8pack sobre la biblioteca lo instala', async () => {
+  test('arrastrar un .chipgridpack sobre la biblioteca lo instala', async () => {
     vi.useRealTimers();
     const library = screen.getByRole('complementary', { name: strings.sounds.title });
-    const file = new File([examplePackText()], 'sonidos-extra.pulso8pack', { type: 'application/json' });
+    const file = new File([examplePackText()], 'sonidos-extra.chipgridpack', { type: 'application/json' });
     const dataTransfer = { types: ['Files'], files: [file], dropEffect: 'none' };
     fireEvent.dragOver(library, { dataTransfer });
     expect(screen.getByText(strings.packs.dropHere)).toBeTruthy();
@@ -340,13 +340,13 @@ describe('paquetes de sonidos', () => {
   test('un paquete inválido soltado no se instala y el aviso dice por qué', async () => {
     vi.useRealTimers();
     const library = screen.getByRole('complementary', { name: strings.sounds.title });
-    const file = new File(['{"format":"pulso8pack","formatVersion":1}'], 'malo.pulso8pack');
+    const file = new File(['{"format":"chipgridpack","formatVersion":1}'], 'malo.chipgridpack');
     await act(async () => {
       fireEvent.drop(library, { dataTransfer: { types: ['Files'], files: [file] } });
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
     expect(useFileUi.getState().message).toBe(
-      strings.packs.invalid('malo.pulso8pack', strings.packs.errors.inPack(strings.packs.errors.missing('id'))),
+      strings.packs.invalid('malo.chipgridpack', strings.packs.errors.inPack(strings.packs.errors.missing('id'))),
     );
   });
 
@@ -372,7 +372,7 @@ describe('Mis sonidos y el creador', () => {
     expect(useCreator.getState().source).toEqual({ kind: 'new' });
   });
 
-  test('un sonido de Pulso8 solo ofrece editar una copia, también con el clic derecho', async () => {
+  test('un sonido de ChipGRID solo ofrece editar una copia, también con el clic derecho', async () => {
     const { useCreator } = await import('./creator/openCreator');
     fireEvent.click(screen.getByRole('button', { name: lib.more('Héroe') }));
     expect(screen.getByRole('menu', { name: lib.more('Héroe') })).toBeTruthy();

@@ -49,7 +49,7 @@ async function renderInBrowser(args: { words: number[]; sampleRate: number; seco
       self.postMessage({ seconds: (performance.now() - t0) / 1000, frames: done, peak });
     };`;
   const url = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
-  const wasm = await (await fetch('/pulso8.wasm')).arrayBuffer();
+  const wasm = await (await fetch('/chipgrid.wasm')).arrayBuffer();
   const w = new Worker(url);
   return new Promise((resolve, reject) => {
     w.onmessage = ({ data }) => (data.error ? reject(new Error(data.error)) : resolve(data));

@@ -54,9 +54,9 @@ export async function instantiateEngine(wasm: BufferSource): Promise<EngineExpor
   return instance.exports as unknown as EngineExports;
 }
 
-/** Sin `wasm`, descarga `pulso8.wasm`; las pruebas en Node y los Workers pasan los bytes. */
+/** Sin `wasm`, descarga `chipgrid.wasm`; las pruebas en Node y los Workers pasan los bytes. */
 export async function createEngine(sampleRate: number, wasm?: BufferSource): Promise<OfflineEngine> {
-  const bytes = wasm ?? (await (await fetch(assetUrl('pulso8.wasm'))).arrayBuffer());
+  const bytes = wasm ?? (await (await fetch(assetUrl('chipgrid.wasm'))).arrayBuffer());
   const x = await instantiateEngine(bytes);
   x.p8_init(sampleRate);
 

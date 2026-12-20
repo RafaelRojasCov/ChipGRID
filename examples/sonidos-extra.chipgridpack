@@ -1,11 +1,11 @@
 {
   "$schema": "../docs/paquetes-de-sonidos.schema.json",
-  "format": "pulso8pack",
+  "format": "chipgridpack",
   "formatVersion": 1,
   "id": "sonidos-extra",
   "name": "Sonidos extra",
   "version": "1.0",
-  "author": "Pulso8",
+  "author": "ChipGRID",
   "description": "Un paquete de ejemplo: una campanilla, un bajo, un acorde, dos golpes de batería (uno con sample) y un efecto.",
   "sounds": [
     {

@@ -1,10 +1,10 @@
-# Paquetes de sonidos (`.pulso8pack`)
+# Paquetes de sonidos (`.chipgridpack`)
 
-Un paquete de sonidos añade sonidos a la biblioteca de Pulso8. Es un archivo de texto en JSON con la extensión `.pulso8pack`: solo datos, nunca código. Pulso8 lo lee, lo comprueba entero y, si todo está bien, sus sonidos aparecen en la biblioteca junto a los que trae. Funciona igual en la web y en la aplicación de escritorio.
+Un paquete de sonidos añade sonidos a la biblioteca de ChipGRID. Es un archivo de texto en JSON con la extensión `.chipgridpack`: solo datos, nunca código. ChipGRID lo lee, lo comprueba entero y, si todo está bien, sus sonidos aparecen en la biblioteca junto a los que trae. Funciona igual en la web y en la aplicación de escritorio.
 
-Hay un paquete de ejemplo en [`examples/sonidos-extra.pulso8pack`](../examples/sonidos-extra.pulso8pack) y un esquema JSON en [`paquetes-de-sonidos.schema.json`](paquetes-de-sonidos.schema.json), que muchos editores usan para avisar de errores mientras escribes.
+Hay un paquete de ejemplo en [`examples/sonidos-extra.chipgridpack`](../examples/sonidos-extra.chipgridpack) y un esquema JSON en [`paquetes-de-sonidos.schema.json`](paquetes-de-sonidos.schema.json), que muchos editores usan para avisar de errores mientras escribes.
 
-## Crear sonidos y paquetes en Pulso8
+## Crear sonidos y paquetes en ChipGRID
 
 No hace falta escribir JSON para tener sonidos propios. El **Creador de sonidos** los hace con botones y perillas, los suena al momento y los guarda en **Mis sonidos**, dentro de la biblioteca. Desde allí se usan como los demás y se pueden exportar como paquete.
 
@@ -41,7 +41,7 @@ Elige un tipo y pulsa una **plantilla** (Suave, Brillante, Alegre, Bajo golpeado
 
 En el tipo **Sample**, **Origen** tiene dos caminos:
 
-- **Importar audio**: **Elegir audio…** acepta WAV, MP3, OGG, FLAC o un `.dmc` de FamiTracker. Pulso8 lo pasa a mono, quita el silencio del principio y del final, lo convierte al chip y lo recorta a un segundo, y avisa si ha tenido que recortarlo.
+- **Importar audio**: **Elegir audio…** acepta WAV, MP3, OGG, FLAC o un `.dmc` de FamiTracker. ChipGRID lo pasa a mono, quita el silencio del principio y del final, lo convierte al chip y lo recorta a un segundo, y avisa si ha tenido que recortarlo.
 - **Sintetizar**: elige un **Golpe** (bombo, caja, tom, palmas, cencerro o impacto) y ajusta **Tono**, **Pegada**, **Duración** y **Ruido**.
 
 Con un sample, la perilla de velocidad (de 0 a 15) decide la altura y la duración: a más velocidad, más agudo y más corto.
@@ -52,25 +52,25 @@ Con un sample, la perilla de velocidad (de 0 a 15) decide la altura y la duraci�
 - **Aplicar a la pista** pone el sonido en la pista desde la que se abrió, sin guardarlo en la biblioteca. Se puede deshacer. Si el sonido no es del tipo de esa pista, el botón lo avisa.
 - **Cancelar** cierra sin cambiar nada.
 
-**Mis sonidos** admite hasta 64 sonidos y 16 samples. Al llegar al límite, Pulso8 lo dice: exporta un paquete y borra algunos para hacer sitio.
+**Mis sonidos** admite hasta 64 sonidos y 16 samples. Al llegar al límite, ChipGRID lo dice: exporta un paquete y borra algunos para hacer sitio.
 
 ### Exportar un paquete
 
 1. Pulsa el botón **Paquetes de sonidos**, junto al título **Sonidos**.
 2. En la sección **Mis sonidos**, pulsa **Exportar paquete…**.
 3. Marca los sonidos que quieras, y pon el nombre, el `id`, la versión, el autor y, si quieres, una descripción.
-4. Pulsa **Guardar paquete…**. Se guarda un archivo `.pulso8pack`, que se instala en otro Pulso8 con **Instalar paquete…**.
+4. Pulsa **Guardar paquete…**. Se guarda un archivo `.chipgridpack`, que se instala en otro ChipGRID con **Instalar paquete…**.
 
 Escribir el JSON a mano, como se explica más abajo, sigue siendo posible. Un paquete hecho a mano se instala igual que uno exportado.
 
 ## Usar un paquete
 
-- **Instalar:** en la biblioteca de sonidos, al final de la lista, pulsa **Instalar paquete…** y elige el archivo. También puedes arrastrar el archivo `.pulso8pack` sobre la biblioteca.
-- **Actualizar:** instala la versión nueva. Si ya hay un paquete con el mismo `id`, se sustituye y Pulso8 te dice de qué versión a qué versión pasó.
+- **Instalar:** en la biblioteca de sonidos, al final de la lista, pulsa **Instalar paquete…** y elige el archivo. También puedes arrastrar el archivo `.chipgridpack` sobre la biblioteca.
+- **Actualizar:** instala la versión nueva. Si ya hay un paquete con el mismo `id`, se sustituye y ChipGRID te dice de qué versión a qué versión pasó.
 - **Ver y desinstalar:** el botón del paquete, junto al título **Sonidos**, abre **Paquetes de sonidos**: los instalados, con su autor, su versión y cuántos sonidos tienen. **Desinstalar** pregunta antes.
-- Los paquetes instalados se guardan en el equipo (en el almacén del navegador o de la aplicación) y siguen ahí al volver a abrir Pulso8.
+- Los paquetes instalados se guardan en el equipo (en el almacén del navegador o de la aplicación) y siguen ahí al volver a abrir ChipGRID.
 
-Los sonidos de un paquete se usan igual que los demás: clic para escucharlos, doble clic o **Usar** para ponerlos en la pista elegida, y arrastrarlos a una pista. Llevan una marca discreta (un pequeño paquete a la derecha) y, al pasar por encima, dicen de qué paquete vienen. Van detrás de los de Pulso8 en su categoría; por eso **Añadir golpe** ofrece primero los golpes de Pulso8 y luego los de los paquetes.
+Los sonidos de un paquete se usan igual que los demás: clic para escucharlos, doble clic o **Usar** para ponerlos en la pista elegida, y arrastrarlos a una pista. Llevan una marca discreta (un pequeño paquete a la derecha) y, al pasar por encima, dicen de qué paquete vienen. Van detrás de los de ChipGRID en su categoría; por eso **Añadir golpe** ofrece primero los golpes de ChipGRID y luego los de los paquetes.
 
 **Las canciones no dependen de los paquetes.** Al poner un sonido en una canción, la canción se queda con una copia completa: sus secuencias y, si tiene, su sample. Una canción se abre y suena igual en un equipo sin el paquete, y desinstalar o actualizar un paquete no cambia ninguna canción.
 
@@ -79,7 +79,7 @@ Los sonidos de un paquete se usan igual que los demás: clic para escucharlos, d
 ```json
 {
   "$schema": "../docs/paquetes-de-sonidos.schema.json",
-  "format": "pulso8pack",
+  "format": "chipgridpack",
   "formatVersion": 1,
   "id": "mi-paquete",
   "name": "Mi paquete",
@@ -122,29 +122,29 @@ Los sonidos de un paquete se usan igual que los demás: clic para escucharlos, d
 
 | Campo | Obligatorio | Qué es |
 |---|---|---|
-| `format` | Sí | Siempre `"pulso8pack"`. |
-| `formatVersion` | Sí | Versión del formato: hoy `1`. Un paquete con un número mayor necesita una versión más nueva de Pulso8. |
-| `id` | Sí | Identifica el paquete. Minúsculas sin tildes, números y guiones (`mi-paquete`), hasta 48 caracteres. Instalar otro paquete con el mismo `id` lo actualiza. `pulso8` está reservado. |
+| `format` | Sí | Siempre `"chipgridpack"`. |
+| `formatVersion` | Sí | Versión del formato: hoy `1`. Un paquete con un número mayor necesita una versión más nueva de ChipGRID. |
+| `id` | Sí | Identifica el paquete. Minúsculas sin tildes, números y guiones (`mi-paquete`), hasta 48 caracteres. Instalar otro paquete con el mismo `id` lo actualiza. `chipgrid` (y `pulso8`) están reservados. |
 | `name` | Sí | Nombre que se ve, de 1 a 60 caracteres. |
 | `version` | Sí | Como `"1.0"` o `"1.2.3"`. |
 | `author` | Sí | Quién lo hizo, de 1 a 60 caracteres. |
 | `description` | No | Hasta 400 caracteres. |
 | `sounds` | Sí | Lista de 1 a 64 sonidos. |
 | `samples` | Si hay sonidos `dpcm` | Samples DPCM en base64, por nombre (hasta 16). |
-| `$schema` | No | Ruta al esquema JSON, para el editor. Pulso8 no la usa. |
+| `$schema` | No | Ruta al esquema JSON, para el editor. ChipGRID no la usa. |
 
 Cualquier otro campo es un error: así una errata (`"volumen"` en vez de `"volume"`) no pasa callada.
 
 ### Cada sonido
 
-Tiene la misma forma que los sonidos que trae Pulso8:
+Tiene la misma forma que los sonidos que trae ChipGRID:
 
 | Campo | Obligatorio | Qué es |
 |---|---|---|
 | `category` | Sí | `melodias`, `bajos`, `arpegios`, `bateria` o `efectos`. |
-| `group` | No | Apartado dentro de la categoría, de 1 a 40 caracteres. Con `bombos`, `cajas`, `toms`, `platillos` o `percusion` va con los de Pulso8 de ese apartado; cualquier otro texto crea un apartado con ese título. |
+| `group` | No | Apartado dentro de la categoría, de 1 a 40 caracteres. Con `bombos`, `cajas`, `toms`, `platillos` o `percusion` va con los de ChipGRID de ese apartado; cualquier otro texto crea un apartado con ese título. |
 | `instrument.id` | Sí | Único dentro del paquete, con las mismas reglas que el `id` del paquete. |
-| `instrument.name` | Sí | Nombre que se ve, de 1 a 40 caracteres. Único dentro del paquete (sin distinguir mayúsculas) y distinto de los de Pulso8 («Bombo», «Héroe»…). |
+| `instrument.name` | Sí | Nombre que se ve, de 1 a 40 caracteres. Único dentro del paquete (sin distinguir mayúsculas) y distinto de los de ChipGRID («Bombo», «Héroe»…). |
 | `instrument.kind` | Sí | El canal del chip: `pulse` (pulso: melodías, efectos), `triangle` (triángulo: bajos), `noise` (ruido: batería) o `dpcm` (samples). El sonido solo se puede poner en pistas de ese tipo. |
 | `instrument.volume` | Sí | Secuencia de volumen. |
 | `instrument.arpeggio` | No | Secuencia de arpegio. Sin ella, `[0]`. |
@@ -175,7 +175,7 @@ Cada secuencia da un valor por cuadro, 60 veces por segundo, mientras suena la n
 
 ### Los samples
 
-Un sample es audio DPCM del chip de la NES: cada bit sube (1) o baja (0) el nivel en 2 unidades, empezando por el bit menos significativo de cada byte. Es el mismo formato que los archivos `.dmc` de FamiTracker. Pulso8 los reproduce a la velocidad del `pitch` del sonido; a la 15 (33 143 bits por segundo), los 4081 bytes del máximo duran casi un segundo.
+Un sample es audio DPCM del chip de la NES: cada bit sube (1) o baja (0) el nivel en 2 unidades, empezando por el bit menos significativo de cada byte. Es el mismo formato que los archivos `.dmc` de FamiTracker. ChipGRID los reproduce a la velocidad del `pitch` del sonido; a la 15 (33 143 bits por segundo), los 4081 bytes del máximo duran casi un segundo.
 
 En el paquete van en `samples`, por nombre (minúsculas, números y guiones), como texto base64 estándar, sin saltos de línea. Cada sample tiene de 1 a 4081 bytes, y todos tienen que usarse en algún sonido. Para pasar un `.dmc` a base64:
 
@@ -186,13 +186,13 @@ base64 -w0 golpe.dmc       # Linux
 
 ### Límites y comprobaciones
 
-Al instalar, Pulso8 comprueba todo lo anterior y además que el archivo no pase de 512 KB. Si algo falla, el paquete no se instala y el aviso dice qué y dónde, por ejemplo:
+Al instalar, ChipGRID comprueba todo lo anterior y además que el archivo no pase de 512 KB. Si algo falla, el paquete no se instala y el aviso dice qué y dónde, por ejemplo:
 
-> No se instaló «mi-paquete.pulso8pack». El sonido 2 («Toc»): «pitch» vale 20 y debe estar entre 0 y 15.
+> No se instaló «mi-paquete.chipgridpack». El sonido 2 («Toc»): «pitch» vale 20 y debe estar entre 0 y 15.
 
 ## Ideas para hacer un buen paquete
 
 - Prueba cada sonido en una pista antes de publicarlo: la biblioteca lo toca a la altura de `pitch`.
 - Pon nombres cortos y claros: la biblioteca es estrecha.
-- Para la batería, usa los apartados de Pulso8 (`bombos`, `cajas`…): así cada golpe sale junto a los parecidos.
+- Para la batería, usa los apartados de ChipGRID (`bombos`, `cajas`…): así cada golpe sale junto a los parecidos.
 - Sube `version` cada vez que cambies algo: quien lo reinstale verá que se actualizó.

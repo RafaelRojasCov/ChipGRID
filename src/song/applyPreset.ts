@@ -4,7 +4,7 @@ import { type StudioState, useStudio } from './store';
 import type { Song, Track } from './types';
 
 /** Tipo de dato de un preset arrastrado desde la biblioteca; su valor es el id del preset. */
-export const PRESET_MIME = 'application/x-pulso8-preset';
+export const PRESET_MIME = 'application/x-chipgrid-preset';
 
 /** ¿Sirve este sonido para esta pista? Cada tipo de sonido va en su canal. */
 export function presetFits(preset: Pick<Preset, 'instrument'>, track: Pick<Track, 'kind'>): boolean {

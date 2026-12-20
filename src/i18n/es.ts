@@ -1,9 +1,9 @@
 export const es = {
   app: {
-    title: 'Pulso8',
+    title: 'ChipGRID',
   },
   audio: {
-    unsupported: 'Este navegador no admite el audio que necesita Pulso8.',
+    unsupported: 'Este navegador no admite el audio que necesita ChipGRID.',
     engineFailed: 'No se pudo cargar el motor de audio.',
     outputLost: 'Se perdió la salida de audio. Vuelve a pulsar reproducir.',
     songFailed: 'No se pudo reproducir la canción.',
@@ -39,10 +39,10 @@ export const es = {
   },
   file: {
     untitled: 'Sin título',
-    pickerDescription: 'Canción de Pulso8',
+    pickerDescription: 'Canción de ChipGRID',
     damaged: (name: string) => `«${name}» está dañado y no se pudo abrir. Tu canción sigue como estaba.`,
     newer: (name: string) =>
-      `«${name}» se hizo con una versión más nueva de Pulso8 y esta no lo puede abrir. Tu canción sigue como estaba.`,
+      `«${name}» se hizo con una versión más nueva de ChipGRID y esta no lo puede abrir. Tu canción sigue como estaba.`,
     openFailedAny: (reason: string) => `No se pudo abrir el archivo: ${reason}.`,
     saveFailed: (reason: string) => `No se pudo guardar: ${reason}. Los cambios siguen sin guardar.`,
     unknownError: 'error desconocido',
@@ -50,7 +50,7 @@ export const es = {
     systemError: (detail: string) => `el sistema respondió «${detail}»`,
     /** Por qué no se pudo escribir un archivo en el escritorio. */
     writeErrors: {
-      notAllowed: 'Pulso8 no tiene permiso para escribir en ese archivo',
+      notAllowed: 'ChipGRID no tiene permiso para escribir en ese archivo',
       storageFull: 'el disco está lleno',
       permissionDenied: 'el sistema no deja escribir en esa carpeta',
       notFound: 'la carpeta ya no existe',
@@ -60,7 +60,7 @@ export const es = {
     rescued:
       'El autoguardado anterior estaba dañado y no se pudo recuperar, así que se empezó con la canción de ejemplo. Las canciones que guardaste en archivos no se han tocado.',
     autosaveFailed:
-      'No se pudo autoguardar. Si Pulso8 se cierra de golpe, se perderían los cambios desde el último guardado en archivo. Guarda la canción en un archivo.',
+      'No se pudo autoguardar. Si ChipGRID se cierra de golpe, se perderían los cambios desde el último guardado en archivo. Guarda la canción en un archivo.',
     unavailable:
       'No se pudo leer el autoguardado: esta sesión no se guardará sola. Guarda la canción en un archivo.',
   },
@@ -112,7 +112,7 @@ export const es = {
     replace: (name: string, folder: string) => `Ya existe «${name}» en ${folder}. ¿Reemplazarlo?`,
     replaceButton: 'Reemplazar',
     noPermission:
-      'Pulso8 no tiene permiso para ver esta carpeta. Puedes darlo en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.',
+      'ChipGRID no tiene permiso para ver esta carpeta. Puedes darlo en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.',
     listFailed: (reason: string) => `No se pudo abrir la carpeta: ${reason}.`,
     newFolderFailed: (reason: string) => `No se pudo crear la carpeta: ${reason}.`,
     failed: (reason: string) => `No se pudo guardar: ${reason}.`,
@@ -237,14 +237,14 @@ export const es = {
   packs: {
     /** Lo que lleva el botón de la biblioteca y del diálogo. */
     install: 'Instalar paquete…',
-    dropHint: 'o arrastra aquí un archivo .pulso8pack',
+    dropHint: 'o arrastra aquí un archivo .chipgridpack',
     manage: 'Paquetes de sonidos',
     manageHint: 'Mira los paquetes instalados o desinstálalos.',
-    pickerDescription: 'Paquete de sonidos de Pulso8',
+    pickerDescription: 'Paquete de sonidos de ChipGRID',
     title: 'Paquetes de sonidos',
     intro:
       'Un paquete añade sonidos a la biblioteca. Las canciones guardan una copia de los sonidos que usan: si desinstalas un paquete, tus canciones siguen sonando igual.',
-    empty: 'Aún no hay paquetes instalados. Instala uno con el botón de abajo o arrastra un archivo .pulso8pack a la biblioteca.',
+    empty: 'Aún no hay paquetes instalados. Instala uno con el botón de abajo o arrastra un archivo .chipgridpack a la biblioteca.',
     list: 'Paquetes instalados',
     by: (author: string) => `de ${author}`,
     version: (version: string) => `versión ${version}`,
@@ -264,18 +264,18 @@ export const es = {
     reinstalled: (name: string, version: string) => `El paquete «${name}» ${version} ya estaba instalado; se ha vuelto a instalar.`,
     uninstalled: (name: string) => `Paquete «${name}» desinstalado. Tus canciones no cambian.`,
     notStored:
-      'No se pudo guardar en este equipo: el paquete solo estará hasta que cierres Pulso8.',
-    notAPackFile: (name: string) => `«${name}» no es un paquete de sonidos: tiene que terminar en .pulso8pack.`,
+      'No se pudo guardar en este equipo: el paquete solo estará hasta que cierres ChipGRID.',
+    notAPackFile: (name: string) => `«${name}» no es un paquete de sonidos: tiene que terminar en .chipgridpack.`,
     readFailed: (name: string, reason: string) => `No se pudo leer «${name}»: ${reason}.`,
     invalid: (name: string, reason: string) => `No se instaló «${name}». ${reason}`,
     /** Por qué un paquete no es válido. Cada frase termina en punto. */
     errors: {
       tooBig: (kb: number, max: number) => `El archivo pesa ${kb} KB y un paquete puede pesar como mucho ${max} KB.`,
       notJson: 'El archivo no es JSON válido.',
-      notPack: 'No es un paquete de sonidos de Pulso8: falta "format": "pulso8pack".',
+      notPack: 'No es un paquete de sonidos de ChipGRID: falta "format": "chipgridpack".',
       newer: (version: number) =>
-        `Usa la versión ${version} del formato, más nueva que la que entiende esta versión de Pulso8. Actualiza Pulso8 para instalarlo.`,
-      reservedId: (id: string) => `El id «${id}» está reservado para los sonidos que trae Pulso8.`,
+        `Usa la versión ${version} del formato, más nueva que la que entiende esta versión de ChipGRID. Actualiza ChipGRID para instalarlo.`,
+      reservedId: (id: string) => `El id «${id}» está reservado para los sonidos que trae ChipGRID.`,
       /** Dónde está el problema. */
       inPack: (problem: string) => `El paquete: ${problem}.`,
       inSound: (n: number, name: string | null, problem: string) =>
@@ -303,7 +303,7 @@ export const es = {
       kind: (value: string) => `el tipo «${value}» no existe; usa pulse, triangle, noise o dpcm`,
       duplicateId: (id: string) => `hay otro sonido con el id «${id}»`,
       duplicateName: (name: string) => `hay otro sonido que se llama «${name}»`,
-      builtInName: (name: string) => `«${name}» ya es el nombre de un sonido de Pulso8; elige otro`,
+      builtInName: (name: string) => `«${name}» ya es el nombre de un sonido de ChipGRID; elige otro`,
       needsSample: 'un sonido dpcm necesita «instrument.sampleId» con el nombre de uno de los samples del paquete',
       noSample: 'solo los sonidos dpcm usan samples: quita «instrument.sampleId»',
       unknownSample: (id: string) => `usa el sample «${id}», que no está en «samples»`,
@@ -319,7 +319,7 @@ export const es = {
     button: 'Exportar paquete…',
     empty: 'Aún no has creado sonidos propios. Crea uno y podrás exportarlo como paquete.',
     title: 'Exportar paquete',
-    intro: 'Elige los sonidos y dale un nombre. Se guarda un archivo .pulso8pack que se puede instalar en otro Pulso8.',
+    intro: 'Elige los sonidos y dale un nombre. Se guarda un archivo .chipgridpack que se puede instalar en otro ChipGRID.',
     sounds: 'Sonidos del paquete',
     name: 'Nombre del paquete',
     id: 'Id',
@@ -337,7 +337,7 @@ export const es = {
     name: 'Mis sonidos',
     added: (name: string) => `«${name}» guardado en Mis sonidos.`,
     updated: (name: string) => `«${name}» actualizado en Mis sonidos.`,
-    notStored: 'No se pudo guardar en este equipo: el sonido solo estará hasta que cierres Pulso8.',
+    notStored: 'No se pudo guardar en este equipo: el sonido solo estará hasta que cierres ChipGRID.',
     full: (max: number) =>
       `Mis sonidos ya tiene el máximo de ${max} sonidos. Exporta un paquete y borra algunos para hacer sitio.`,
     fullSamples: (max: number) =>
@@ -640,8 +640,8 @@ export const es = {
   },
   /** La ventana de bienvenida con las formas de apoyar el proyecto. */
   support: {
-    title: '¿Te gusta Pulso8?',
-    intro: 'Pulso8 es software libre y gratuito. Tu opinión lo mejora.',
+    title: '¿Te gusta ChipGRID?',
+    intro: 'ChipGRID es software libre y gratuito. Tu opinión lo mejora.',
     star: { label: 'Dar una estrella en GitHub', hint: 'Ayuda a que más gente encuentre el proyecto.' },
     feedback: { label: 'Enviar comentarios', hint: 'Cuéntanos qué te gusta y qué echas de menos.' },
     issue: { label: 'Reportar un problema', hint: 'Algo falla o no se comporta como esperas.' },

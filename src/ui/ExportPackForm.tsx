@@ -19,7 +19,7 @@ interface ExportPackFormProps {
   onCancel: () => void;
 }
 
-/** Formulario para exportar Mis sonidos como un paquete `.pulso8pack`. */
+/** Formulario para exportar Mis sonidos como un paquete `.chipgridpack`. */
 export function ExportPackForm({ sounds, titleId, onSaved, onCancel }: ExportPackFormProps) {
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(sounds.map((s) => s.id)));
   const [name, setName] = useState('');

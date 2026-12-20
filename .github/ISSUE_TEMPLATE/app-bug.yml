@@ -1,5 +1,5 @@
 name: Issue reported from the app
-description: Something fails or does not behave as expected in Pulso8.
+description: Something fails or does not behave as expected in ChipGRID.
 title: "[Bug] "
 labels: ["bug", "from-app"]
 body:

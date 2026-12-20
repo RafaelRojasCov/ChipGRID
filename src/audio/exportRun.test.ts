@@ -7,7 +7,7 @@ import { renderLoop } from './renderLoop';
 import { encodeWav } from './wav';
 import { createEngine } from './wasm';
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 
 function request(rate = 44100): ExportRequest {
   const song = createSong();

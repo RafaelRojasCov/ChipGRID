@@ -1,5 +1,5 @@
 /*
- * Lenguaje visual de Pulso8. `static` publica todas las variables, también las que solo
+ * Visual language of ChipGRID: a matte midnight-blue solder mask with copper-line hairlines, gold pads and silkscreen white. `static` publica todas las variables, también las que solo
  * se leen desde un canvas. Se usan como utilidades de Tailwind (bg-panel, text-ink-soft…)
  * o como var(--color-…). El contraste lo comprueba theme.test.ts.
  */
@@ -8,21 +8,21 @@
   --color-*: initial;
 
   /* Superficies, de la más hundida a la más cercana. */
-  --color-sunken: #15181b; /* pozos: lectura de la barra, cuadrícula, piano roll */
-  --color-ground: #1b1f23; /* fondo de la ventana y del área del patrón */
-  --color-panel: #22272c; /* barra superior, Sonidos y panel inferior */
-  --color-raised: #2f363d; /* botón encendido, pestaña elegida, aviso, explicación */
-  --color-raised-hover: #384048; /* lo mismo con el cursor encima */
+  --color-sunken: #0a1626; /* pozos: lectura de la barra, cuadrícula, piano roll */
+  --color-ground: #0e1c30; /* fondo de la ventana y del área del patrón */
+  --color-panel: #13243b; /* barra superior, Sonidos y panel inferior */
+  --color-raised: #1e3453; /* botón encendido, pestaña elegida, aviso, explicación */
+  --color-raised-hover: #274166; /* lo mismo con el cursor encima */
 
   /* Líneas. */
-  --color-line: #333a41; /* separa regiones; es decorativa */
-  --color-edge: #8a949e; /* borde que hay que ver para usar un control (3:1) */
+  --color-line: #22385a; /* separa regiones; es decorativa */
+  --color-edge: #8197b4; /* borde que hay que ver para usar un control (3:1) */
   --color-focus: #ffffff; /* anillo de foco del teclado */
 
   /* Texto. */
-  --color-ink: #f1f3f4; /* principal */
-  --color-ink-soft: #b3bbc3; /* secundario e iconos en reposo */
-  --color-on-color: #14181b; /* sobre el acento o un color de sonido */
+  --color-ink: #eef3fa; /* principal */
+  --color-ink-soft: #a9b9ce; /* secundario e iconos en reposo */
+  --color-on-color: #0a1626; /* sobre el acento o un color de sonido */
 
   /* Acento único, para la acción principal: reproducir y exportar. */
   --color-accent: #f8b800;
@@ -34,6 +34,9 @@
   --color-triangle: #58d854; /* triángulo */
   --color-noise: #c6a8f8; /* ruido */
   --color-dpcm: #fc7ca4; /* samples */
+
+  /* Wordmark only: Barlow Condensed 800. */
+  --font-wordmark: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 
   /* Letra: Atkinson Hyperlegible, hecha para no confundir 0/O ni 1/l/I. */
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
@@ -60,6 +63,14 @@
   --spacing-bar: 48px; /* barra de patrones y cabecera del panel inferior */
 }
 
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-800-latin.woff2') format('woff2');
+}
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -81,6 +92,34 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-color);
+  }
+
+  input {
+    caret-color: var(--color-accent);
+  }
+
+  input[type='range'] {
+    accent-color: var(--color-accent);
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    background: var(--color-sunken);
+    border: 1px solid var(--color-line);
+    height: 6px;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    background: var(--color-accent);
+    border: 0;
+  }
+
+  * {
+    scrollbar-color: var(--color-edge) var(--color-sunken);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -100,4 +139,10 @@
     transition-duration: 0s !important;
     animation-duration: 0s !important;
   }
+}
+
+/* Silkscreen label: color and letterform only. */
+@utility silk {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }

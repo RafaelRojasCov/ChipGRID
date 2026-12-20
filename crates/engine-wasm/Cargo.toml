@@ -1,5 +1,5 @@
 [package]
-name = "pulso8-engine-wasm"
+name = "chipgrid-engine-wasm"
 description = "Puente extern \"C\" del motor para WebAssembly (sin wasm-bindgen)"
 edition.workspace = true
 version.workspace = true
@@ -9,4 +9,4 @@ license.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-pulso8-engine = { path = "../engine" }
+chipgrid-engine = { path = "../engine" }

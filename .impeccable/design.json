@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: ChipGRID",
+  "extensions": {
+    "colorMeta": {
+      "solder-mask": { "role": "neutral", "displayName": "Solder Mask", "canonical": "#0a1a30", "tonalRamp": ["#030a14", "#07132a", "#0a1a30", "#0f2a4d", "#1b3d6e", "#2a5a9c", "#6a9dd6", "#aac0de"] },
+      "action-gold": { "role": "primary", "displayName": "Action Gold", "canonical": "#f8b800", "tonalRamp": ["#1a1200", "#4d3700", "#7d5c00", "#b08400", "#f8b800", "#ffcb3d", "#ffd35c", "#ffecb3"] },
+      "enig-gold": { "role": "secondary", "displayName": "ENIG Gold", "canonical": "#e8b84a", "tonalRamp": ["#2a2010", "#4f3f1c", "#7d6630", "#a8883c", "#e8b84a", "#efca75", "#f5dba0", "#faedd0"] },
+      "copper-trace": { "role": "neutral", "displayName": "Copper Trace", "canonical": "#2a5a9c", "tonalRamp": ["#0f2a4d", "#1b3d6e", "#2a5a9c", "#4478b8", "#6a9dd6", "#8fb5e0", "#aac0de", "#d4e0f0"] },
+      "silkscreen": { "role": "neutral", "displayName": "Silkscreen White", "canonical": "#f2f6fb", "tonalRamp": ["#5d6b80", "#7d8da6", "#aac0de", "#c8d6ea", "#dde7f4", "#f2f6fb", "#f8fafd", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "wordmark": { "displayName": "Wordmark", "purpose": "CHIP in white, GRID in gold, beside the IC mark." },
+      "headline": { "displayName": "Region headline", "purpose": "Uppercase region titles on the landing." },
+      "title": { "displayName": "Silkscreen title", "purpose": "Channel names, feature terms, pad labels." },
+      "body": { "displayName": "Body", "purpose": "All reading text, 56-66ch." },
+      "data": { "displayName": "Designator / data", "purpose": "Reference designators, values, table heads, code." }
+    },
+    "shadows": [
+      { "name": "floating-bar", "value": "0 10px 24px -6px rgba(0,0,0,.65)", "purpose": "Only on the floating landing volume bar." }
+    ],
+    "motion": [
+      { "name": "ease-landing", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "Pad hover, LED hit, step pop-in (.18-.4s)." },
+      { "name": "ease-settle", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "App transitions, 120ms." },
+      { "name": "trace-travel", "value": ".46s cubic-bezier(.3, .6, .4, 1)", "purpose": "Signal pulse travelling a trace in time with audio." }
+    ],
+    "breakpoints": [
+      { "name": "bank-stack", "value": "900px" },
+      { "name": "narrow", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pad",
+      "kind": "button",
+      "refersTo": "pad-primary",
+      "description": "Primary action: open the app or download.",
+      "html": "<a class=\"ds-pad ds-pad-primary\" href=\"#\">Open in browser</a>",
+      "css": ".ds-pad{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 22px;font:700 1.15rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:2px solid #e8b84a;color:#e8b84a;background:#07132a;transition:background-color .18s,color .18s,border-color .18s}.ds-pad-primary{background:#f8b800;border-color:#f8b800;color:#1a1200}.ds-pad-primary:hover{background:#ffd35c;border-color:#ffd35c}.ds-pad:focus-visible{outline:3px solid #f8b800;outline-offset:3px}"
+    },
+    {
+      "name": "Outline Pad",
+      "kind": "button",
+      "refersTo": "pad-outline",
+      "description": "Secondary action.",
+      "html": "<a class=\"ds-pad-o\" href=\"#\">Download</a>",
+      "css": ".ds-pad-o{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 22px;font:700 1.15rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:2px solid #e8b84a;color:#e8b84a;background:#07132a;transition:background-color .18s,color .18s}.ds-pad-o:hover{background:#e8b84a;color:#1a1200}.ds-pad-o:focus-visible{outline:3px solid #f8b800;outline-offset:3px}"
+    },
+    {
+      "name": "Channel Chip",
+      "kind": "custom",
+      "refersTo": "chip-package",
+      "description": "IC package for one NES channel with pins, designator and step pads.",
+      "html": "<div class=\"ds-chip\"><span class=\"ds-ref\">U1</span><div class=\"ds-name\">Pulse 1</div><div class=\"ds-type\">Square wave</div><div class=\"ds-pads\"><i class=\"on\"></i><i></i><i></i><i></i><i class=\"on\"></i><i></i><i></i><i></i></div></div>",
+      "css": ".ds-chip{position:relative;background:#0f2a4d;border:1px solid #2a5a9c;padding:22px 16px 20px 22px;margin:0 14px;width:220px;color:#f2f6fb}.ds-chip::before,.ds-chip::after{content:'';position:absolute;top:8px;bottom:8px;width:10px;background:repeating-linear-gradient(to bottom,#e8b84a 0 5px,transparent 5px 11px)}.ds-chip::before{left:-11px}.ds-chip::after{right:-11px}.ds-ref{font:500 .85rem/1 'Chivo Mono',monospace;letter-spacing:.06em}.ds-name{margin-top:8px;font:800 2rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#3cbcfc}.ds-type{margin-top:6px;font:400 .78rem/1.2 'Chivo Mono',monospace;text-transform:uppercase;color:#aac0de}.ds-pads{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:16px}.ds-pads i{display:block;aspect-ratio:1/2.4;background:#07132a;border:1px solid #1b3d6e}.ds-pads i.on{background:#3cbcfc;border-color:#3cbcfc}"
+    },
+    {
+      "name": "Mixer Row",
+      "kind": "custom",
+      "refersTo": "mixer-well",
+      "description": "Channel strip with solo, mute and level.",
+      "html": "<div class=\"ds-mx\"><span class=\"ds-mxn\">Triangle</span><input type=\"range\" value=\"70\" aria-label=\"Level\"></div>",
+      "css": ".ds-mx{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:6px;padding:2px 8px 2px 12px;background:#0f2a4d;border:1px solid #2a5a9c;width:300px}.ds-mxn{font:800 1.3rem/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#58d854}.ds-mx input{-webkit-appearance:none;appearance:none;height:40px;background:transparent;width:100%}.ds-mx input::-webkit-slider-runnable-track{height:4px;background:#2a5a9c}.ds-mx input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-9px;border-radius:0;background:#58d854;border:2px solid #0a1a30}"
+    },
+    {
+      "name": "Spec Row",
+      "kind": "custom",
+      "refersTo": "mixer-well",
+      "description": "Ruled table row: designator, channel, value, description.",
+      "html": "<table class=\"ds-spec\"><tr><td class=\"r\">U3</td><td class=\"n\">Triangle</td><td class=\"v\">Bass line</td></tr></table>",
+      "css": ".ds-spec{border-collapse:collapse;border-top:2px solid #2a5a9c;color:#f2f6fb}.ds-spec td{padding:16px 20px 16px 0;border-bottom:1px solid #1b3d6e}.ds-spec .r{font:500 .95rem 'Chivo Mono',monospace}.ds-spec .n{font:800 1.7rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#58d854}.ds-spec .v{font:400 .88rem 'Chivo Mono',monospace;text-transform:uppercase;color:#aac0de}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Populated Board",
+    "overview": "ChipGRID looks like a circuit board you can hear. The landing is one PCB: the five NES channels are IC packages on a bus, the step grid is the routing grid, and live signal pulses travel the traces in time with the real audio. The app wears the same material in a quieter register: a matte midnight-blue mask, gold only for the primary action, silkscreen white for text.",
+    "keyCharacteristics": [
+      "Solder-mask blue ground with a 0.1-inch dot/via grid on the landing only.",
+      "Copper traces are lighter-blue hairlines (2px bus and traces, 1px outlines).",
+      "Gold is the only accent and means the primary action or a pin.",
+      "Channel colors are signal LEDs and stay identical in every view.",
+      "Atkinson Hyperlegible carries all reading text; Barlow Condensed and Chivo Mono are silkscreen."
+    ],
+    "rules": [
+      { "name": "The One Gold Rule", "body": "Gold marks the primary action, pins and pad outlines. It never fills a surface and never tints body text.", "section": "colors" },
+      { "name": "The Signal Color Rule", "body": "The five channel colors are functional LEDs with the same meaning on the landing and in the app. They are not available as decorative accents.", "section": "colors" },
+      { "name": "The Silkscreen Rule", "body": "Barlow Condensed and Chivo Mono print labels, names and designators. Paragraphs are always Atkinson.", "section": "typography" },
+      { "name": "The Flat Board Rule", "body": "Surfaces are flat. Separation is a border or a tonal step; a shadow appears only on elements that float above scrolling content.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep gold to the primary action, pins and pad outlines.",
+      "Do keep the five channel colors tied to their channels in every view.",
+      "Do print labels in Barlow Condensed or Chivo Mono and read text in Atkinson.",
+      "Do separate surfaces with copper hairlines and tonal steps.",
+      "Do keep landing corners square; use the 6px/10px app radii only in the app."
+    ],
+    "donts": [
+      "Don't use glass, gradient fills or blur as decoration; the only gradients are the dot grid and pin rows.",
+      "Don't use channel colors as decorative accents or button fills.",
+      "Don't set paragraphs in the condensed or mono faces.",
+      "Don't reintroduce the old neutral-gray Pulso8 look or its name.",
+      "Don't invent proof (counts, testimonials, benchmarks); none exist."
+    ]
+  }
+}

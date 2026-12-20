@@ -10,7 +10,7 @@ const files = vi.hoisted(() => ({ open: vi.fn(), save: vi.fn(), openBinary: vi.f
 /** La ventana de guardado: guarda el paquete con el nombre propuesto. */
 const askSave = vi.hoisted(() =>
   vi.fn(async (request: SaveRequest) => {
-    const target = { format: 'pack', fileName: `${request.names.pack}.pulso8pack`, path: null, sampleRate: 44100 } as const;
+    const target = { format: 'pack', fileName: `${request.names.pack}.chipgridpack`, path: null, sampleRate: 44100 } as const;
     await request.perform(target, () => {}, new AbortController().signal);
     return target;
   }),
@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 const show = () => render(<PacksDialog open onClose={onClose} />);
-const install = (text = examplePackText()) => act(async () => void (await packLibrary.install(text, 'a.pulso8pack')));
+const install = (text = examplePackText()) => act(async () => void (await packLibrary.install(text, 'a.chipgridpack')));
 
 test('sin paquetes lo dice y ofrece instalar uno', () => {
   show();
@@ -48,7 +48,7 @@ test('lista los instalados con su nombre, autor, versión y número de sonidos',
   const list = screen.getByRole('list', { name: t.list });
   const item = within(list).getByRole('listitem');
   expect(within(item).getByRole('heading', { name: 'Sonidos extra' })).toBeTruthy();
-  expect(item.textContent).toContain('de Pulso8 · versión 1.0 · 6 sonidos');
+  expect(item.textContent).toContain('de ChipGRID · versión 1.0 · 6 sonidos');
 });
 
 test('desinstalar pide confirmación; cancelar no quita nada', async () => {
@@ -74,7 +74,7 @@ test('confirmar desinstala, lo dice y los sonidos salen de la biblioteca', async
 });
 
 test('instalar desde el diálogo abre el selector de paquetes y dice el resultado', async () => {
-  files.open.mockResolvedValue({ name: 'extra.pulso8pack', text: examplePackText(), handle: null });
+  files.open.mockResolvedValue({ name: 'extra.chipgridpack', text: examplePackText(), handle: null });
   show();
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: t.install })));
   expect(files.open).toHaveBeenCalledWith('pack');
@@ -86,7 +86,7 @@ test('reinstalar otra versión la actualiza y lo dice', async () => {
   await install();
   const newer = JSON.parse(examplePackText()) as Record<string, unknown>;
   newer.version = '1.1';
-  files.open.mockResolvedValue({ name: 'extra.pulso8pack', text: JSON.stringify(newer), handle: null });
+  files.open.mockResolvedValue({ name: 'extra.chipgridpack', text: JSON.stringify(newer), handle: null });
   show();
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: t.install })));
   expect(screen.getByTestId('packs-status').textContent).toContain(t.updated('Sonidos extra', '1.0', '1.1', '6 sonidos'));
@@ -169,8 +169,8 @@ test('Exportar paquete abre el formulario; guardar vuelve a la lista y lo dice',
   fireEvent.change(screen.getByLabelText(strings.exportPack.author), { target: { value: 'Ana' } });
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: strings.exportPack.save })));
   expect(askSave).toHaveBeenCalledWith(expect.objectContaining({ formats: ['pack'], names: { pack: 'Mi paquete' } }));
-  expect(files.writeTarget).toHaveBeenCalledWith(expect.objectContaining({ fileName: 'Mi paquete.pulso8pack' }), expect.any(Uint8Array), 'application/json');
+  expect(files.writeTarget).toHaveBeenCalledWith(expect.objectContaining({ fileName: 'Mi paquete.chipgridpack' }), expect.any(Uint8Array), 'application/json');
   expect(screen.queryByRole('heading', { name: strings.exportPack.title })).toBeNull();
-  expect(screen.getByTestId('packs-status').textContent).toBe(strings.exportPack.saved('Mi paquete.pulso8pack', 1));
+  expect(screen.getByTestId('packs-status').textContent).toBe(strings.exportPack.saved('Mi paquete.chipgridpack', 1));
   await clearSounds();
 });

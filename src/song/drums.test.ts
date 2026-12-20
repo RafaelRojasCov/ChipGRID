@@ -11,7 +11,7 @@ import { isDrumKind } from './types';
  * umbrales son holgados a propósito (describen «qué tipo de sonido es», no un valor exacto).
  */
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 const RATE = 48000;
 const SECONDS = 1.6;
 const FFT_SIZE = 1 << 16;
@@ -143,8 +143,8 @@ const get = (name: string) => results.get(name)!;
 
 beforeAll(async () => {
   for (const preset of drums) results.set(preset.instrument.name, await measure(preset));
-  // Con PULSO8_DRUMS_REPORT=<archivo> se deja la tabla de números para el informe.
-  if (process.env.PULSO8_DRUMS_REPORT) {
+  // Con CHIPGRID_DRUMS_REPORT=<archivo> se deja la tabla de números para el informe.
+  if (process.env.CHIPGRID_DRUMS_REPORT) {
     const rows = [...results].map(([name, m]) =>
       [
         name.padEnd(20),
@@ -156,7 +156,7 @@ beforeAll(async () => {
         `fund ${m.fundamental.toFixed(0)} Hz`,
       ].join(' | '),
     );
-    writeFileSync(process.env.PULSO8_DRUMS_REPORT, rows.join('\n'));
+    writeFileSync(process.env.CHIPGRID_DRUMS_REPORT, rows.join('\n'));
   }
 }, 60_000);
 

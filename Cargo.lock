@@ -316,6 +316,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "chipgrid-engine"
+version = "0.1.0"
+
+[[package]]
+name = "chipgrid-engine-wasm"
+version = "0.1.0"
+dependencies = [
+ "chipgrid-engine",
+]
+
+[[package]]
+name = "chipgrid-studio"
+version = "0.1.0"
+dependencies = [
+ "objc2",
+ "percent-encoding",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+]
+
+[[package]]
 name = "chrono"
 version = "0.4.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2351,31 +2376,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "pulso8-engine"
-version = "0.1.0"
-
-[[package]]
-name = "pulso8-engine-wasm"
-version = "0.1.0"
-dependencies = [
- "pulso8-engine",
-]
-
-[[package]]
-name = "pulso8-studio"
-version = "0.1.0"
-dependencies = [
- "objc2",
- "percent-encoding",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
 ]
 
 [[package]]

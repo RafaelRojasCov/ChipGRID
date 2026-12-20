@@ -5,7 +5,7 @@ import { chooseFile, openApp, storedAutosave, test } from './support';
 
 /** Paquetes de sonidos: instalar el de ejemplo, usarlo en una pista, que siga al recargar y desinstalarlo. */
 
-const PACK = readFileSync(new URL('../examples/sonidos-extra.pulso8pack', import.meta.url));
+const PACK = readFileSync(new URL('../examples/sonidos-extra.chipgridpack', import.meta.url));
 const ON = /, activado(,|$)/;
 const library = (page: Page) => page.getByRole('complementary', { name: 'Sonidos' });
 const step = (page: Page, row: string, bar: number, n: number) =>
@@ -27,7 +27,7 @@ test('instalar el paquete de ejemplo, usar su sonido, recargar y desinstalarlo',
 
   // 1. Instalar con el selector de archivos.
   await chooseFile(page, () => library(page).getByRole('button', { name: 'Instalar paquete…' }).click(), {
-    name: 'sonidos-extra.pulso8pack',
+    name: 'sonidos-extra.chipgridpack',
     mimeType: 'application/json',
     buffer: PACK,
   });
@@ -57,7 +57,7 @@ test('instalar el paquete de ejemplo, usar su sonido, recargar y desinstalarlo',
   // 5. Desinstalar desde «Paquetes de sonidos», con confirmación.
   await library(page).getByRole('button', { name: 'Paquetes de sonidos' }).click();
   const dialog = page.getByRole('dialog', { name: 'Paquetes de sonidos' });
-  await expect(dialog.getByRole('listitem')).toContainText('de Pulso8 · versión 1.0 · 6 sonidos');
+  await expect(dialog.getByRole('listitem')).toContainText('de ChipGRID · versión 1.0 · 6 sonidos');
   await noBlockingAxe(page);
   await dialog.getByRole('button', { name: 'Desinstalar Sonidos extra' }).click();
   await expect(dialog.getByRole('button', { name: 'Sí, desinstalar' })).toBeFocused();
@@ -80,12 +80,12 @@ test('un paquete inválido no se instala y el aviso dice por qué', async ({ pag
   const broken = JSON.parse(PACK.toString('utf8')) as { sounds: Array<{ pitch: number }> };
   broken.sounds[0]!.pitch = 200;
   await chooseFile(page, () => library(page).getByRole('button', { name: 'Instalar paquete…' }).click(), {
-    name: 'roto.pulso8pack',
+    name: 'roto.chipgridpack',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(broken)),
   });
   await expect(
-    page.getByText('No se instaló «roto.pulso8pack». El sonido 1 («Campanilla»): «pitch» vale 200 y debe estar entre 0 y 127.'),
+    page.getByText('No se instaló «roto.chipgridpack». El sonido 1 («Campanilla»): «pitch» vale 200 y debe estar entre 0 y 127.'),
   ).toBeVisible();
   await expect(library(page).getByRole('button', { name: 'Campanilla' })).toHaveCount(0);
 });

@@ -10,7 +10,7 @@ import { parseSong, serializeSong } from './file';
 import { SAMPLES } from './samples';
 import { isDrumKind, type Macro } from './types';
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 const CATEGORIES = ['melodias', 'bajos', 'arpegios', 'bateria', 'efectos'] as const;
 
 describe('presets', () => {

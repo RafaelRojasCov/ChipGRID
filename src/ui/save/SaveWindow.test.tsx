@@ -22,18 +22,18 @@ const { FOLDERS_KEY } = await import('./lastFolders');
 const HOME = '/Users/r';
 const DOCUMENTS = '/Users/r/Documents';
 const MUSIC = '/Users/r/Music';
-const PULSO8 = '/Users/r/Music/Pulso8';
+const CHIPGRID = '/Users/r/Music/ChipGRID';
 
 const dir = (name: string): FolderEntry => ({ name, kind: 'dir' });
 const file = (name: string): FolderEntry => ({ name, kind: 'file' });
 
-/** Un disco en memoria: `/Users/r/{Documents,Music/Pulso8/{Aventura.wav}}`. */
+/** Un disco en memoria: `/Users/r/{Documents,Music/ChipGRID/{Aventura.wav}}`. */
 function fakeFolders() {
   const tree = new Map<string, FolderEntry[]>([
     [HOME, [dir('Documents'), dir('Music')]],
     [DOCUMENTS, []],
-    [MUSIC, [dir('Pulso8')]],
-    [PULSO8, [file('Aventura.wav'), file('Bosque.pulso8')]],
+    [MUSIC, [dir('ChipGRID')]],
+    [CHIPGRID, [file('Aventura.wav'), file('Bosque.chipgrid')]],
   ]);
   const forbidden = new Set<string>();
   const join = (folder: string, name: string) => `${folder.replace(/\/$/, '')}/${name}`;
@@ -145,7 +145,7 @@ describe('abrir', () => {
     await open();
     fireEvent.click(screen.getByRole('radio', { name: 'Canción' }));
     expect(nameField().value).toBe('Aventura');
-    expect(screen.getByText('.pulso8')).toBeTruthy();
+    expect(screen.getByText('.chipgrid')).toBeTruthy();
     expect(screen.queryByText('.wav')).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'MP3' }));
     expect(nameField().value).toBe('Aventura - Aventura');
@@ -175,7 +175,7 @@ describe('abrir', () => {
     await open({ formats: ['song'], initial: 'song' });
     expect(screen.queryByRole('radiogroup', { name: strings.save.format })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: strings.save.rate })).toBeNull();
-    expect(screen.getByText('.pulso8')).toBeTruthy();
+    expect(screen.getByText('.chipgrid')).toBeTruthy();
   });
 
   test('ofrece OGG y desactiva la canción entera si la línea de tiempo está vacía', async () => {
@@ -206,10 +206,10 @@ describe('abrir', () => {
 
 describe('carpeta al abrir', () => {
   test('empieza en la última carpeta de su tipo', async () => {
-    idb.set(FOLDERS_KEY, { audio: PULSO8, song: HOME });
+    idb.set(FOLDERS_KEY, { audio: CHIPGRID, song: HOME });
     await open();
-    expect(here()).toBe('Pulso8');
-    expect(crumbs()).toEqual(['Inicio', 'Música', 'Pulso8']);
+    expect(here()).toBe('ChipGRID');
+    expect(crumbs()).toEqual(['Inicio', 'Música', 'ChipGRID']);
   });
 
   test('si no hay, en Documentos para canciones', async () => {
@@ -221,7 +221,7 @@ describe('carpeta al abrir', () => {
   test('si no hay, en Música para audio', async () => {
     await open({ initial: 'mp3' });
     expect(here()).toBe('Música');
-    expect(optionNames()).toEqual(['Pulso8']);
+    expect(optionNames()).toEqual(['ChipGRID']);
   });
 
   test('si ya no existe, en Inicio', async () => {
@@ -234,9 +234,9 @@ describe('carpeta al abrir', () => {
   test('las migas empiezan en Inicio aunque un disco lo contenga', async () => {
     const places = await fake.port.places();
     fake.port.places.mockResolvedValue([...places, { kind: 'volume', name: 'Macintosh HD', path: '/' }]);
-    idb.set(FOLDERS_KEY, { audio: PULSO8 });
+    idb.set(FOLDERS_KEY, { audio: CHIPGRID });
     await open();
-    expect(crumbs()).toEqual(['Inicio', 'Música', 'Pulso8']);
+    expect(crumbs()).toEqual(['Inicio', 'Música', 'ChipGRID']);
   });
 
   test('fuera de los lugares, las migas empiezan en la raíz', async () => {
@@ -261,8 +261,8 @@ describe('navegar', () => {
     list.focus();
     fireEvent.keyDown(list, { key: 'Enter' });
     await flush();
-    expect(here()).toBe('Pulso8');
-    expect(fake.port.list).toHaveBeenLastCalledWith(PULSO8);
+    expect(here()).toBe('ChipGRID');
+    expect(fake.port.list).toHaveBeenLastCalledWith(CHIPGRID);
     // El foco sigue en la lista, para seguir con el teclado.
     expect(document.activeElement).toBe(contents());
     fireEvent.keyDown(contents(), { key: 'Backspace' });
@@ -294,9 +294,9 @@ describe('navegar', () => {
 
   test('pulsar una carpeta entra; las migas llevan a la de arriba', async () => {
     await open();
-    fireEvent.click(option('Pulso8'));
+    fireEvent.click(option('ChipGRID'));
     await flush();
-    expect(here()).toBe('Pulso8');
+    expect(here()).toBe('ChipGRID');
     fireEvent.click(screen.getByRole('button', { name: 'Inicio' }));
     await flush();
     expect(here()).toBe('Inicio');
@@ -330,15 +330,15 @@ describe('navegar', () => {
   });
 
   test('los archivos salen atenuados; al pulsar uno del mismo formato su nombre pasa al campo', async () => {
-    idb.set(FOLDERS_KEY, { audio: PULSO8 });
+    idb.set(FOLDERS_KEY, { audio: CHIPGRID });
     await open();
     expect(option('Aventura.wav').getAttribute('aria-disabled')).toBe('true');
-    expect(option('Bosque.pulso8').getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(option('Bosque.pulso8'));
+    expect(option('Bosque.chipgrid').getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(option('Bosque.chipgrid'));
     expect(nameField().value).toBe('Aventura - Aventura');
     fireEvent.click(option('Aventura.wav'));
     expect(nameField().value).toBe('Aventura');
-    expect(here()).toBe('Pulso8');
+    expect(here()).toBe('ChipGRID');
   });
 
   test('una lista que llega tarde no pisa a la actual', async () => {
@@ -396,7 +396,7 @@ describe('nueva carpeta', () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: strings.save.newFolder }));
     const input = screen.getByRole('textbox', { name: strings.save.newFolderName });
-    type(input, 'Pulso8');
+    type(input, 'ChipGRID');
     fireEvent.keyDown(input, { key: 'Enter' });
     await flush();
     expect(screen.getByRole('alert').textContent).toContain('ya hay algo con ese nombre en esa carpeta');
@@ -417,27 +417,27 @@ describe('nueva carpeta', () => {
 });
 
 describe('guardar', () => {
-  async function openInPulso8(over: Partial<TestRequest> = {}) {
-    idb.set(FOLDERS_KEY, { audio: PULSO8 });
+  async function openInChipGRID(over: Partial<TestRequest> = {}) {
+    idb.set(FOLDERS_KEY, { audio: CHIPGRID });
     const opened = await open(over);
     type(nameField(), 'Aventura');
     return opened;
   }
 
   test('Guardar llama a perform con el destino; al resolver, se cierra y se recuerda la carpeta', async () => {
-    const { req, answer } = await openInPulso8();
+    const { req, answer } = await openInChipGRID();
     fireEvent.click(saveButton());
     await flush();
-    const target: SaveTarget = { format: 'wav', fileName: 'Aventura.wav', path: `${PULSO8}/Aventura.wav`, sampleRate: 44100 };
+    const target: SaveTarget = { format: 'wav', fileName: 'Aventura.wav', path: `${CHIPGRID}/Aventura.wav`, sampleRate: 44100 };
     expect(req.perform).toHaveBeenCalledWith(target, expect.any(Function), expect.any(AbortSignal));
     expect(await answer).toEqual(target);
     expect(dialog().open).toBe(false);
     await flush();
-    expect(idb.get(FOLDERS_KEY)).toEqual({ audio: PULSO8 });
+    expect(idb.get(FOLDERS_KEY)).toEqual({ audio: CHIPGRID });
   });
 
   test('la frecuencia elegida va en el destino', async () => {
-    const { req } = await openInPulso8();
+    const { req } = await openInChipGRID();
     fireEvent.click(screen.getByRole('radio', { name: strings.export.rates[48000] }));
     fireEvent.keyDown(nameField(), { key: 'Enter' });
     await flush();
@@ -445,7 +445,7 @@ describe('guardar', () => {
   });
 
   test('Intro en Nombre guarda; la extensión escrita no se repite', async () => {
-    const { req } = await openInPulso8();
+    const { req } = await openInChipGRID();
     type(nameField(), 'Aventura.wav');
     fireEvent.keyDown(nameField(), { key: 'Enter' });
     await flush();
@@ -453,17 +453,17 @@ describe('guardar', () => {
   });
 
   test('si existe, pregunta antes de reemplazar', async () => {
-    const { req, answer } = await openInPulso8();
+    const { req, answer } = await openInChipGRID();
     fake.port.exists.mockResolvedValue(true);
     fireEvent.click(saveButton());
     await flush();
-    expect(fake.port.exists).toHaveBeenCalledWith(`${PULSO8}/Aventura.wav`);
-    expect(screen.getByText(strings.save.replace('Aventura.wav', 'Pulso8'))).toBeTruthy();
+    expect(fake.port.exists).toHaveBeenCalledWith(`${CHIPGRID}/Aventura.wav`);
+    expect(screen.getByText(strings.save.replace('Aventura.wav', 'ChipGRID'))).toBeTruthy();
     fireEvent.click(within(footer()).getByRole('button', { name: strings.save.cancel }));
     await flush();
     expect(req.perform).not.toHaveBeenCalled();
     expect(dialog().open).toBe(true);
-    expect(screen.queryByText(strings.save.replace('Aventura.wav', 'Pulso8'))).toBeNull();
+    expect(screen.queryByText(strings.save.replace('Aventura.wav', 'ChipGRID'))).toBeNull();
 
     fireEvent.click(saveButton());
     await flush();
@@ -475,7 +475,7 @@ describe('guardar', () => {
 
   test('dos pulsaciones seguidas guardan una vez', async () => {
     const perform = vi.fn<SaveRequest['perform']>(() => new Promise<void>(() => {}));
-    await openInPulso8({ perform });
+    await openInChipGRID({ perform });
     fireEvent.click(saveButton());
     fireEvent.keyDown(nameField(), { key: 'Enter' });
     await flush();
@@ -485,10 +485,10 @@ describe('guardar', () => {
 
   test('pregunta al sistema de archivos, no a la lista', async () => {
     // «Aventura.wav» está en la lista, pero el sistema dice que no existe: no se pregunta.
-    const { req } = await openInPulso8();
+    const { req } = await openInChipGRID();
     fireEvent.click(saveButton());
     await flush();
-    expect(screen.queryByText(strings.save.replace('Aventura.wav', 'Pulso8'))).toBeNull();
+    expect(screen.queryByText(strings.save.replace('Aventura.wav', 'ChipGRID'))).toBeNull();
     expect(req.perform).toHaveBeenCalledTimes(1);
   });
 
@@ -498,7 +498,7 @@ describe('guardar', () => {
       progress = onProgress;
       return new Promise<void>(() => {});
     });
-    await openInPulso8({ perform });
+    await openInChipGRID({ perform });
     expect(screen.queryByRole('progressbar')).toBeNull();
     fireEvent.click(saveButton());
     await flush();
@@ -521,7 +521,7 @@ describe('guardar', () => {
     const perform = vi.fn<SaveRequest['perform']>(async () => {
       throw new Error('No se pudo guardar: el disco está lleno.');
     });
-    await openInPulso8({ perform });
+    await openInChipGRID({ perform });
     fireEvent.click(saveButton());
     await flush();
     expect(screen.getByRole('alert').textContent).toBe('No se pudo guardar: el disco está lleno.');
@@ -531,7 +531,7 @@ describe('guardar', () => {
   });
 
   test('si la carpeta desapareció, el error del sistema sale dentro', async () => {
-    const { req } = await openInPulso8();
+    const { req } = await openInChipGRID();
     fake.port.exists.mockRejectedValue(new FolderError('notFound', 'la carpeta ya no existe'));
     fireEvent.click(saveButton());
     await flush();
@@ -556,7 +556,7 @@ describe('guardar', () => {
       signal = given;
       return new Promise<void>(() => {});
     });
-    const { answer } = await openInPulso8({ perform });
+    const { answer } = await openInChipGRID({ perform });
     fireEvent.click(saveButton());
     await flush();
     expect(signal.aborted).toBe(false);
@@ -572,7 +572,7 @@ describe('guardar', () => {
       signal = given;
       return new Promise<void>(() => {});
     });
-    const { answer } = await openInPulso8({ perform });
+    const { answer } = await openInChipGRID({ perform });
     fireEvent.click(saveButton());
     await flush();
     act(() => void saveUi.ask(request({ initial: 'song' })));
@@ -581,12 +581,12 @@ describe('guardar', () => {
     await flush();
     expect(dialog().open).toBe(true);
     expect(nameField().value).toBe('Aventura');
-    expect(screen.getByText('.pulso8')).toBeTruthy();
+    expect(screen.getByText('.chipgrid')).toBeTruthy();
   });
 
   test.each<[SaveFormat, string]>([
-    ['song', 'Aventura.pulso8'],
-    ['pack', 'Aventura.pulso8pack'],
+    ['song', 'Aventura.chipgrid'],
+    ['pack', 'Aventura.chipgridpack'],
   ])('%s: guarda con su extensión en su carpeta', async (format, fileName) => {
     const { req } = await open({ formats: [format], initial: format, names: { [format]: 'Aventura' } });
     fireEvent.click(saveButton());

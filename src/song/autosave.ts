@@ -1,12 +1,13 @@
 import { del, get, set } from 'idb-keyval';
 import type { StoreApi } from 'zustand/vanilla';
 import { strings } from '../i18n';
+import { withLegacyKeys } from '../platform/legacyStorage';
 import { parseSong, serializeSong } from './file';
 import type { StudioState } from './store';
 import type { Song } from './types';
 
-export const AUTOSAVE_KEY = 'pulso8:autosave';
-export const RESCUE_KEY = 'pulso8:autosave:rescatado';
+export const AUTOSAVE_KEY = 'chipgrid:autosave';
+export const RESCUE_KEY = 'chipgrid:autosave:rescatado';
 
 /** Lo que se guarda: la canción serializada y si tenía cambios sin guardar en un archivo. */
 interface Stored {
@@ -20,11 +21,11 @@ export interface KeyValue {
   del(key: string): Promise<void>;
 }
 
-export const idbKeyValue: KeyValue = {
+export const idbKeyValue: KeyValue = withLegacyKeys({
   get: (key) => get(key),
   set: (key, value) => set(key, value),
   del: (key) => del(key),
-};
+});
 
 export type RestoreResult =
   /** No había autoguardado. */

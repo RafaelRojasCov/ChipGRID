@@ -17,7 +17,7 @@ beforeEach(() => {
 
 describe('applyPreset', () => {
   test('el tipo MIME de arrastre', () => {
-    expect(PRESET_MIME).toBe('application/x-pulso8-preset');
+    expect(PRESET_MIME).toBe('application/x-chipgrid-preset');
   });
 
   test('presetFits: el tipo del sonido es el de la pista', () => {

@@ -13,8 +13,8 @@ function fakeKv(initial: Record<string, unknown> = {}) {
   } satisfies KeyValue & { data: Map<string, unknown> };
 }
 
-test('la clave es pulso8:carpetas', () => {
-  expect(FOLDERS_KEY).toBe('pulso8:carpetas');
+test('la clave es chipgrid:carpetas', () => {
+  expect(FOLDERS_KEY).toBe('chipgrid:carpetas');
 });
 
 test('guarda y lee por memoria', async () => {
@@ -22,11 +22,11 @@ test('guarda y lee por memoria', async () => {
   const folders = createLastFolders(kv);
   expect(await folders.get('song')).toBeNull();
   await folders.set('song', '/Users/r/Documents');
-  await folders.set('audio', '/Users/r/Music/Pulso8');
+  await folders.set('audio', '/Users/r/Music/ChipGRID');
   expect(await folders.get('song')).toBe('/Users/r/Documents');
-  expect(await folders.get('audio')).toBe('/Users/r/Music/Pulso8');
+  expect(await folders.get('audio')).toBe('/Users/r/Music/ChipGRID');
   expect(await folders.get('pack')).toBeNull();
-  expect(kv.data.get(FOLDERS_KEY)).toEqual({ song: '/Users/r/Documents', audio: '/Users/r/Music/Pulso8' });
+  expect(kv.data.get(FOLDERS_KEY)).toEqual({ song: '/Users/r/Documents', audio: '/Users/r/Music/ChipGRID' });
 });
 
 test('dos escrituras seguidas no se pisan', async () => {
@@ -68,8 +68,8 @@ test('si el almacén falla, se sigue sin recordar', async () => {
 });
 
 describe('el último audio, para Exportar', () => {
-  test('la clave es pulso8:ultimo-audio', () => {
-    expect(AUDIO_KEY).toBe('pulso8:ultimo-audio');
+  test('la clave es chipgrid:ultimo-audio', () => {
+    expect(AUDIO_KEY).toBe('chipgrid:ultimo-audio');
   });
 
   test('WAV la primera vez; luego el último que se guardó', async () => {

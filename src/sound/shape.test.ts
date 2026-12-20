@@ -12,7 +12,7 @@ function asPack(type: SoundType, s: Shape): string {
   const kind = TYPE_KIND[type];
   const instrument = { id: 'prueba', name: 'Prueba', kind, ...shapeToMacros(type, s), ...(kind === 'dpcm' ? { sampleId: 'golpe' } : {}) };
   return JSON.stringify({
-    format: 'pulso8pack',
+    format: 'chipgridpack',
     formatVersion: 1,
     id: 'prueba',
     name: 'Prueba',

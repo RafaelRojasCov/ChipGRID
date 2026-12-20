@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Pulso8 logo" width="96" height="96">
+<img src="docs/assets/logo.svg" alt="ChipGRID logo" width="96" height="96">
 
-# Pulso8
+# ChipGRID
+
+ChipGRID — Game-audio Retro Instrument Designer (formerly Pulso8)
 
 **An 8-bit music studio for retro game makers.**
 
@@ -16,18 +18,18 @@ Export seamless WAV loops, ready for Unity, Godot or the web.
 
 **English** · [Español](README.es.md)
 
-[Website](https://rafaelrojascov.github.io/Pulso8/) · [Quick start](#quick-start) · [Sound packs](docs/paquetes-de-sonidos.md) · [Report a bug](https://github.com/RafaelRojasCov/Pulso8/issues)
+[Website](https://chipgrid.app/) · [Quick start](#quick-start) · [Sound packs](docs/paquetes-de-sonidos.md) · [Report a bug](https://github.com/RafaelRojasCov/ChipGRID/issues)
 
-<img src="docs/assets/screenshot.webp" alt="The Pulso8 window: pattern grid above a piano roll" width="900">
+<img src="docs/assets/screenshot.webp" alt="The ChipGRID window: pattern grid above a piano roll" width="900">
 
 </div>
 
 > [!NOTE]
 > The app ships in **English and Spanish**. It follows the browser or system language by default; switch at any time from **the menu (top left) → Help → Language**.
 
-## Why Pulso8
+## Why ChipGRID
 
-Most chiptune tools either play samples that imitate a console or expose every register of a chip. Pulso8 sits in between: its own audio engine models the NES sound chip (2A03), so it sounds like the hardware, while the interface stays about writing music, not about registers.
+Most chiptune tools either play samples that imitate a console or expose every register of a chip. ChipGRID sits in between: its own audio engine models the NES sound chip (2A03), so it sounds like the hardware, while the interface stays about writing music, not about registers.
 
 - **A real chip model**, not samples: two pulse channels, triangle, noise and DPCM, with 60 Hz envelope sequences.
 - **Made for games**: export a loop with the loop point marked in the WAV (`smpl` chunk) and joined without a click.
@@ -42,9 +44,9 @@ Most chiptune tools either play samples that imitate a console or expose every r
 - Step grid and piano roll with per-note velocity, zoom, and mouse or keyboard editing.
 - Per-track volume, applied identically when playing, previewing and exporting.
 - Library of original sounds (leads, basses, arpeggios, drums, effects) and a **sound creator** for your own.
-- Sound packs (`.pulso8pack`): validated on install, persisted, and embedded in songs so they sound the same without the pack. See [the format](docs/paquetes-de-sonidos.md).
+- Sound packs (`.chipgridpack`): validated on install, persisted, and embedded in songs so they sound the same without the pack. See [the format](docs/paquetes-de-sonidos.md).
 - "Clean" or "TV" output (less bass, like an old television).
-- Undo and redo up to 200 steps, autosave, and `.pulso8` song files.
+- Undo and redo up to 200 steps, autosave, and `.chipgrid` song files.
 - Export as 16-bit WAV (44.1 or 48 kHz, with loop point), 192 kbps MP3 or OGG Vorbis, for the selected pattern or the whole song. For a game loop, prefer WAV: MP3 adds a tiny leading silence.
 - Full songs: a timeline of patterns (repeats, reorder, play the whole song) and a mixer with per-track faders and a master volume.
 - A rule-based **music generator** (wand button next to the patterns): pick a mood and a seed, lock the tracks you want to keep; each result is one undo step.
@@ -65,8 +67,8 @@ Requirements: [Node](https://nodejs.org) 22, [pnpm](https://pnpm.io) 9 and stabl
 
 ```sh
 rustup target add wasm32-unknown-unknown
-git clone https://github.com/RafaelRojasCov/Pulso8.git
-cd Pulso8
+git clone https://github.com/RafaelRojasCov/ChipGRID.git
+cd ChipGRID
 pnpm install
 pnpm dev
 ```
@@ -128,7 +130,7 @@ Use <kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> elsewhere.
 |---|---|
 | `crates/engine/` | The sound engine: chip channels, mixing and filters, instruments, sequencer. No browser or Tauri dependency. |
 | `crates/engine-wasm/` | The engine's WebAssembly exports. |
-| `public/pulso8-worklet.js` | The AudioWorklet that runs the engine in the browser. |
+| `public/chipgrid-worklet.js` | The AudioWorklet that runs the engine in the browser. |
 | `src/audio/` | Player, engine loading, loop rendering, WAV, MP3 and OGG encoding, export worker. |
 | `src/song/` | Song types, undo store, compilation to the engine, presets, scales, files, autosave and sound packs. |
 | `src/platform/` | Files, folders and window close: `web.ts` for the browser, `tauri.ts` for desktop. |
@@ -150,6 +152,6 @@ Contributions are welcome: bug reports, sound packs, engine work, translations (
 
 ## License
 
-Pulso8 is free software under the [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`). Copyright © 2026 The Pulso8 authors.
+ChipGRID is free software under the [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`). Copyright © 2026 The ChipGRID authors.
 
 Dependencies and the typeface have their own licenses, listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

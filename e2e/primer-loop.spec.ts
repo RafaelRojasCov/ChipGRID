@@ -93,7 +93,7 @@ test.describe('el recorrido del primer loop', () => {
     await title.fill('Prueba loop');
     await title.press('Enter');
     const saved = await saveWith(page, { via: 'Guardar' });
-    expect(fileName(saved.file)).toBe('Prueba loop.pulso8');
+    expect(fileName(saved.file)).toBe('Prueba loop.chipgrid');
     const savedSong = JSON.parse(saved.bytes.toString('utf8'));
     expect(savedSong.title).toBe('Prueba loop');
     expect(savedSong.bpm).toBe(120);
@@ -218,11 +218,11 @@ test.describe('el recorrido del primer loop', () => {
     await expect(step(page, 'Caja de ruido', 1, 1)).toHaveAccessibleName(ON);
 
     await chooseFile(page, () => menuItem(page, 'Abrir…'), {
-      name: 'roto.pulso8',
+      name: 'roto.chipgrid',
       mimeType: 'application/json',
       buffer: Buffer.from('{"title":"Roto","bpm":'),
     });
-    await expect(page.getByRole('status').getByText('«roto.pulso8» está dañado y no se pudo abrir. Tu canción sigue como estaba.')).toBeVisible();
+    await expect(page.getByRole('status').getByText('«roto.chipgrid» está dañado y no se pudo abrir. Tu canción sigue como estaba.')).toBeVisible();
     await expect(title).toHaveValue('Bosque');
     await expect(step(page, 'Caja de ruido', 1, 1)).toHaveAccessibleName(ON);
     await expect(page.getByRole('img', { name: 'Cambios sin guardar' })).toBeVisible();

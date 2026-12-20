@@ -3,7 +3,7 @@
  *
  * El chip empieza cada sample desde su nivel actual (0 al sonar la primera vez), suma o resta 2
  * por bit, primero el bit menos significativo, y se queda en 0..127 (ver crates/engine/src/dpcm.rs).
- * Pulso8 codifica siempre a la velocidad 15 (33 143 Hz), la más alta. Todo es determinista.
+ * ChipGRID codifica siempre a la velocidad 15 (33 143 Hz), la más alta. Todo es determinista.
  */
 
 /** Bits por segundo a la velocidad 15: el reloj del chip entre 54 ciclos por bit. */
@@ -49,7 +49,7 @@ function deltaEncode(bits: number, amplitude: number, signal: (i: number) => num
   return bytes;
 }
 
-/** Pasa una voz sintetizada por el codificador del chip. Es el de los samples de Pulso8. */
+/** Pasa una voz sintetizada por el codificador del chip. Es el de los samples de ChipGRID. */
 export function encodeVoice(voice: Voice, seconds: number, amplitude: number): Uint8Array {
   const dt = 1 / DPCM_RATE_HZ;
   return deltaEncode(bitsFor(seconds), amplitude, (i) => voice(i * dt, dt));

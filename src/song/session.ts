@@ -43,7 +43,7 @@ interface SaveMode {
   initial: SaveFormat;
 }
 
-/** «Aventura» de «Aventura.pulso8»: la ventana enseña la extensión aparte. */
+/** «Aventura» de «Aventura.chipgrid»: la ventana enseña la extensión aparte. */
 const withoutExtension = (fileName: string) => fileName.slice(0, fileName.lastIndexOf('.'));
 
 /** Guardar, abrir y crear canciones. Sin React: lo usa la interfaz y lo prueban los tests. */

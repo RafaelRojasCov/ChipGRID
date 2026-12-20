@@ -1,7 +1,7 @@
-import { safeFileName } from '../../platform/files';
+import { LEGACY_FILE_EXTENSION, LEGACY_PACK_EXTENSION, safeFileName } from '../../platform/files';
 import { SAVE_EXTENSIONS, type SaveFormat } from './saveTypes';
 
-const KNOWN = new Set<string>(Object.values(SAVE_EXTENSIONS));
+const KNOWN = new Set<string>([...Object.values(SAVE_EXTENSIONS), LEGACY_FILE_EXTENSION, LEGACY_PACK_EXTENSION]);
 /** «.wav» al final de un nombre. */
 const EXTENSION = /\.([^.]+)$/;
 

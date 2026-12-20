@@ -156,11 +156,11 @@ test.describe('accesibilidad', () => {
       await expect(saving.getByRole('textbox', { name: 'Nombre', exact: true })).toBeFocused();
       await page.keyboard.press('Enter');
     });
-    expect(saved.file.suggestedFilename()).toBe('Bosque.pulso8');
+    expect(saved.file.suggestedFilename()).toBe('Bosque.chipgrid');
     await expect(saving).toBeHidden();
     // Ya tiene archivo: Ctrl+S vuelve a escribirlo (aquí, a descargarlo) sin ventana.
     const again = await download(page, () => page.keyboard.press('Control+s'));
-    expect(again.file.suggestedFilename()).toBe('Bosque.pulso8');
+    expect(again.file.suggestedFilename()).toBe('Bosque.chipgrid');
     await expect(saving).toBeHidden();
 
     // El menú Archivo, por teclado: se abre, se recorre y Escape devuelve el foco al botón.
@@ -195,11 +195,11 @@ test.describe('accesibilidad', () => {
     await page.keyboard.press('Enter');
     await page.keyboard.press('ArrowDown');
     await chooseFile(page, () => page.keyboard.press('Enter'), {
-      name: 'x.pulso8',
+      name: 'x.chipgrid',
       mimeType: 'application/json',
       buffer: Buffer.from('no es una canción'),
     });
-    await expect(page.getByText('«x.pulso8» está dañado')).toBeVisible();
+    await expect(page.getByText('«x.chipgrid» está dañado')).toBeVisible();
 
     await tabTo(page, 'Exportar');
     await page.keyboard.press('Enter');
@@ -236,7 +236,7 @@ test.describe('accesibilidad', () => {
     await chooseFile(page, async () => {
       await page.getByRole('button', { name: 'Archivo' }).click();
       await page.getByRole('menuitem').filter({ has: page.getByText('Abrir…', { exact: true }) }).click();
-    }, { name: 'roto.pulso8', mimeType: 'application/json', buffer: Buffer.from('{') });
+    }, { name: 'roto.chipgrid', mimeType: 'application/json', buffer: Buffer.from('{') });
     await expect(page.getByText('está dañado')).toBeVisible();
     await axe(page, info, 'el aviso de archivo dañado');
     await page.getByRole('button', { name: 'Entendido' }).click();

@@ -1,7 +1,7 @@
 /**
- * La opción «Sintetizar» del creador de sonidos: los golpes de Pulso8 (src/song/samples.ts) con
+ * La opción «Sintetizar» del creador de sonidos: los golpes de ChipGRID (src/song/samples.ts) con
  * cuatro perillas, codificados en DPCM con `encodeVoice`. Con los valores de partida, cada modelo
- * da exactamente su sample de Pulso8. Todo es determinista.
+ * da exactamente su sample de ChipGRID. Todo es determinista.
  */
 
 import { DRUM_BASES, type DrumShape } from '../song/samples';

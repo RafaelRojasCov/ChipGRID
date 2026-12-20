@@ -40,25 +40,25 @@ function captureDownloads() {
 
 describe('con File System Access', () => {
   test('abre con el selector y devuelve el handle', async () => {
-    const handle = fakeHandle('a.pulso8', '{"x":1}');
+    const handle = fakeHandle('a.chipgrid', '{"x":1}');
     const win = Object.assign(window, { showOpenFilePicker: vi.fn(async () => [handle]) });
     const opened = await createWebHost(win).files.open();
-    expect(opened).toEqual({ name: 'a.pulso8', text: '{"x":1}', handle });
+    expect(opened).toEqual({ name: 'a.chipgrid', text: '{"x":1}', handle });
   });
 
-  test('para un paquete de sonidos, el selector ofrece archivos .pulso8pack', async () => {
-    const handle = fakeHandle('extra.pulso8pack', '{}');
+  test('para un paquete de sonidos, el selector ofrece archivos .chipgridpack', async () => {
+    const handle = fakeHandle('extra.chipgridpack', '{}');
     const picker = vi.fn(async () => [handle]);
     const win = Object.assign(window, { showOpenFilePicker: picker });
-    expect(await createWebHost(win).files.open('pack')).toMatchObject({ name: 'extra.pulso8pack', text: '{}' });
+    expect(await createWebHost(win).files.open('pack')).toMatchObject({ name: 'extra.chipgridpack', text: '{}' });
     expect(picker).toHaveBeenCalledWith({
       multiple: false,
-      types: [{ description: 'Paquete de sonidos de Pulso8', accept: { 'application/json': ['.pulso8pack'] } }],
+      types: [{ description: 'Paquete de sonidos de ChipGRID', accept: { 'application/json': ['.chipgridpack', '.pulso8pack'] } }],
     });
     await createWebHost(win).files.open();
     expect(picker).toHaveBeenLastCalledWith({
       multiple: false,
-      types: [{ description: 'Canción de Pulso8', accept: { 'application/json': ['.pulso8'] } }],
+      types: [{ description: 'Canción de ChipGRID', accept: { 'application/json': ['.chipgrid', '.pulso8'] } }],
     });
   });
 
@@ -81,18 +81,18 @@ describe('con File System Access', () => {
   });
 
   test('una canción abierta con el selector se vuelve a escribir en su archivo', async () => {
-    const handle = fakeHandle('b.pulso8');
+    const handle = fakeHandle('b.chipgrid');
     const downloads = captureDownloads();
-    await createWebHost(window).files.save('texto', 'x.pulso8', handle);
+    await createWebHost(window).files.save('texto', 'x.chipgrid', handle);
     expect(handle.writes).toEqual(['texto']);
     expect(handle.writable.close).toHaveBeenCalled();
     expect(downloads.names).toEqual([]);
   });
 
   test('si falla al escribir, aborta la escritura y propaga el error', async () => {
-    const handle = fakeHandle('b.pulso8');
+    const handle = fakeHandle('b.chipgrid');
     handle.writable.write.mockRejectedValue(new Error('disco lleno'));
-    await expect(createWebHost(window).files.save('t', 'x.pulso8', handle)).rejects.toThrow('disco lleno');
+    await expect(createWebHost(window).files.save('t', 'x.chipgrid', handle)).rejects.toThrow('disco lleno');
     expect(handle.writable.abort).toHaveBeenCalled();
     expect(handle.writable.close).not.toHaveBeenCalled();
   });
@@ -101,10 +101,10 @@ describe('con File System Access', () => {
     const picker = vi.fn();
     const win = Object.assign(window, { showSaveFilePicker: picker });
     const downloads = captureDownloads();
-    const target = { format: 'song', fileName: 'Bosque.pulso8', path: null, sampleRate: 44100 } as const;
+    const target = { format: 'song', fileName: 'Bosque.chipgrid', path: null, sampleRate: 44100 } as const;
     await createWebHost(win).files.writeTarget(target, new Uint8Array([123, 125]), 'application/json');
     expect(picker).not.toHaveBeenCalled();
-    expect(downloads.names).toEqual(['Bosque.pulso8']);
+    expect(downloads.names).toEqual(['Bosque.chipgrid']);
     delete (window as unknown as Record<string, unknown>).showSaveFilePicker;
   });
 });
@@ -119,25 +119,25 @@ describe('sin File System Access', () => {
   test('abrir: lee el archivo elegido en un campo de archivo', async () => {
     const win = plain();
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
-      Object.defineProperty(this, 'files', { value: [new File(['{"a":2}'], 'c.pulso8')] });
+      Object.defineProperty(this, 'files', { value: [new File(['{"a":2}'], 'c.chipgrid')] });
       this.dispatchEvent(new Event('change'));
     });
     const opened = await createWebHost(win).files.open();
     expect(click).toHaveBeenCalled();
-    expect(opened).toMatchObject({ name: 'c.pulso8', text: '{"a":2}' });
+    expect(opened).toMatchObject({ name: 'c.chipgrid', text: '{"a":2}' });
     expect(opened!.handle).not.toBeNull();
   });
 
-  test('abrir un paquete: el campo de archivo acepta .pulso8pack', async () => {
+  test('abrir un paquete: el campo de archivo acepta .chipgridpack', async () => {
     const win = plain();
     let accept = '';
     vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
       accept = this.accept;
-      Object.defineProperty(this, 'files', { value: [new File(['{}'], 'extra.pulso8pack')] });
+      Object.defineProperty(this, 'files', { value: [new File(['{}'], 'extra.chipgridpack')] });
       this.dispatchEvent(new Event('change'));
     });
-    expect(await createWebHost(win).files.open('pack')).toMatchObject({ name: 'extra.pulso8pack', text: '{}' });
-    expect(accept).toBe('.pulso8pack');
+    expect(await createWebHost(win).files.open('pack')).toMatchObject({ name: 'extra.chipgridpack', text: '{}' });
+    expect(accept).toBe('.chipgridpack,.pulso8pack');
   });
 
   test('abrir: detecta que se canceló', async () => {
@@ -151,28 +151,28 @@ describe('sin File System Access', () => {
   test('writeTarget descarga con el nombre elegido y devuelve una señal con la que Guardar descarga otra vez', async () => {
     const win = plain();
     const downloads = captureDownloads();
-    const target = { format: 'song', fileName: 'Bosque.pulso8', path: null, sampleRate: 44100 } as const;
+    const target = { format: 'song', fileName: 'Bosque.chipgrid', path: null, sampleRate: 44100 } as const;
     const token = await createWebHost(win).files.writeTarget(target, new TextEncoder().encode('t'), 'application/json');
-    expect(downloads.names).toEqual(['Bosque.pulso8']);
+    expect(downloads.names).toEqual(['Bosque.chipgrid']);
     expect(downloads.blobs[0]!.type).toBe('application/json');
     expect(token).not.toBeNull();
     expect(token).not.toBeUndefined();
     // Cmd+S con esa señal descarga otra vez, sin ventana, con el nombre de la canción.
-    await createWebHost(win).files.save('t2', 'Bosque!.pulso8', token);
-    expect(downloads.names).toEqual(['Bosque.pulso8', 'Bosque!.pulso8']);
+    await createWebHost(win).files.save('t2', 'Bosque!.chipgrid', token);
+    expect(downloads.names).toEqual(['Bosque.chipgrid', 'Bosque!.chipgrid']);
     expect(await downloads.blobs[1]!.text()).toBe('t2');
   });
 
   test('una canción abierta con el campo de archivo se descarga al guardarla', async () => {
     const win = plain();
     vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
-      Object.defineProperty(this, 'files', { value: [new File(['{}'], 'c.pulso8')] });
+      Object.defineProperty(this, 'files', { value: [new File(['{}'], 'c.chipgrid')] });
       this.dispatchEvent(new Event('change'));
     });
     const opened = await createWebHost(win).files.open();
     const downloads = captureDownloads();
-    await createWebHost(win).files.save('t', 'c.pulso8', opened!.handle);
-    expect(downloads.names).toEqual(['c.pulso8']);
+    await createWebHost(win).files.save('t', 'c.chipgrid', opened!.handle);
+    expect(downloads.names).toEqual(['c.chipgrid']);
   });
 });
 

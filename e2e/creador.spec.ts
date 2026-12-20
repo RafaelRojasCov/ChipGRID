@@ -179,22 +179,22 @@ test.describe('creador de sonidos', () => {
     await expect(saving).toBeVisible();
     await expect(saving.getByRole('radiogroup', { name: 'Formato' })).toHaveCount(0);
     await expect(saving.getByRole('textbox', { name: 'Nombre', exact: true })).toHaveValue('Dúo e2e');
-    await expect(saving.getByText('.pulso8pack', { exact: true })).toBeVisible();
+    await expect(saving.getByText('.chipgridpack', { exact: true })).toBeVisible();
     const { file, bytes } = await download(page, () => saving.getByRole('button', { name: 'Guardar', exact: true }).click());
     await expect(saving).toBeHidden();
-    expect(file.suggestedFilename().normalize('NFC')).toBe('Dúo e2e.pulso8pack');
+    expect(file.suggestedFilename().normalize('NFC')).toBe('Dúo e2e.chipgridpack');
     const pack = JSON.parse(bytes.toString('utf8')) as { id: string; sounds: Array<{ name?: string; instrument?: { name: string } }> };
     expect(pack.id).toBe('duo-e2e');
     expect(pack.sounds).toHaveLength(2);
     await expect(page.getByText(/guardado con 2 sonidos/)).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // El archivo exportado, instalado con otro id (y sin Mis sonidos de por medio, como en otro Pulso8).
+    // El archivo exportado, instalado con otro id (y sin Mis sonidos de por medio, como en otro ChipGRID).
     const other = JSON.parse(bytes.toString('utf8')) as { id: string; name: string };
     other.id = 'duo-e2e-otro';
     other.name = 'Dúo instalado';
     await chooseFile(page, () => library(page).getByRole('button', { name: 'Instalar paquete…' }).click(), {
-      name: 'duo-e2e-otro.pulso8pack',
+      name: 'duo-e2e-otro.chipgridpack',
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(other)),
     });

@@ -1,7 +1,7 @@
 mod common;
 
 use common::*;
-use pulso8_engine::{Engine, MAX_WORDS, SongError};
+use chipgrid_engine::{Engine, MAX_WORDS, SongError};
 
 /// Volumen 0..=15 que suena ahora en la pista, según su onda.
 fn scope_volume(engine: &Engine, track: usize) -> i32 {
@@ -1634,7 +1634,7 @@ fn mutated_songs_never_panic() {
     assert!((300..2_900).contains(&accepted), "{accepted}");
 }
 
-// --- Rendimiento: cargo test -p pulso8-engine --release --test engine -- --ignored perf ---
+// --- Rendimiento: cargo test -p chipgrid-engine --release --test engine -- --ignored perf ---
 
 #[test]
 #[ignore = "solo en release"]

@@ -66,19 +66,19 @@ describe('archivos', () => {
   });
 
   test('abrir lee la ruta elegida y la usa de handle', async () => {
-    mocks.open.mockResolvedValue('/música/Bosque.pulso8');
+    mocks.open.mockResolvedValue('/música/Bosque.chipgrid');
     mocks.readTextFile.mockResolvedValue('{}');
     const opened = await createTauriHost().files.open();
-    expect(opened).toEqual({ name: 'Bosque.pulso8', text: '{}', handle: '/música/Bosque.pulso8' });
+    expect(opened).toEqual({ name: 'Bosque.chipgrid', text: '{}', handle: '/música/Bosque.chipgrid' });
     expect(mocks.open).toHaveBeenCalledWith(expect.objectContaining({ multiple: false, directory: false }));
   });
 
-  test('abrir un paquete filtra por .pulso8pack', async () => {
-    mocks.open.mockResolvedValue('/x/extra.pulso8pack');
+  test('abrir un paquete filtra por .chipgridpack', async () => {
+    mocks.open.mockResolvedValue('/x/extra.chipgridpack');
     mocks.readTextFile.mockResolvedValue('{}');
-    expect(await createTauriHost().files.open('pack')).toEqual({ name: 'extra.pulso8pack', text: '{}', handle: '/x/extra.pulso8pack' });
+    expect(await createTauriHost().files.open('pack')).toEqual({ name: 'extra.chipgridpack', text: '{}', handle: '/x/extra.chipgridpack' });
     expect(mocks.open).toHaveBeenCalledWith(
-      expect.objectContaining({ filters: [{ name: 'Paquete de sonidos de Pulso8', extensions: ['pulso8pack'] }] }),
+      expect.objectContaining({ filters: [{ name: 'Paquete de sonidos de ChipGRID', extensions: ['chipgridpack', 'pulso8pack'] }] }),
     );
   });
 
@@ -88,12 +88,12 @@ describe('archivos', () => {
   });
 
   test('guardar con una ruta conocida escribe ahí sin preguntar', async () => {
-    await createTauriHost().files.save('texto', 'a.pulso8', '/x/a.pulso8');
-    expect(saved()).toEqual({ path: '/x/a.pulso8', text: 'texto' });
+    await createTauriHost().files.save('texto', 'a.chipgrid', '/x/a.chipgrid');
+    expect(saved()).toEqual({ path: '/x/a.chipgrid', text: 'texto' });
   });
 
   test('guardar sin ruta no escribe nada', async () => {
-    await expect(createTauriHost().files.save('texto', 'a.pulso8', null)).rejects.toBeInstanceOf(FolderError);
+    await expect(createTauriHost().files.save('texto', 'a.chipgrid', null)).rejects.toBeInstanceOf(FolderError);
     expect(saveCalls()).toHaveLength(0);
   });
 
@@ -116,12 +116,12 @@ describe('archivos', () => {
   });
 
   test('guarda con save_file, que escribe aparte y cambia el archivo de una vez', async () => {
-    await createTauriHost().files.save('ñandú ♪', 'a.pulso8', '/x/canción con espacios.pulso8');
+    await createTauriHost().files.save('ñandú ♪', 'a.chipgrid', '/x/canción con espacios.chipgrid');
     const [command, bytes, options] = saveCalls()[0]! as unknown as [string, unknown, { headers: Record<string, string> }];
     expect(command).toBe('save_file');
     expect(bytes).toBeInstanceOf(Uint8Array);
     // La ruta va codificada: una cabecera no admite cualquier carácter.
-    expect(options.headers.path).toBe(encodeURIComponent('/x/canción con espacios.pulso8'));
+    expect(options.headers.path).toBe(encodeURIComponent('/x/canción con espacios.chipgrid'));
     expect(saved().text).toBe('ñandú ♪');
   });
 
@@ -133,12 +133,12 @@ describe('archivos', () => {
     ['notAllowed', strings.file.writeErrors.notAllowed],
   ])('un fallo %s llega en español', async (kind, text) => {
     mocks.invoke.mockRejectedValueOnce({ kind, message: 'No space left on device (os error 28)' });
-    await expect(createTauriHost().files.save('t', 'a.pulso8', '/x')).rejects.toThrow(text);
+    await expect(createTauriHost().files.save('t', 'a.chipgrid', '/x')).rejects.toThrow(text);
   });
 
   test('un fallo desconocido del sistema lleva delante una explicación en español', async () => {
     mocks.invoke.mockRejectedValueOnce({ kind: 'other', message: 'Input/output error (os error 5)' });
-    await expect(createTauriHost().files.save('t', 'a.pulso8', '/x')).rejects.toThrow(
+    await expect(createTauriHost().files.save('t', 'a.chipgrid', '/x')).rejects.toThrow(
       strings.file.systemError('Input/output error (os error 5)'),
     );
     mocks.invoke.mockRejectedValueOnce('forbidden path');
@@ -149,7 +149,7 @@ describe('archivos', () => {
   });
 
   test('un fallo al leer también llega con la explicación en español', async () => {
-    mocks.open.mockResolvedValue('/x/a.pulso8');
+    mocks.open.mockResolvedValue('/x/a.chipgrid');
     mocks.readTextFile.mockRejectedValueOnce('forbidden path');
     await expect(createTauriHost().files.open()).rejects.toThrow(strings.file.systemError('forbidden path'));
   });
@@ -288,12 +288,12 @@ describe('cerrar la ventana', () => {
 
 describe('abrir desde el sistema', () => {
   test('al estar lista pide la canción con la que arrancó y la entrega', async () => {
-    mocks.state.ready = '/x/a.pulso8';
+    mocks.state.ready = '/x/a.chipgrid';
     mocks.readTextFile.mockResolvedValue('{}');
     const hooks = attach();
     await flush();
     expect(mocks.invoke).toHaveBeenCalledWith('frontend_ready');
-    expect(hooks.openRequested).toHaveBeenCalledWith({ name: 'a.pulso8', text: '{}', handle: '/x/a.pulso8' });
+    expect(hooks.openRequested).toHaveBeenCalledWith({ name: 'a.chipgrid', text: '{}', handle: '/x/a.chipgrid' });
   });
 
   test('sin canción de arranque no entrega nada', async () => {
@@ -306,16 +306,16 @@ describe('abrir desde el sistema', () => {
     mocks.readTextFile.mockResolvedValue('{"a":1}');
     const hooks = attach();
     await flush();
-    mocks.state.listener!({ payload: '/y/b.pulso8' });
+    mocks.state.listener!({ payload: '/y/b.chipgrid' });
     await flush();
-    expect(hooks.openRequested).toHaveBeenCalledWith({ name: 'b.pulso8', text: '{"a":1}', handle: '/y/b.pulso8' });
+    expect(hooks.openRequested).toHaveBeenCalledWith({ name: 'b.chipgrid', text: '{"a":1}', handle: '/y/b.chipgrid' });
   });
 
   test('si no se puede leer, lo dice con el motivo', async () => {
     mocks.readTextFile.mockRejectedValue('ruta no permitida');
     const hooks = attach();
     await flush();
-    mocks.state.listener!({ payload: '/y/b.pulso8' });
+    mocks.state.listener!({ payload: '/y/b.chipgrid' });
     await flush();
     expect(hooks.openRequested).not.toHaveBeenCalled();
     expect(hooks.openFailed).toHaveBeenCalledWith(strings.file.systemError('ruta no permitida'));
@@ -325,30 +325,30 @@ describe('abrir desde el sistema', () => {
 describe('arrastrar paquetes a la ventana', () => {
   const drag = (payload: unknown) => mocks.state.dragDrop!({ payload });
 
-  test('mientras se arrastra un .pulso8pack lo dice, y al soltarlo lo entrega leído', async () => {
+  test('mientras se arrastra un .chipgridpack lo dice, y al soltarlo lo entrega leído', async () => {
     mocks.readTextFile.mockImplementation(async (path: string) => `texto de ${path}`);
     const hooks = attach({ packsDropped: vi.fn(), packDragging: vi.fn() });
     await flush();
-    drag({ type: 'enter', paths: ['/x/extra.pulso8pack', '/x/foto.png'], position: { x: 1, y: 1 } });
+    drag({ type: 'enter', paths: ['/x/extra.chipgridpack', '/x/foto.png'], position: { x: 1, y: 1 } });
     expect(hooks.packDragging).toHaveBeenLastCalledWith(true);
-    drag({ type: 'drop', paths: ['/x/extra.pulso8pack', '/x/foto.png', '/x/OTRO.PULSO8PACK'], position: { x: 1, y: 1 } });
+    drag({ type: 'drop', paths: ['/x/extra.chipgridpack', '/x/foto.png', '/x/OTRO.CHIPGRIDPACK'], position: { x: 1, y: 1 } });
     expect(hooks.packDragging).toHaveBeenLastCalledWith(false);
     await flush();
     expect(hooks.packsDropped).toHaveBeenCalledWith([
-      { name: 'extra.pulso8pack', text: 'texto de /x/extra.pulso8pack', handle: '/x/extra.pulso8pack' },
-      { name: 'OTRO.PULSO8PACK', text: 'texto de /x/OTRO.PULSO8PACK', handle: '/x/OTRO.PULSO8PACK' },
+      { name: 'extra.chipgridpack', text: 'texto de /x/extra.chipgridpack', handle: '/x/extra.chipgridpack' },
+      { name: 'OTRO.CHIPGRIDPACK', text: 'texto de /x/OTRO.CHIPGRIDPACK', handle: '/x/OTRO.CHIPGRIDPACK' },
     ]);
   });
 
   test('otros archivos no cuentan, y salir de la ventana lo apaga', async () => {
     const hooks = attach({ packsDropped: vi.fn(), packDragging: vi.fn() });
     await flush();
-    drag({ type: 'enter', paths: ['/x/a.pulso8'], position: { x: 1, y: 1 } });
+    drag({ type: 'enter', paths: ['/x/a.chipgrid'], position: { x: 1, y: 1 } });
     expect(hooks.packDragging).toHaveBeenLastCalledWith(false);
-    drag({ type: 'enter', paths: ['/x/b.pulso8pack'], position: { x: 1, y: 1 } });
+    drag({ type: 'enter', paths: ['/x/b.chipgridpack'], position: { x: 1, y: 1 } });
     drag({ type: 'leave' });
     expect(hooks.packDragging).toHaveBeenLastCalledWith(false);
-    drag({ type: 'drop', paths: ['/x/a.pulso8'], position: { x: 1, y: 1 } });
+    drag({ type: 'drop', paths: ['/x/a.chipgrid'], position: { x: 1, y: 1 } });
     await flush();
     expect(hooks.packsDropped).not.toHaveBeenCalled();
   });
@@ -360,9 +360,9 @@ describe('arrastrar paquetes a la ventana', () => {
     });
     const hooks = attach({ packsDropped: vi.fn(), packDragging: vi.fn() });
     await flush();
-    drag({ type: 'drop', paths: ['/x/roto.pulso8pack', '/x/bien.pulso8pack'], position: { x: 1, y: 1 } });
+    drag({ type: 'drop', paths: ['/x/roto.chipgridpack', '/x/bien.chipgridpack'], position: { x: 1, y: 1 } });
     await flush();
     expect(hooks.openFailed).toHaveBeenCalledWith(strings.file.systemError('sin permiso'));
-    expect(hooks.packsDropped).toHaveBeenCalledWith([{ name: 'bien.pulso8pack', text: '{}', handle: '/x/bien.pulso8pack' }]);
+    expect(hooks.packsDropped).toHaveBeenCalledWith([{ name: 'bien.chipgridpack', text: '{}', handle: '/x/bien.chipgridpack' }]);
   });
 });

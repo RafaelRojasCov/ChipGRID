@@ -1,7 +1,7 @@
 import { useStore } from 'zustand';
 import { create } from 'zustand';
 import { strings } from '../i18n';
-import { hasExtension, PACK_EXTENSION } from '../platform/files';
+import { isPackFile } from '../platform/files';
 import { createPackLibrary } from '../song/packLibrary';
 import { createUserSounds, type PackMeta, type UserSound } from '../song/userSounds';
 import { askSave, files } from './appSession';
@@ -38,7 +38,7 @@ export interface PackFile {
 export async function installPackFiles(list: readonly PackFile[]): Promise<string[]> {
   const messages: string[] = [];
   for (const file of list) {
-    if (!hasExtension(file.name, PACK_EXTENSION)) {
+    if (!isPackFile(file.name)) {
       messages.push(strings.packs.notAPackFile(file.name));
       continue;
     }

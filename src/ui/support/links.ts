@@ -1,6 +1,6 @@
 import type { SystemInfo } from '../../platform/systemInfo';
 
-export const REPO = 'https://github.com/RafaelRojasCov/Pulso8';
+export const REPO = 'https://github.com/RafaelRojasCov/ChipGRID';
 
 export type SupportAction = 'star' | 'feedback' | 'issue';
 
@@ -9,7 +9,7 @@ export type SupportAction = 'star' | 'feedback' | 'issue';
  * paths, names or emails.
  */
 export function originText(info: SystemInfo, language: string): string {
-  const parts = ['Pulso8 app (' + info.kind + ')'];
+  const parts = ['ChipGRID app (' + info.kind + ')'];
   if (info.appVersion) parts.push(`v${info.appVersion}`);
   if (info.kind === 'web' && info.browser) parts.push(info.browser);
   const os = [info.os, info.osVersion].filter(Boolean).join(' ');

@@ -1,13 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** Puerto propio (el 1420 es del servidor de desarrollo); PULSO8_E2E_PORT lo cambia para correr varias copias a la vez. */
-const PORT = Number(process.env.PULSO8_E2E_PORT ?? 4799);
+/** Puerto propio (el 1420 es del servidor de desarrollo); CHIPGRID_E2E_PORT lo cambia para correr varias copias a la vez. */
+const PORT = Number(process.env.CHIPGRID_E2E_PORT ?? 4799);
 
 export default defineConfig({
   testDir: 'e2e',
   // Las medidas imprimen números y no afirman nada: solo corren con `pnpm e2e:medir`.
-  testIgnore: process.env.PULSO8_MEDIR ? [] : ['**/medidas/**'],
-  testMatch: process.env.PULSO8_MEDIR ? '**/medidas/*.spec.ts' : '**/*.spec.ts',
+  testIgnore: process.env.CHIPGRID_MEDIR ? [] : ['**/medidas/**'],
+  testMatch: process.env.CHIPGRID_MEDIR ? '**/medidas/*.spec.ts' : '**/*.spec.ts',
   // Todo lo que genera una ejecución va a carpetas fuera de git (ver .gitignore).
   outputDir: 'e2e-results/artifacts',
   reporter: [['list'], ['html', { outputFolder: 'e2e-results/report', open: 'never' }]],

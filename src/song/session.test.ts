@@ -30,7 +30,7 @@ function deferred<T>() {
 }
 
 /** Lo que la ventana elige para guardar la canción. */
-const songTarget = (fileName = 'Sin título.pulso8'): SaveTarget => ({
+const songTarget = (fileName = 'Sin título.chipgrid'): SaveTarget => ({
   format: 'song',
   fileName,
   path: `/docs/${fileName}`,
@@ -109,7 +109,7 @@ const other = () => {
   song.patterns[0]!.notes.push(createNote({ trackId: song.tracks[0]!.id, start: 0, length: 24, pitch: 60 }));
   return song;
 };
-const file = (text: string, name = 'otra.pulso8') => ({ name, text, handle: `h-${name}` });
+const file = (text: string, name = 'otra.chipgrid') => ({ name, text, handle: `h-${name}` });
 
 describe('abrir', () => {
   test('cancelar no cambia nada', async () => {
@@ -130,7 +130,7 @@ describe('abrir', () => {
     await t.session.open();
     expect(t.state().song).toBe(before);
     expect(t.notify).toHaveBeenCalledWith(expect.stringContaining('está dañado'));
-    expect(t.notify).toHaveBeenCalledWith(expect.stringContaining('otra.pulso8'));
+    expect(t.notify).toHaveBeenCalledWith(expect.stringContaining('otra.chipgrid'));
     expect(t.askUnsaved).not.toHaveBeenCalled();
     expect(t.stopPlayback).not.toHaveBeenCalled();
   });
@@ -138,10 +138,10 @@ describe('abrir', () => {
   test('un archivo de una versión más nueva lo dice', async () => {
     const t = setup();
     const before = t.state().song;
-    t.files.open.mockResolvedValue(file(JSON.stringify({ format: 'pulso8', version: 5 })));
+    t.files.open.mockResolvedValue(file(JSON.stringify({ format: 'chipgrid', version: 5 })));
     await t.session.open();
     expect(t.state().song).toBe(before);
-    expect(t.notify).toHaveBeenCalledWith(expect.stringContaining('versión más nueva de Pulso8'));
+    expect(t.notify).toHaveBeenCalledWith(expect.stringContaining('versión más nueva de ChipGRID'));
   });
 
   test('un fallo al leer muestra el motivo y no cambia nada', async () => {
@@ -163,7 +163,7 @@ describe('abrir', () => {
     expect(t.stopPlayback).toHaveBeenCalled();
     // Guardar enseguida usa el archivo abierto sin preguntar.
     await t.session.save();
-    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.pulso8');
+    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.chipgrid');
     expect(t.askSave).not.toHaveBeenCalled();
   });
 
@@ -219,7 +219,7 @@ describe('abrir', () => {
     await t.session.openFile(file(serializeSong(other())));
     t.edit();
     const before = t.state().song;
-    t.files.open.mockResolvedValue(file(serializeSong(createSong()), 'tercera.pulso8'));
+    t.files.open.mockResolvedValue(file(serializeSong(createSong()), 'tercera.chipgrid'));
     t.files.save.mockRejectedValue(new Error('disco lleno'));
     t.answer('save');
     await t.session.open();
@@ -273,7 +273,7 @@ describe('nueva', () => {
     await t.session.save();
     await t.session.save();
     expect(t.askSave).toHaveBeenCalledTimes(1);
-    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Sin título.pulso8');
+    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Sin título.chipgrid');
     await t.session.newSong();
     await t.session.save();
     expect(t.askSave).toHaveBeenCalledTimes(2);
@@ -288,7 +288,7 @@ describe('la ventana de guardado', () => {
     t.edit();
     expect(await t.session.save()).toBe(true);
     expect(t.askSave).not.toHaveBeenCalled();
-    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), 'Otra!.pulso8', 'h-otra.pulso8');
+    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), 'Otra!.chipgrid', 'h-otra.chipgrid');
     expect(t.state().dirty).toBe(false);
   });
 
@@ -349,18 +349,18 @@ describe('la ventana de guardado', () => {
     const t = setup();
     t.edit();
     const song = t.state().song;
-    t.choose(songTarget('Aventura.pulso8'));
+    t.choose(songTarget('Aventura.chipgrid'));
     expect(await t.session.saveAs()).toBe(true);
     expect(t.state().dirty).toBe(false);
     const [target, bytes, mime] = t.files.writeTarget.mock.calls[0]!;
-    expect(target.path).toBe('/docs/Aventura.pulso8');
+    expect(target.path).toBe('/docs/Aventura.chipgrid');
     expect(new TextDecoder().decode(bytes)).toBe(serializeSong(song));
     expect(mime).toBe('application/json');
     // El siguiente Cmd+S escribe en ese archivo, sin ventana.
     t.edit();
     await t.session.save();
     expect(t.askSave).toHaveBeenCalledTimes(1);
-    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), '/docs/Aventura.pulso8');
+    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), '/docs/Aventura.chipgrid');
     expect(t.state().dirty).toBe(false);
   });
 
@@ -391,7 +391,7 @@ describe('la ventana de guardado', () => {
       expect(t.notify, format).toHaveBeenCalledWith(strings.export.saved(`Sin título - Patrón 1.${format}`));
       // Cmd+S sigue escribiendo en el archivo de la canción.
       await t.session.save();
-      expect(t.files.save, format).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.pulso8');
+      expect(t.files.save, format).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.chipgrid');
       expect(t.askSave, format).toHaveBeenCalledTimes(1);
     }
   });
@@ -406,7 +406,7 @@ describe('la ventana de guardado', () => {
     expect(t.notify).not.toHaveBeenCalled();
     expect(t.files.writeTarget).not.toHaveBeenCalled();
     await t.session.save();
-    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.pulso8');
+    expect(t.files.save).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'h-otra.chipgrid');
   });
 });
 
@@ -424,7 +424,7 @@ describe('guardar', () => {
     const song = t.state().song;
     expect(await t.session.save()).toBe(true);
     expect(t.state().dirty).toBe(false);
-    expect(t.files.save).toHaveBeenCalledWith(serializeSong(song), 'Otra!.pulso8', 'h-otra.pulso8');
+    expect(t.files.save).toHaveBeenCalledWith(serializeSong(song), 'Otra!.chipgrid', 'h-otra.chipgrid');
   });
 
   test('confirma el texto que se está escribiendo antes de guardar', async () => {
@@ -509,11 +509,11 @@ describe('guardar', () => {
     await vi.waitFor(() => expect(t.askSave).toHaveBeenCalledTimes(1));
     await Promise.resolve();
     expect(t.askSave).toHaveBeenCalledTimes(1);
-    answer.resolve(songTarget('Primero.pulso8'));
+    answer.resolve(songTarget('Primero.chipgrid'));
     await Promise.all([a, b]);
     // El segundo ya conoce el archivo del primero y no vuelve a preguntar.
     expect(t.askSave).toHaveBeenCalledTimes(1);
-    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Primero.pulso8');
+    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Primero.chipgrid');
   });
 
   test('un guardado que falla no bloquea los siguientes', async () => {
@@ -526,11 +526,11 @@ describe('guardar', () => {
   test('«Guardar como» siempre pregunta y recuerda el archivo nuevo', async () => {
     const t = setup();
     await t.session.save();
-    t.choose(songTarget('Otro.pulso8'));
+    t.choose(songTarget('Otro.chipgrid'));
     await t.session.saveAs();
     expect(t.askSave).toHaveBeenCalledTimes(2);
     await t.session.save();
-    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Otro.pulso8');
+    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Otro.chipgrid');
   });
 
   test('si «Guardar como» se cancela, conserva el archivo anterior', async () => {
@@ -539,7 +539,7 @@ describe('guardar', () => {
     t.choose(null);
     await t.session.saveAs();
     await t.session.save();
-    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Sin título.pulso8');
+    expect(t.files.save.mock.calls[0]![2]).toBe('/docs/Sin título.chipgrid');
   });
 });
 
@@ -638,7 +638,7 @@ describe('un guardado lento mientras se cambia de canción', () => {
     await vi.waitFor(() => expect(t.askSave).toHaveBeenCalled());
     t.answer('discard');
     await t.session.newSong();
-    slow.resolve(songTarget('Vieja.pulso8'));
+    slow.resolve(songTarget('Vieja.chipgrid'));
     expect(await saving).toBe(false);
     expect(t.state().dirty).toBe(false);
     expect(await nextSaveHandle(t)).toBeNull();
@@ -650,22 +650,22 @@ describe('un guardado lento mientras se cambia de canción', () => {
     t.answer('discard');
     t.files.open.mockResolvedValue(file(serializeSong(other())));
     await t.session.open();
-    slow.resolve(songTarget('Vieja.pulso8'));
+    slow.resolve(songTarget('Vieja.chipgrid'));
     await saving;
     expect(t.state().song.title).toBe('Otra');
     expect(t.state().dirty).toBe(false);
-    expect(await nextSaveHandle(t)).toBe('h-otra.pulso8');
+    expect(await nextSaveHandle(t)).toBe('h-otra.chipgrid');
   });
 
   test('un archivo de fuera: igual', async () => {
     const { t, slow, saving } = slowSave();
     await vi.waitFor(() => expect(t.askSave).toHaveBeenCalled());
     t.answer('discard');
-    await t.session.openFile(file(serializeSong(other()), 'fuera.pulso8'));
-    slow.resolve(songTarget('Vieja.pulso8'));
+    await t.session.openFile(file(serializeSong(other()), 'fuera.chipgrid'));
+    slow.resolve(songTarget('Vieja.chipgrid'));
     await saving;
     expect(t.state().dirty).toBe(false);
-    expect(await nextSaveHandle(t)).toBe('h-fuera.pulso8');
+    expect(await nextSaveHandle(t)).toBe('h-fuera.chipgrid');
   });
 
   test('un guardado que sigue en la cola no escribe la canción nueva', async () => {
@@ -674,7 +674,7 @@ describe('un guardado lento mientras se cambia de canción', () => {
     const queued = t.session.save();
     t.answer('discard');
     await t.session.newSong();
-    slow.resolve(songTarget('Vieja.pulso8'));
+    slow.resolve(songTarget('Vieja.chipgrid'));
     await Promise.all([saving, queued]);
     expect(t.askSave).toHaveBeenCalledTimes(1);
     expect(t.files.save).not.toHaveBeenCalled();

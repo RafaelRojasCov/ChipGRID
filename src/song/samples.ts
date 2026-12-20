@@ -11,7 +11,7 @@ import { type Voice, encodeVoice } from '../sound/dpcm';
 
 /**
  * Cómo se deforma un golpe. Son factores: con 1 (y `noise` en su valor de partida) el golpe es el
- * de Pulso8, y las cuentas dan exactamente los mismos números.
+ * de ChipGRID, y las cuentas dan exactamente los mismos números.
  */
 export interface DrumShape {
   /** Multiplica las frecuencias: más, más agudo. */
@@ -194,7 +194,7 @@ function impact(shape: DrumShape = NOISY): Voice {
 /** Lo que hace falta para sintetizar cada golpe: su generador, cuánto dura y con qué amplitud se codifica. */
 export interface DrumBase {
   voice: (shape?: DrumShape) => Voice;
-  /** La forma con la que da el sample de Pulso8. */
+  /** La forma con la que da el sample de ChipGRID. */
   shape: DrumShape;
   seconds: number;
   amplitude: number;

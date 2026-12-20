@@ -3,7 +3,7 @@
 mod common;
 
 use common::*;
-use pulso8_engine::{Engine, MAX_WORDS};
+use chipgrid_engine::{Engine, MAX_WORDS};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 

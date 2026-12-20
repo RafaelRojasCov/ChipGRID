@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { en } from './en';
 import { es } from './es';
+import { getMigrated } from '../platform/legacyStorage';
 
 export type Locale = 'es' | 'en';
 export const LOCALES: readonly Locale[] = ['es', 'en'];
@@ -23,13 +24,13 @@ type Widen<T> = T extends string
 export type Strings = Widen<typeof es>;
 
 const DICTIONARIES: Readonly<Record<Locale, Strings>> = { es, en };
-const STORAGE_KEY = 'pulso8.locale';
+const STORAGE_KEY = 'chipgrid.locale';
 
 const isLocale = (value: unknown): value is Locale => value === 'es' || value === 'en';
 
 function detect(): Locale {
   try {
-    const stored = globalThis.localStorage?.getItem(STORAGE_KEY);
+    const stored = getMigrated(globalThis.localStorage, STORAGE_KEY);
     if (isLocale(stored)) return stored;
   } catch {
     // Storage may be blocked: fall through to the browser language.

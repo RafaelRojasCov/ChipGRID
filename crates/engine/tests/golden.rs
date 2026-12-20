@@ -1,7 +1,7 @@
 //! El lector de Rust acepta la canción que compila `src/song/compile.ts`.
 //! El fichero lo regenera `UPDATE_GOLDEN=1 pnpm vitest run src/song/golden`.
 
-use pulso8_engine::song::{Kind, Song};
+use chipgrid_engine::song::{Kind, Song};
 
 const FIXTURE: &str = include_str!("../../../src/song/fixtures/compiled-golden.json");
 

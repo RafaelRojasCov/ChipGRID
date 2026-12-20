@@ -4,8 +4,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { compilePattern } from '../song/compile';
 import { createNote, createSong } from '../song/factory';
 
-const source = readFileSync(new URL('../../public/pulso8-worklet.js', import.meta.url), 'utf8');
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const source = readFileSync(new URL('../../public/chipgrid-worklet.js', import.meta.url), 'utf8');
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 
 interface Message {
   type: string;
@@ -51,7 +51,7 @@ function loadProcessor(sampleRate: number): Processor {
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
-describe('pulso8-worklet.js', () => {
+describe('chipgrid-worklet.js', () => {
   test('toca una canción, publica fotogramas ~60 por segundo y no revienta con bloques raros', async () => {
     const p = loadProcessor(48000);
     p.port.onmessage({ data: { type: 'init', bytes: wasm } });

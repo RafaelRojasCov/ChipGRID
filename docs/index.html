@@ -3,327 +3,400 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pulso8 — an 8-bit music studio for retro game makers</title>
-<meta name="description" content="Pulso8 is a free, open source chiptune studio. A real NES-style sound engine, patterns and a piano roll, and loop-ready WAV export for Unity, Godot and the web.">
-<meta property="og:title" content="Pulso8 — an 8-bit music studio">
-<meta property="og:description" content="Free, open source chiptune studio with a NES-style sound engine and loop-ready WAV export.">
+<title>ChipGRID — Game-audio Retro Instrument Designer</title>
+<meta name="description" content="ChipGRID is a free, open source chiptune studio. A real NES-style sound engine, patterns, piano roll, full-song timeline and mixer, with loop-ready WAV, MP3 and OGG export.">
+<link rel="canonical" href="https://chipgrid.app/">
+<meta property="og:title" content="ChipGRID — Game-audio Retro Instrument Designer">
+<meta property="og:description" content="Free, open source chiptune studio with a real NES-style sound engine and loop-ready export.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/screenshot.webp">
-<meta name="theme-color" content="#1b172b">
+<meta property="og:url" content="https://chipgrid.app/">
+<meta property="og:image" content="https://chipgrid.app/assets/og.png">
+<meta property="og:image:alt" content="ChipGRID landing page: five NES channel chips on a circuit board, each playing live.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#0a1a30">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face {
-  font-family: "Atkinson";
-  src: url("assets/atkinson.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
+@font-face { font-family: "Atkinson"; src: url("assets/atkinson.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/barlow-condensed-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/barlow-condensed-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/barlow-condensed-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/barlow-condensed-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/fonts/barlow-condensed-800-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/fonts/barlow-condensed-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/chivo-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Chivo Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/chivo-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
-  --bg: #130f20;
-  --bg-2: #1b172b;
-  --panel: #231e38;
-  --line: #342d52;
-  --text: #ece9f7;
-  --muted: #a39ec0;
-  --mint: #6ee7b7;
-  --blue: #5bb8f0;
-  --lilac: #c4a1f5;
-  --pink: #f27a9f;
-  --yellow: #fbbf24;
-  --radius: 14px;
-  --max: 1120px;
+  --mask: #0a1a30;          /* solder mask */
+  --well: #07132a;          /* recessed areas */
+  --body: #0f2a4d;          /* IC package body */
+  --trace: #2a5a9c;         /* copper traces */
+  --trace-lo: #1b3d6e;      /* pad outlines, dim copper */
+  --silk: #f2f6fb;          /* silkscreen white */
+  --silk-2: #aac0de;        /* secondary silkscreen */
+  --gold: #e8b84a;          /* ENIG pads */
+  --gold-dim: #7d6630;
+  --action: #f8b800;
+  --on-action: #1a1200;
+  --p1: #3cbcfc; --p2: #a4e4fc; --tri: #58d854; --noi: #c6a8f8; --dpcm: #fc7ca4;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --data: "Chivo Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --max: 1360px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-color: var(--trace) var(--well); accent-color: var(--gold); }
 body {
   font-family: "Atkinson", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  background-color: var(--mask);
+  /* 0.1 inch via grid: 9.6px dots, with a stronger via every fifth */
+  background-image:
+    radial-gradient(circle, rgba(106,157,214,.34) 1.3px, transparent 1.6px),
+    radial-gradient(circle, rgba(106,157,214,.13) .8px, transparent 1.1px);
+  background-size: 48px 48px, 9.6px 9.6px;
+  color: var(--silk);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  caret-color: var(--gold);
 }
+::selection { background: var(--gold); color: var(--on-action); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--well); }
+::-webkit-scrollbar-thumb { background: var(--trace-lo); border: 2px solid var(--well); }
+::-webkit-scrollbar-thumb:hover { background: var(--trace); }
 a { color: inherit; }
-img { max-width: 100%; display: block; }
-.wrap { width: min(var(--max), 100% - 48px); margin-inline: auto; }
-:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+.wrap { width: min(var(--max), 100% - 64px); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Nav */
-header.nav { position: sticky; top: 0; z-index: 10; background: rgba(19,15,32,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; text-decoration: none; letter-spacing: .02em; }
-.brand img { width: 30px; height: 30px; border-radius: 7px; }
-.nav ul { display: flex; gap: 28px; list-style: none; padding: 0; align-items: center; }
-.nav ul a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem; }
-.nav ul a:hover { color: var(--text); }
-
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 2px solid transparent; transition: transform .12s, background .12s, border-color .12s; font-size: 1rem; }
-.btn:hover { transform: translateY(-2px); }
-.btn.primary { background: var(--yellow); color: #231a00; }
-.btn.primary:hover { background: #ffd05a; }
-.btn.ghost { border-color: var(--line); color: var(--text); background: transparent; }
-.btn.ghost:hover { border-color: var(--mint); }
-.btn.small { padding: 8px 16px; font-size: .9rem; }
-
-/* Hero */
-.hero { position: relative; padding: 88px 0 40px; overflow: hidden; }
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(110,231,183,.14), transparent 70%),
-    radial-gradient(ellipse 40% 40% at 85% 20%, rgba(196,161,245,.12), transparent 70%);
+/* ---------- Pads (buttons) ---------- */
+.pad {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 22px;
+  font: 700 1.15rem/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  color: var(--gold); background: var(--well); border: 2px solid var(--gold);
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
 }
-.hero .wrap { position: relative; z-index: 1; text-align: center; }
-.eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: .85rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mint); border: 1px solid var(--line); background: var(--panel); padding: 6px 14px; border-radius: 999px; }
-.eyebrow i { width: 8px; height: 8px; background: var(--mint); display: inline-block; animation: blink 1s steps(2) infinite; }
-@keyframes blink { 50% { opacity: .2; } }
-h1 { font-size: clamp(2.5rem, 6.5vw, 4.75rem); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0 auto 20px; max-width: 14ch; }
-h1 em { font-style: normal; color: var(--mint); }
-.lead { font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--muted); max-width: 60ch; margin: 0 auto 32px; }
-.cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.pad:hover { background: var(--gold); color: var(--on-action); }
+.pad:active { background: #ffd35c; border-color: #ffd35c; color: var(--on-action); }
+.pad.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.pad.primary:hover { background: #ffd35c; border-color: #ffd35c; }
 
-/* Pulse wave divider */
-.wave { height: 28px; margin: 56px 0 0; }
-.wave svg { width: 100%; height: 28px; display: block; }
-.wave path { stroke: var(--mint); stroke-width: 3; fill: none; vector-effect: non-scaling-stroke; }
+/* ---------- First viewport: the board ---------- */
+.board { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 28px 0 104px; }
+.hole { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--well); border: 3px solid var(--gold-dim); box-shadow: inset 0 0 0 2px var(--mask); }
+.hole.a { left: 14px; top: 14px; } .hole.b { right: 14px; top: 14px; } .hole.c { left: 14px; bottom: 14px; } .hole.d { right: 14px; bottom: 14px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 40px; flex-wrap: wrap; }
+.brand { max-width: 760px; }
+.wordmark { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 20px); font: 800 clamp(3.4rem, 8.4vw, 6rem)/.86 var(--display); letter-spacing: .015em; text-transform: uppercase; }
+.wordmark img { height: .98em; width: .98em; flex: none; }
+.wordmark .w { color: var(--silk); } .wordmark .g { color: var(--gold); margin-left: -.14em; }
+.expand { margin-top: 8px; font: 600 clamp(1.05rem, 2.1vw, 1.5rem)/1.1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--silk-2); }
+.lead { margin-top: 14px; max-width: 56ch; font-size: 1.1rem; color: var(--silk); }
+.lead span { color: var(--silk-2); }
+.actions { display: grid; justify-items: end; gap: 14px; }
+.links { display: flex; gap: 22px; list-style: none; padding: 0; }
+.links a { font: 600 1rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--silk-2); padding: 6px 0; border-bottom: 2px solid transparent; }
+.links a:hover { color: var(--silk); border-bottom-color: var(--gold); }
+.pads-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 
-/* Screenshot */
-.shot { margin-top: 24px; position: relative; }
-.shot figure { margin: 0 auto; max-width: 1040px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--panel);
-  box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03); }
-.shot img { width: 100%; height: auto; }
+/* The bank: five chips wired to one bus */
+.bank { position: relative; padding-top: 36px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 22px; }
+.unit { position: relative; display: flex; flex-direction: column; min-width: 0; --c: var(--p1); }
+.chip { position: relative; background: var(--body); border: 1px solid var(--trace); padding: clamp(18px, 6vh, 64px) 16px clamp(16px, 5vh, 52px) 22px; margin: 0 14px; }
+/* gold pins along both long edges */
+.chip::before, .chip::after { content: ""; position: absolute; top: 8px; bottom: 8px; width: 10px; background: repeating-linear-gradient(to bottom, var(--gold) 0 5px, transparent 5px 11px); }
+.chip::before { left: -11px; } .chip::after { right: -11px; }
+.dimple { position: absolute; left: 7px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--well); border: 1px solid var(--trace); }
+.ref { color: var(--silk); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ch-name { margin-top: 0; font: 800 clamp(1.9rem, 3.4vw, 3.3rem)/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--c); }
+.ch-type { margin-top: 6px; font: 400 .78rem/1.2 var(--data); letter-spacing: .04em; color: var(--silk-2); text-transform: uppercase; }
+.led { position: absolute; right: 12px; top: 12px; width: 9px; height: 9px; background: var(--well); border: 1px solid var(--trace); }
+.led.hit { animation: led .32s var(--ease); }
+@keyframes led { 0% { background: var(--c); border-color: var(--c); } 100% { background: var(--well); border-color: var(--trace); } }
+.unit.silent .ch-name { opacity: .5; }
 
-/* Sections */
-section { padding: 96px 0 0; }
-.kicker { color: var(--mint); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
-h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing: -.01em; margin: 10px 0 14px; font-weight: 800; max-width: 22ch; }
-.sub { color: var(--muted); max-width: 62ch; font-size: 1.1rem; }
+.pads { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; margin-top: 18px; }
+.pads i { display: block; aspect-ratio: 1 / 2.4; background: var(--well); border: 1px solid var(--trace-lo); transition: opacity .2s; }
+.pads i:nth-child(4n+1) { border-color: var(--gold-dim); }
+.pads i.on { background: var(--c); border-color: var(--c); }
+.pads i.now { border-color: var(--silk); outline: 1px solid var(--silk); outline-offset: 1px; }
+.pads i.on.now { filter: brightness(1.35); }
+.unit.dim .pads i.on { opacity: .25; }
+.bank.pre .pads i { opacity: 0; transform: scale(.4); }
+.bank.in .pads i { animation: pad-pop .4s var(--ease) backwards; animation-delay: calc(var(--col, 0) * 20ms + var(--row, 0) * 70ms); }
+@keyframes pad-pop { from { opacity: 0; transform: scale(.4); } }
 
-/* Channels */
-.channels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 40px; }
-.chan { background: color-mix(in srgb, var(--c) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); border-radius: var(--radius); padding: 20px 18px; position: relative; overflow: hidden; }
-.chan h3 { font-size: 1.05rem; color: var(--c); margin-bottom: 4px; }
-.chan p { color: var(--muted); font-size: .9rem; line-height: 1.45; }
-.chan svg { width: 100%; height: 34px; margin: 10px 0; }
-.chan path { stroke: var(--c); stroke-width: 2.5; fill: none; vector-effect: non-scaling-stroke; }
+.trace { position: relative; width: 2px; height: clamp(54px, 11vh, 120px); margin: 0 auto; background: var(--trace); }
+.trace::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; transform: translateX(-50%); border-radius: 50%; background: var(--mask); border: 3px solid var(--gold); z-index: 2; }
+.pulse { position: absolute; left: -2px; top: 0; width: 6px; height: 16px; background: var(--c); opacity: 0; }
+.pulse.go { animation: travel .46s cubic-bezier(.3, .6, .4, 1) forwards; }
+@keyframes travel { 0% { top: 0; opacity: 1; } 80% { opacity: 1; } 100% { top: calc(100% - 16px); opacity: 0; } }
 
-/* Features */
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; transition: border-color .15s, transform .15s; }
-.card:hover { border-color: var(--mint); transform: translateY(-3px); }
-.ico { width: 40px; height: 40px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; margin-bottom: 18px; }
-.ico b { background: var(--line); border-radius: 1px; }
-.ico b.on { background: var(--c, var(--mint)); }
-.card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-.card p { color: var(--muted); font-size: .98rem; }
+.bus { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 3px solid var(--trace); padding-top: 12px; margin-top: 0; }
+.bus-label { font: 400 .8rem/1.3 var(--data); letter-spacing: .06em; color: var(--silk-2); text-transform: uppercase; }
+.bus-label b { color: var(--silk); font-weight: 500; }
+.bars { display: flex; gap: 4px; flex: 0 1 260px; }
+.bars span { flex: 1; height: 6px; background: var(--trace-lo); }
+.bars span.on { background: var(--gold); }
+.static-note { margin-top: 12px; font: 400 .8rem/1.4 var(--data); color: var(--silk-2); letter-spacing: .04em; }
 
-/* Listen */
-.listen { margin-top: 44px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; background: linear-gradient(135deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: 20px; padding: 36px; }
-.steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; }
-.steps i, .steps .lg-row i { aspect-ratio: 1; border-radius: 4px; background: #2b2545; display: block; transition: background .08s, transform .1s, opacity .2s, box-shadow .1s; }
-.steps i.b { background: var(--blue); } .steps i.l { background: var(--lilac); } .steps i.m { background: var(--mint); } .steps i.y { background: var(--yellow); } .steps i.p { background: var(--pink); }
-.listen audio { width: 100%; margin-top: 18px; color-scheme: dark; }
-.listen h3 { font-size: 1.5rem; margin-bottom: 8px; }
-.listen p { color: var(--muted); }
-.live-cap { font-size: .85rem; margin-top: 12px; }
+/* ---------- Regions below the fold ---------- */
+.region { padding: 112px 0 0; }
+.region h2 { font: 800 clamp(2.4rem, 5vw, 3.9rem)/.98 var(--display); letter-spacing: .02em; text-transform: uppercase; max-width: 20ch; text-wrap: balance; }
+.sub { margin-top: 18px; max-width: 66ch; font-size: 1.1rem; color: var(--silk-2); }
+.sub code, .note code { color: var(--silk); }
+code { font: 400 .88em var(--data); background: var(--well); border: 1px solid var(--trace-lo); padding: 1px 6px; }
 
-/* Live tiles (built by assets/landing-audio.js) */
-.steps .lg-row { display: contents; }
-.steps.live i:nth-child(4n+1) { background: #322b50; }
-.steps.live i.on { background: var(--c); }
-.steps.live .lg-row.dim i.on { opacity: .25; }
-.steps.live i.now { background: #5a4f8c; }
-.steps.live i.on.now { background: var(--c); filter: brightness(1.4); transform: scale(1.14); box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
-.steps.live.pre i { opacity: 0; transform: scale(.3); }
-.steps.live.in i { animation: tile-pop .35s cubic-bezier(.2,.9,.3,1.3) backwards; animation-delay: calc(var(--col) * 22ms + var(--row) * 70ms); }
-@keyframes tile-pop { from { opacity: 0; transform: scale(.3); } }
-.lg-bars { display: flex; gap: 5px; margin-bottom: 12px; }
-.lg-bars span { flex: 1; height: 4px; border-radius: 2px; background: #2b2545; transition: background .15s; }
-.lg-bars span.on { background: var(--mint); }
+.spec { width: 100%; margin-top: 44px; border-collapse: collapse; border-top: 2px solid var(--trace); }
+.spec th, .spec td { text-align: left; vertical-align: baseline; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--trace-lo); }
+.spec thead th { font: 400 .78rem/1 var(--data); letter-spacing: .08em; text-transform: uppercase; color: var(--silk-2); padding-block: 12px; }
+.spec td.r { font: 500 .95rem var(--data); width: 5rem; font-variant-numeric: tabular-nums; }
+.spec td.n { font: 800 1.7rem/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--c); width: 11rem; }
+.spec td.v { font: 400 .88rem var(--data); color: var(--silk-2); width: 12rem; text-transform: uppercase; letter-spacing: .03em; }
+.spec td.d { color: var(--silk); }
 
-/* Mixer (built by assets/landing-audio.js) */
+.feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 44px; border-top: 2px solid var(--trace); }
+.feat > div { padding: 22px 0 24px; border-bottom: 1px solid var(--trace-lo); }
+.feat dt { font: 800 1.55rem/1.05 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
+.feat dd { margin-top: 8px; color: var(--silk-2); max-width: 60ch; }
+
+.listen { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
+.listen audio { width: 100%; margin-top: 22px; }
+.listen[data-fallback] audio { display: block; }
 .mixer[hidden] { display: none; }
-.mixer { margin-top: 20px; display: grid; gap: 10px; outline: none; }
+.mixer { display: grid; gap: 12px; outline: none; background: var(--well); border: 1px solid var(--trace); padding: 18px; }
+.mixer:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 .mx-head { display: flex; align-items: center; gap: 12px; }
-.mx-title strong { display: block; line-height: 1.2; }
-.mx-title span { color: var(--muted); font-size: .88rem; }
+.mx-title strong { display: block; font: 800 1.5rem/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.mx-title span { font: 400 .8rem var(--data); color: var(--silk-2); letter-spacing: .04em; }
 .mx-list { list-style: none; padding: 0; display: grid; gap: 8px; }
-.mx-row { display: grid; grid-template-columns: minmax(64px, 1fr) 40px 40px minmax(72px, 1.2fr); align-items: center; gap: 6px; padding: 4px 10px 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, var(--bg-2)); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); border-left: 4px solid var(--c); }
-.mx-name { font-weight: 700; color: var(--c); }
+.mx-row { display: grid; grid-template-columns: minmax(78px, 1.1fr) 44px 44px minmax(72px, 1.3fr); align-items: center; gap: 6px; padding: 2px 8px 2px 12px; background: var(--body); border: 1px solid var(--trace); }
+.mx-name { font: 800 1.3rem/1 var(--display); letter-spacing: .05em; text-transform: uppercase; color: var(--c); display: flex; align-items: center; gap: 10px; }
+.mx-name::before { content: ""; width: 8px; height: 8px; background: var(--c); flex: none; }
 .mx-row.silent .mx-name { opacity: .5; }
-.mx-row .ib { width: 40px; height: 40px; }
-.mx-row .ib[aria-pressed="true"][data-act="solo"] { background: var(--yellow); color: #231a00; }
-.mx-row .ib[aria-pressed="true"][data-act="mute"] { background: var(--pink); color: #2a0c18; }
+.mx-row .ib[aria-pressed="true"][data-act="solo"] { background: var(--action); color: var(--on-action); }
+.mx-row .ib[aria-pressed="true"][data-act="mute"] { background: var(--dpcm); color: #2a0c18; }
 .mx-row input[type=range] { --thumb: var(--c); }
 
-/* Shared icon buttons and sliders */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.ib { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; transition: background .12s, border-color .12s; font: inherit; }
-.ib:hover { background: var(--panel); border-color: var(--line); }
-.ib svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; background: transparent; color: var(--silk); cursor: pointer; transition: background-color .15s, border-color .15s; font: inherit; }
+.ib:hover { background: var(--body); border-color: var(--trace); }
+.ib svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
 .ib svg .fill { fill: currentColor; stroke: none; }
 .ib .i-off, .ib[data-playing="true"] .i-play, .ib[data-playing="false"] .i-pause { display: none; }
 .ib[aria-pressed="true"] .i-on { display: none; }
 .ib[aria-pressed="true"] .i-off { display: block; }
-input[type=range] { --thumb: var(--yellow); -webkit-appearance: none; appearance: none; height: 40px; background: transparent; cursor: pointer; min-width: 0; width: 100%; margin: 0; }
-input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
-input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--thumb); border: 2px solid var(--bg); }
-input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--thumb); border: 2px solid var(--bg); }
+input[type=range] { --thumb: var(--gold); -webkit-appearance: none; appearance: none; height: 40px; background: transparent; cursor: pointer; min-width: 0; width: 100%; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--trace); }
+input[type=range]::-moz-range-track { height: 4px; background: var(--trace); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 22px; margin-top: -9px; border-radius: 0; background: var(--thumb); border: 2px solid var(--mask); }
+input[type=range]::-moz-range-thumb { width: 10px; height: 20px; border-radius: 0; background: var(--thumb); border: 2px solid var(--mask); }
 
-/* Floating music control */
+/* floating volume control */
 .fc { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: calc(100vw - 24px); }
-.fc-hint { margin: 0; background: var(--yellow); color: #231a00; font-weight: 700; font-size: .85rem; line-height: 1.3; padding: 6px 12px; border-radius: 10px; box-shadow: 0 8px 24px -8px rgba(0,0,0,.6); }
+.fc-hint { margin: 0; background: var(--action); color: var(--on-action); font: 700 .9rem/1.3 "Atkinson", sans-serif; padding: 6px 12px; }
 .fc-hint[hidden] { display: none; }
-.fc-bar { display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 14px; background: rgba(27,23,43,.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: 0 12px 30px -8px rgba(0,0,0,.6); }
+.fc-bar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--body); border: 2px solid var(--gold); box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .65); }
 .fc-bar input[type=range] { width: 96px; }
 
-/* Code */
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 40px; }
-pre { background: #0d0a18; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; overflow-x: auto; font: 500 .92rem/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #d8d4ee; }
-pre .c { color: #8f8ab3; } pre .p { color: var(--mint); user-select: none; }
-.two h3 { margin-bottom: 12px; font-size: 1.1rem; }
-.note { color: var(--muted); font-size: .92rem; margin-top: 10px; }
-code.i { background: var(--panel); border: 1px solid var(--line); padding: 1px 7px; border-radius: 6px; font-size: .9em; }
+.two > *, .listen > *, .status > * { min-width: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 40px; }
+.two h3 { font: 800 1.5rem/1 var(--display); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 14px; color: var(--gold); }
+pre { background: var(--well); border: 1px solid var(--trace); padding: 20px 22px; overflow-x: auto; font: 400 .9rem/1.75 var(--data); color: var(--silk); scrollbar-color: var(--trace) var(--well); }
+pre .c { color: var(--silk-2); } pre .p { color: var(--gold); user-select: none; }
+.note { color: var(--silk-2); font-size: .95rem; margin-top: 12px; }
 
-/* Status */
-.status { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 40px; }
-.status .card:hover { transform: none; }
-.status ul { list-style: none; padding: 0; display: grid; gap: 10px; }
-.status li { padding-left: 26px; position: relative; color: var(--muted); font-size: .98rem; }
-.status li::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 10px; background: var(--mint); }
-.status .todo li::before { background: transparent; border: 2px solid var(--yellow); }
-.status h3 { margin-bottom: 14px; }
+.status { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 40px; }
+.status h3 { font: 800 1.5rem/1 var(--display); letter-spacing: .05em; text-transform: uppercase; padding-bottom: 12px; border-bottom: 2px solid var(--trace); }
+.status ul { list-style: none; padding: 0; }
+.status li { position: relative; padding: 12px 0 12px 28px; border-bottom: 1px solid var(--trace-lo); color: var(--silk-2); }
+.status li::before { content: ""; position: absolute; left: 2px; top: 1.15em; width: 10px; height: 10px; background: var(--tri); }
+.status .todo li::before { background: transparent; border: 2px solid var(--gold); }
+.status .todo h3 { color: var(--gold); }
 
-/* Final CTA + footer */
-.final { text-align: center; padding: 110px 0 80px; }
-.final h2 { margin-inline: auto; max-width: 18ch; }
-.final .cta { margin-top: 28px; }
-footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: .92rem; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; }
+.final { padding: 128px 0 96px; }
+.final .pads-row { justify-content: flex-start; margin-top: 30px; }
+footer { border-top: 2px solid var(--trace); padding: 28px 0 56px; color: var(--silk-2); font-size: .95rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: space-between; align-items: center; }
+footer .id { font: 400 .85rem var(--data); letter-spacing: .03em; }
 footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
-footer a { text-decoration: none; } footer a:hover { color: var(--text); text-decoration: underline; }
+footer a { text-decoration: none; padding: 6px 0; } footer a:hover { color: var(--silk); text-decoration: underline; text-underline-offset: 4px; }
 
-@media (max-width: 980px) {
-  .channels { grid-template-columns: repeat(2, 1fr); }
-  .grid { grid-template-columns: repeat(2, 1fr); }
-  .listen, .two, .status { grid-template-columns: 1fr; }
+/* ---------- Narrow: chips stack vertically on the bus ---------- */
+@media (max-width: 1100px) {
+  .ch-name { font-size: 1.7rem; }
+  .chip { padding-right: 12px; }
+  .led { right: 8px; }
+}
+@media (max-width: 900px) {
+  .bank { grid-template-columns: 1fr; gap: 18px 0; padding-left: 44px; }
+  .bank::before { content: ""; position: absolute; left: 7px; top: 56px; bottom: 54px; width: 3px; background: var(--trace); }
+  .unit { padding-left: 0; }
+  .chip { margin: 0 14px 0 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline; padding-right: 30px; }
+  .ch-name { grid-row: 1; grid-column: 1 / -1; margin-top: 0; }
+  .ch-type { grid-row: 2; grid-column: 1 / -1; margin-top: 4px; }
+  .pads { margin: 14px 14px 0; }
+  .trace { position: absolute; left: -41px; top: 24px; width: 41px; height: 3px; margin: 0; }
+  .trace::after { left: 0; bottom: auto; top: 50%; transform: translate(-1px, -50%); }
+  .pulse { left: auto; top: -2px; right: 0; width: 16px; height: 7px; }
+  .pulse.go { animation-name: travel-x; }
+  @keyframes travel-x { 0% { right: 0; opacity: 1; } 80% { opacity: 1; } 100% { right: calc(100% - 16px); opacity: 0; } }
+  .bus { border-top: 0; padding-top: 18px; margin-left: 44px; }
+  .listen, .two, .status, .feat { grid-template-columns: 1fr; }
+  .feat { gap: 0; }
+  .status { gap: 36px; }
 }
 @media (max-width: 640px) {
-  .nav ul li:not(:last-child) { display: none; }
-  .grid, .channels { grid-template-columns: 1fr; }
-  section { padding-top: 72px; }
-  .listen { padding: 24px; }
-  .fc-bar input[type=range] { width: 76px; }
-  .mx-row { grid-template-columns: minmax(56px, 1fr) 40px 40px minmax(64px, 1fr); padding-left: 8px; }
+  .wrap { width: min(var(--max), 100% - 40px); }
+  .board { padding-top: 24px; }
+  .hole { display: none; }
+  .top { flex-direction: column; }
+  .actions { justify-items: start; width: 100%; }
+  .pads-row { justify-content: flex-start; }
+  .links { gap: 18px; flex-wrap: wrap; }
+  .region { padding-top: 80px; }
+  .fc-bar input[type=range] { display: none; }
+  .mixer { padding: 12px; }
+  .mx-row { grid-template-columns: minmax(70px, 1fr) 44px 44px minmax(60px, 1fr); padding-left: 8px; }
+  .spec thead { display: none; }
+  .spec, .spec tbody, .spec tr, .spec td { display: block; width: 100%; }
+  .spec tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; padding: 16px 0; border-bottom: 1px solid var(--trace-lo); }
+  .spec td { padding: 0; border: 0; width: auto !important; }
+  .spec td.d { grid-column: 1 / -1; margin-top: 6px; }
+  .bars { flex-basis: 140px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .steps.live.pre i { opacity: 1; transform: none; }
-  .steps.live i.on.now { transform: none; }
+  .bank.pre .pads i { opacity: 1; transform: none; }
 }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="30" height="30">Pulso8</a>
-    <ul>
-      <li><a href="#engine">Engine</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#listen">Listen</a></li>
-      <li><a href="#start">Get started</a></li>
-      <li><a class="btn ghost small" href="https://github.com/RafaelRojasCov/Pulso8">GitHub</a></li>
-    </ul>
+<div class="board" id="top">
+  <span class="hole a" aria-hidden="true"></span><span class="hole b" aria-hidden="true"></span><span class="hole c" aria-hidden="true"></span><span class="hole d" aria-hidden="true"></span>
+  <div class="wrap" style="display:flex;flex-direction:column;flex:1">
+    <header class="top">
+      <div class="brand">
+        <h1 class="wordmark"><img src="assets/mark.svg" alt="" width="96" height="96"><span class="w">CHIP</span><span class="g">GRID</span></h1>
+        <p class="expand">Game-audio Retro Instrument Designer</p>
+        <p class="lead">Make 8-bit music that actually sounds 8-bit. <span>A free, open source studio built on a real NES-style sound engine, with loop-ready WAV export.</span></p>
+      </div>
+      <div class="actions">
+        <ul class="links">
+          <li><a href="#engine">Engine</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#listen">Mixer</a></li>
+                  </ul>
+        <div class="pads-row">
+          <a class="pad primary" href="#start">Get started</a>
+          <a class="pad" href="https://github.com/RafaelRojasCov/ChipGRID">GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main style="display:flex;flex-direction:column;justify-content:center;flex:1;padding-top:24px">
+      <div class="bank" id="bank" role="group" aria-label="Five audio channels playing the demo song">
+        <article class="unit" data-track="melodia" style="--c:var(--p1);--row:0">
+          <div class="chip"><span class="dimple"></span><span class="led" aria-hidden="true"></span><h2 class="ch-name">Melody</h2><span class="ch-type"><span class="ref">U1</span> · Pulse 1 · 2A03</span></div>
+          <div class="pads" aria-hidden="true"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div>
+          <div class="trace" aria-hidden="true"><b class="pulse"></b></div>
+        </article>
+        <article class="unit" data-track="armonia" style="--c:var(--p2);--row:1">
+          <div class="chip"><span class="dimple"></span><span class="led" aria-hidden="true"></span><h2 class="ch-name">Harmony</h2><span class="ch-type"><span class="ref">U2</span> · Pulse 2 · 2A03</span></div>
+          <div class="pads" aria-hidden="true"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div>
+          <div class="trace" aria-hidden="true"><b class="pulse"></b></div>
+        </article>
+        <article class="unit" data-track="bajo" style="--c:var(--tri);--row:2">
+          <div class="chip"><span class="dimple"></span><span class="led" aria-hidden="true"></span><h2 class="ch-name">Bass</h2><span class="ch-type"><span class="ref">U3</span> · Triangle · 2A03</span></div>
+          <div class="pads" aria-hidden="true"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div>
+          <div class="trace" aria-hidden="true"><b class="pulse"></b></div>
+        </article>
+        <article class="unit" data-track="ruido" style="--c:var(--noi);--row:3">
+          <div class="chip"><span class="dimple"></span><span class="led" aria-hidden="true"></span><h2 class="ch-name">Noise</h2><span class="ch-type"><span class="ref">U4</span> · Noise · 2A03</span></div>
+          <div class="pads" aria-hidden="true"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div>
+          <div class="trace" aria-hidden="true"><b class="pulse"></b></div>
+        </article>
+        <article class="unit" data-track="samples" style="--c:var(--dpcm);--row:4">
+          <div class="chip"><span class="dimple"></span><span class="led" aria-hidden="true"></span><h2 class="ch-name">Samples</h2><span class="ch-type"><span class="ref">U5</span> · DPCM · 2A03</span></div>
+          <div class="pads" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="trace" aria-hidden="true"><b class="pulse"></b></div>
+        </article>
+      </div>
+      <div class="bus">
+        <span class="bus-label"><b>BUS</b> · five stems, one mix</span>
+        <div class="bars" id="bars" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <span class="bus-label"><b>J1</b> · audio out</span>
+      </div>
+    </main>
   </div>
-</header>
+</div>
 
-<main id="top">
-  <div class="hero">
-    <div class="wrap">
-      <h1>Make <em>8-bit</em> music that actually sounds 8-bit.</h1>
-      <p class="lead">Pulso8 is a free, open source chiptune studio for retro game makers. Compose with patterns and a piano roll, powered by a real NES-style sound engine. Export a seamless loop, ready for Unity, Godot or the web.</p>
-      <div class="cta">
-        <a class="btn primary" href="#start">Get started</a>
-        <a class="btn ghost" href="https://github.com/RafaelRojasCov/Pulso8">View on GitHub</a>
-      </div>
-
-      <div class="wave" aria-hidden="true">
-        <svg viewBox="0 0 1000 28" preserveAspectRatio="none"><path d="M0 24H60V4H120V24H180V4H240V24H300V4H360V24H420V4H480V24H540V4H600V24H660V4H720V24H780V4H840V24H900V4H960V24H1000"/></svg>
-      </div>
-
-      <div class="shot">
-        <figure>
-          <img src="assets/screenshot.webp" width="2000" height="1297" alt="The Pulso8 window: a pattern grid with melody, harmony, bass, noise and sample tracks above a piano roll." fetchpriority="high">
-        </figure>
-      </div>
-    </div>
-  </div>
-
-  <section id="engine">
+<div id="content">
+  <section class="region" id="engine">
     <div class="wrap">
       <h2>Not samples pretending to be a chip. The chip.</h2>
-      <p class="sub">Pulso8 runs its own audio engine written in Rust that models the NES sound chip (2A03), compiled to WebAssembly for the browser and the desktop app. Five fixed tracks, one note at a time each, just like the hardware.</p>
-      <div class="channels">
-        <div class="chan" style="--c:var(--blue)"><h3>Melody</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 30H12V4H36V30H48V4H72V30H84V4H100"/></svg><p>Pulse wave with duty cycle, sweeps and 60 Hz envelopes.</p></div>
-        <div class="chan" style="--c:var(--lilac)"><h3>Harmony</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 30H8V4H16V30H32V4H40V30H56V4H64V30H80V4H88V30H100"/></svg><p>A second pulse channel for counter-melodies and fast arpeggios.</p></div>
-        <div class="chan" style="--c:var(--mint)"><h3>Bass</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 30L12 18L24 6L36 18L48 30L60 18L72 6L84 18L100 30"/></svg><p>The stepped triangle wave that gives chiptune its low end.</p></div>
-        <div class="chan" style="--c:var(--yellow)"><h3>Noise</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 20L6 8L12 26L20 12L26 30L34 6L42 22L48 10L58 28L66 8L74 24L82 12L90 30L100 14"/></svg><p>Snares, hi-hats and wind from the chip's noise generator.</p></div>
-        <div class="chan" style="--c:var(--pink)"><h3>Samples</h3><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M0 17L10 17L14 4L22 30L30 8L38 26L50 17L64 17L70 10L78 24L86 14L100 17"/></svg><p>DPCM for kicks and short voice hits, up to one second.</p></div>
-      </div>
+      <p class="sub">ChipGRID runs its own audio engine, written in Rust, that models the NES sound chip (2A03). It is compiled to WebAssembly for the browser and the desktop app. Five fixed tracks, one note at a time each, just like the hardware.</p>
+      <table class="spec">
+        <thead><tr><th scope="col">Ref</th><th scope="col">Track</th><th scope="col">Voice</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr style="--c:var(--p1)"><td class="r">U1</td><td class="n">Melody</td><td class="v">Pulse 1</td><td class="d">Pulse wave with duty cycle, sweeps and 60 Hz envelopes.</td></tr>
+          <tr style="--c:var(--p2)"><td class="r">U2</td><td class="n">Harmony</td><td class="v">Pulse 2</td><td class="d">A second pulse channel for counter-melodies and fast arpeggios.</td></tr>
+          <tr style="--c:var(--tri)"><td class="r">U3</td><td class="n">Bass</td><td class="v">Triangle</td><td class="d">The stepped triangle wave that gives chiptune its low end.</td></tr>
+          <tr style="--c:var(--noi)"><td class="r">U4</td><td class="n">Noise</td><td class="v">Noise</td><td class="d">Snares, hi-hats and wind from the chip's noise generator.</td></tr>
+          <tr style="--c:var(--dpcm)"><td class="r">U5</td><td class="n">Samples</td><td class="v">DPCM</td><td class="d">Kicks and short voice hits, up to one second.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <section id="features">
+  <section class="region" id="features">
     <div class="wrap">
       <h2>Everything for a game loop, nothing you don't need.</h2>
-      <div class="grid">
-        <article class="card" style="--c:var(--blue)"><div class="ico" aria-hidden="true"><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b></div><h3>Patterns &amp; piano roll</h3><p>A step grid and a piano roll side by side. Patterns of 1 to 16 bars in 3/4 or 4/4, 60 to 240 BPM, with scale hints on the keys.</p></article>
-        <article class="card" style="--c:var(--yellow)"><div class="ico" aria-hidden="true"><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b></div><h3>Loop-ready export</h3><p>WAV at 16-bit, 44.1 or 48 kHz with the loop point marked in an <code class="i">smpl</code> chunk and joined without a click. MP3 at 192 kbps and OGG Vorbis too.</p></article>
-        <article class="card" style="--c:var(--pink)"><div class="ico" aria-hidden="true"><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b></div><h3>Sound library</h3><p>Original leads, basses, arpeggios, drums and effects to drop on any track. Build your own in the sound creator, no JSON needed.</p></article>
-        <article class="card" style="--c:var(--lilac)"><div class="ico" aria-hidden="true"><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b><b></b></div><h3>Sound packs</h3><p>Share sounds as <code class="i">.pulso8pack</code> files: plain data, never code, fully validated on install. Songs embed what they use, so they sound the same without the pack.</p></article>
-        <article class="card" style="--c:var(--mint)"><div class="ico" aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b class="on"></b></div><h3>Web and desktop</h3><p>The same app runs in the browser and as a Tauri 2 desktop app for macOS. Autosave, undo up to 200 steps, safe atomic file writes.</p></article>
-        <article class="card" style="--c:var(--blue)"><div class="ico" aria-hidden="true"><b class="on"></b><b></b><b></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b class="on"></b></div><h3>Accessible by design</h3><p>Full keyboard control, visible focus, reduced-motion support and an Atkinson Hyperlegible typeface. Tested with axe, contrast AA included.</p></article>
-      </div>
+      <dl class="feat">
+        <div><dt>Patterns &amp; piano roll</dt><dd>A step grid and a piano roll side by side. Patterns of 1 to 16 bars in 3/4 or 4/4, 60 to 240 BPM, with scale hints on the keys.</dd></div>
+        <div><dt>Full songs</dt><dd>Arrange patterns on a timeline into a complete song, then balance the tracks in a mixer with master volume.</dd></div>
+        <div><dt>Loop-ready export</dt><dd>WAV at 16-bit, 44.1 or 48 kHz with the loop point marked in an <code>smpl</code> chunk and joined without a click. MP3 at 192 kbps and OGG Vorbis too.</dd></div>
+        <div><dt>Idea generator</dt><dd>A rule-based generator proposes musical ideas to start from, so a blank grid is never the first step.</dd></div>
+        <div><dt>Sound library</dt><dd>Original leads, basses, arpeggios, drums and effects to drop on any track. Build your own in the sound creator, no JSON needed.</dd></div>
+        <div><dt>Sound packs</dt><dd>Share sounds as <code>.chipgridpack</code> files: plain data, never code, fully validated on install. Songs embed what they use, so they sound the same without the pack.</dd></div>
+        <div><dt>Web and desktop</dt><dd>The same app runs in the browser and as a Tauri 2 desktop app for macOS. Autosave, undo up to 200 steps, safe atomic file writes.</dd></div>
+        <div><dt>Accessible, bilingual, free</dt><dd>Full keyboard control, visible focus, reduced-motion support and an Atkinson Hyperlegible typeface, in English and Spanish. No account. AGPL-3.0-or-later.</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section id="listen">
+  <section class="region" id="listen">
     <div class="wrap">
-      <h2>Hear what the engine sounds like.</h2>
+      <h2>Take the song apart.</h2>
       <div class="listen" id="player">
         <div>
-          <h3>“Aventura”</h3>
-          <p>An eight-bar example song that ships with the repo, rendered straight from the engine to WAV. It loops while you read. Mute or solo a track to hear how the five channels fit together, or open <code class="i">examples/Aventura.pulso8</code> in the app to take it apart.</p>
+          <p class="sub" style="margin-top:0">“Aventura” is an eight-bar example song that ships with the repo, rendered straight from the engine to WAV. It loops forever. Mute or solo a track to hear how the five channels fit together, or open <code>examples/Aventura.chipgrid</code> in the app to take it apart.</p>
           <audio controls preload="none" src="assets/Aventura.wav"></audio>
-          <div class="mixer" id="mixer" tabindex="-1" role="group" aria-label="Track mixer" hidden></div>
         </div>
-        <div class="live">
-          <div class="steps" id="tiles" aria-hidden="true">
-          <i class="b"></i><i></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i></i>
-          <i></i><i></i><i class="l"></i><i></i><i></i><i></i><i class="l"></i><i></i><i></i><i></i><i class="l"></i><i></i><i></i><i class="l"></i><i class="l"></i><i></i>
-          <i class="m"></i><i></i><i></i><i class="m"></i><i class="m"></i><i></i><i></i><i class="m"></i><i class="m"></i><i></i><i></i><i class="m"></i><i class="m"></i><i></i><i></i><i class="m"></i>
-          <i></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i></i><i></i><i class="y"></i><i></i><i class="y"></i><i></i><i class="y"></i><i class="y"></i>
-          <i class="p"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i></i><i></i><i class="p"></i><i></i><i></i><i></i><i></i>
-          </div>
-          <p class="live-cap">Five tracks, sixteen steps per bar. The tiles follow the music while it plays.</p>
-        </div>
+        <div class="mixer" id="mixer" tabindex="-1" role="group" aria-label="Track mixer" hidden></div>
       </div>
     </div>
   </section>
 
-  <section id="start">
+  <section class="region" id="start">
     <div class="wrap">
       <h2>Build it in a minute.</h2>
-      <p class="sub">You need Node 22, pnpm 9 and stable Rust with the <code class="i">wasm32-unknown-unknown</code> target.</p>
+      <p class="sub">You need Node 22, pnpm 9 and stable Rust with the <code>wasm32-unknown-unknown</code> target.</p>
       <div class="two">
         <div>
           <h3>Run the web app</h3>
 <pre><span class="c"># one-time</span>
 <span class="p">$</span> rustup target add wasm32-unknown-unknown
-<span class="p">$</span> git clone https://github.com/RafaelRojasCov/Pulso8
-<span class="p">$</span> cd Pulso8 &amp;&amp; pnpm install
+<span class="p">$</span> git clone https://github.com/RafaelRojasCov/ChipGRID
+<span class="p">$</span> cd ChipGRID &amp;&amp; pnpm install
 
 <span class="c"># builds the engine, serves on :1420</span>
 <span class="p">$</span> pnpm dev</pre>
@@ -346,26 +419,27 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
     </div>
   </section>
 
-  <section id="status">
+  <section class="region" id="status">
     <div class="wrap">
       <h2>Early, honest and moving.</h2>
-      <p class="sub">Pulso8 is in its first phase, “first loop”. Here is what is real today and what is next.</p>
+      <p class="sub">ChipGRID is in its first phase, “first loop”. Here is what is real today and what is next.</p>
       <div class="status">
-        <div class="card"><h3>Working today</h3>
+        <div><h3>Working today</h3>
           <ul>
             <li>NES-style engine: two pulses, triangle, noise, DPCM</li>
             <li>Patterns, piano roll, scales, undo and redo</li>
-            <li>Sound library, sound creator and <code class="i">.pulso8pack</code> packs</li>
+            <li>Sound library, sound creator and <code>.chipgridpack</code> packs</li>
             <li>Save and open songs, autosave</li>
             <li>WAV (with loop point), MP3 and OGG export</li>
             <li>Full songs: a timeline of patterns, a mixer with master volume</li>
+            <li>Rule-based idea generator</li>
             <li>Bilingual interface (English and Spanish)</li>
             <li>macOS desktop app</li>
           </ul></div>
-        <div class="card todo"><h3>Not yet</h3>
+        <div class="todo"><h3>Not yet</h3>
           <ul>
             <li>Windows and Linux builds (untested)</li>
-                        <li>Custom samples and a free-form mode</li>
+            <li>Custom samples and a free-form mode</li>
             <li>Installers and a hosted web version</li>
             <li>Listening tests inside a real game engine</li>
           </ul></div>
@@ -373,26 +447,27 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); text-de
     </div>
   </section>
 
-  <section class="final">
+  <section class="region final">
     <div class="wrap">
       <h2>Free software, made to be shared.</h2>
-      <p class="sub" style="margin-inline:auto">Pulso8 is licensed under AGPL-3.0-or-later. Read the code, file an issue, make a sound pack or send a pull request.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/RafaelRojasCov/Pulso8">★ Star on GitHub</a>
-        <a class="btn ghost" href="https://github.com/RafaelRojasCov/Pulso8/blob/main/docs/paquetes-de-sonidos.md">Make a sound pack</a>
+      <p class="sub">ChipGRID is licensed under AGPL-3.0-or-later. Read the code, file an issue, make a sound pack or send a pull request.</p>
+      <div class="pads-row">
+        <a class="pad primary" href="https://github.com/RafaelRojasCov/ChipGRID">Star on GitHub</a>
+        <a class="pad" href="https://github.com/RafaelRojasCov/ChipGRID/blob/main/docs/paquetes-de-sonidos.md">Make a sound pack</a>
+        <a class="pad" href="#start">Get started</a>
       </div>
     </div>
   </section>
-</main>
+</div>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 The Pulso8 authors · AGPL-3.0-or-later</span>
+    <span class="id">© 2026 The ChipGRID authors · AGPL-3.0-or-later · formerly Pulso8</span>
     <nav>
-      <a href="https://github.com/RafaelRojasCov/Pulso8">Source</a>
-      <a href="https://github.com/RafaelRojasCov/Pulso8/issues">Issues</a>
-      <a href="https://github.com/RafaelRojasCov/Pulso8/blob/main/LICENSE">License</a>
-      <a href="https://github.com/RafaelRojasCov/Pulso8/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a>
+      <a href="https://github.com/RafaelRojasCov/ChipGRID">Source</a>
+      <a href="https://github.com/RafaelRojasCov/ChipGRID/issues">Issues</a>
+      <a href="https://github.com/RafaelRojasCov/ChipGRID/blob/main/LICENSE">License</a>
+      <a href="https://github.com/RafaelRojasCov/ChipGRID/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a>
     </nav>
   </div>
 </footer>

@@ -5,7 +5,7 @@ import { heavySongFile } from './songs';
 import { chooseFile, download, loopFrames, openApp, parseWav, saveWindow, saveWith, test } from './support';
 
 /**
- * La ventana de guardado de Pulso8 en el navegador: guarda la canción, un WAV o un MP3, y siempre
+ * La ventana de guardado de ChipGRID en el navegador: guarda la canción, un WAV o un MP3, y siempre
  * descarga (una página no puede elegir carpeta). Cmd+S de una canción con archivo no la abre, y
  * guardar un audio no da la canción por guardada. Sin reproducir nada: el audio se calcula aparte.
  */
@@ -42,13 +42,13 @@ function mp3Header(bytes: Uint8Array) {
   };
 }
 
-test('Guardar como guarda la canción: un .pulso8 que se puede abrir, y luego Ctrl+S no pregunta', async ({ page }) => {
+test('Guardar como guarda la canción: un .chipgrid que se puede abrir, y luego Ctrl+S no pregunta', async ({ page }) => {
   await openApp(page);
   await rename(page, 'Aventura');
   await expect(unsavedDot(page)).toBeVisible();
 
   const saved = await saveWith(page);
-  expect(fileName(saved.file)).toBe('Aventura.pulso8');
+  expect(fileName(saved.file)).toBe('Aventura.chipgrid');
   const parsed = parseSong(saved.bytes.toString('utf8'));
   expect(parsed.ok && parsed.song.title).toBe('Aventura');
   await expect(unsavedDot(page)).toBeHidden();
@@ -56,7 +56,7 @@ test('Guardar como guarda la canción: un .pulso8 que se puede abrir, y luego Ct
   // Con archivo, Ctrl+S vuelve a escribirlo (en el navegador, a descargarlo) sin abrir la ventana.
   await rename(page, 'Aventura 2');
   const again = await download(page, () => page.keyboard.press('Control+s'));
-  expect(fileName(again.file)).toBe('Aventura 2.pulso8');
+  expect(fileName(again.file)).toBe('Aventura 2.chipgrid');
   await expect(saveWindow(page)).toBeHidden();
   await expect(unsavedDot(page)).toBeHidden();
 });
@@ -110,7 +110,7 @@ test('cancelar mientras se calcula el audio no descarga nada', async ({ page }) 
   await chooseFile(page, async () => {
     await page.getByRole('button', { name: 'Archivo' }).click();
     await page.getByRole('menuitem').filter({ has: page.getByText('Abrir…', { exact: true }) }).click();
-  }, { name: 'pesada.pulso8', mimeType: 'application/json', buffer: heavySongFile() });
+  }, { name: 'pesada.chipgrid', mimeType: 'application/json', buffer: heavySongFile() });
   await expect(page.getByRole('textbox', { name: 'Nombre de la canción' })).toHaveValue('Pesada');
 
   let downloads = 0;

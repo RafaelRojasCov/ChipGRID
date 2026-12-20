@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Pulso8",
+  "productName": "ChipGRID",
   "version": "0.1.0",
-  "identifier": "app.pulso8.studio",
+  "identifier": "app.chipgrid.studio",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Pulso8",
+        "title": "ChipGRID",
         "width": 1280,
         "height": 800,
         "minWidth": 1280,
@@ -36,10 +36,25 @@
     "fileAssociations": [
       {
         "ext": [
+          "chipgrid"
+        ],
+        "name": "Canción de ChipGRID",
+        "description": "Canción de ChipGRID",
+        "mimeType": "application/vnd.chipgrid+json",
+        "role": "Editor",
+        "exportedType": {
+          "identifier": "app.chipgrid.studio.song",
+          "conformsTo": [
+            "public.json"
+          ]
+        }
+      },
+      {
+        "ext": [
           "pulso8"
         ],
-        "name": "Canción de Pulso8",
-        "description": "Canción de Pulso8",
+        "name": "Canción de Pulso8 (antigua)",
+        "description": "Canción de Pulso8 (antigua)",
         "mimeType": "application/vnd.pulso8+json",
         "role": "Editor",
         "exportedType": {

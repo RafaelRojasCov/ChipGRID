@@ -4,8 +4,8 @@ import { baseNameOf, finalFileName } from './fileNames';
 test('añade la extensión del formato', () => {
   expect(finalFileName('Aventura', 'wav')).toBe('Aventura.wav');
   expect(finalFileName('Aventura', 'mp3')).toBe('Aventura.mp3');
-  expect(finalFileName('Aventura', 'song')).toBe('Aventura.pulso8');
-  expect(finalFileName('Aventura', 'pack')).toBe('Aventura.pulso8pack');
+  expect(finalFileName('Aventura', 'song')).toBe('Aventura.chipgrid');
+  expect(finalFileName('Aventura', 'pack')).toBe('Aventura.chipgridpack');
 });
 
 test('no la repite', () => {
@@ -16,8 +16,8 @@ test('no la repite', () => {
 
 test('cambia una extensión conocida por la del formato', () => {
   expect(finalFileName('Aventura.wav', 'mp3')).toBe('Aventura.mp3');
-  expect(finalFileName('Aventura.pulso8', 'wav')).toBe('Aventura.wav');
-  expect(finalFileName('Aventura.pulso8pack', 'song')).toBe('Aventura.pulso8');
+  expect(finalFileName('Aventura.chipgrid', 'wav')).toBe('Aventura.wav');
+  expect(finalFileName('Aventura.chipgridpack', 'song')).toBe('Aventura.chipgrid');
 });
 
 test('deja las desconocidas como parte del nombre', () => {
@@ -26,16 +26,16 @@ test('deja las desconocidas como parte del nombre', () => {
 });
 
 test('limpia como safeFileName', () => {
-  expect(finalFileName('a/b', 'song')).toBe('a-b.pulso8');
-  expect(finalFileName('', 'song')).toBe('Sin título.pulso8');
+  expect(finalFileName('a/b', 'song')).toBe('a-b.chipgrid');
+  expect(finalFileName('', 'song')).toBe('Sin título.chipgrid');
   expect(finalFileName('.wav', 'wav')).toBe('Sin título.wav');
 });
 
 test('el nombre de un archivo del mismo formato, sin la extensión', () => {
   expect(baseNameOf('Aventura.wav', 'wav')).toBe('Aventura');
   expect(baseNameOf('Aventura.WAV', 'wav')).toBe('Aventura');
-  expect(baseNameOf('Bosque.pulso8', 'song')).toBe('Bosque');
+  expect(baseNameOf('Bosque.chipgrid', 'song')).toBe('Bosque');
   expect(baseNameOf('Aventura.wav', 'mp3')).toBeNull();
-  expect(baseNameOf('Bosque.pulso8pack', 'song')).toBeNull();
+  expect(baseNameOf('Bosque.chipgridpack', 'song')).toBeNull();
   expect(baseNameOf('wav', 'wav')).toBeNull();
 });

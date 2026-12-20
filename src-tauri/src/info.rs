@@ -4,7 +4,7 @@ use std::process::Command;
 
 use serde::Serialize;
 
-const REPO_URL: &str = "https://github.com/RafaelRojasCov/Pulso8";
+const REPO_URL: &str = "https://github.com/RafaelRojasCov/ChipGRID";
 
 /// Only the project's repository is allowed: the URL must end there or continue with `/` or `?`.
 pub fn is_allowed_url(url: &str) -> bool {
@@ -92,18 +92,18 @@ mod tests {
 
     #[test]
     fn accepts_the_repo_and_its_pages() {
-        assert!(is_allowed_url("https://github.com/RafaelRojasCov/Pulso8"));
+        assert!(is_allowed_url("https://github.com/RafaelRojasCov/ChipGRID"));
         assert!(is_allowed_url(
-            "https://github.com/RafaelRojasCov/Pulso8/issues/new?template=bug.yml&title=x"
+            "https://github.com/RafaelRojasCov/ChipGRID/issues/new?template=bug.yml&title=x"
         ));
-        assert!(is_allowed_url("https://github.com/RafaelRojasCov/Pulso8?tab=readme"));
+        assert!(is_allowed_url("https://github.com/RafaelRojasCov/ChipGRID?tab=readme"));
     }
 
     #[test]
     fn rejects_look_alikes() {
-        assert!(!is_allowed_url("https://github.com/RafaelRojasCov/Pulso8evil"));
-        assert!(!is_allowed_url("https://github.com/RafaelRojasCov/Pulso8@evil.com"));
-        assert!(!is_allowed_url("http://github.com/RafaelRojasCov/Pulso8"));
-        assert!(!is_allowed_url("https://evil.com/?https://github.com/RafaelRojasCov/Pulso8"));
+        assert!(!is_allowed_url("https://github.com/RafaelRojasCov/ChipGRIDevil"));
+        assert!(!is_allowed_url("https://github.com/RafaelRojasCov/ChipGRID@evil.com"));
+        assert!(!is_allowed_url("http://github.com/RafaelRojasCov/ChipGRID"));
+        assert!(!is_allowed_url("https://evil.com/?https://github.com/RafaelRojasCov/ChipGRID"));
     }
 }

@@ -1,7 +1,7 @@
 /**
- * Paquetes de sonidos (`.pulso8pack`): un JSON con sonidos que tienen la forma de un preset y los
+ * Paquetes de sonidos (`.chipgridpack`): un JSON con sonidos que tienen la forma de un preset y los
  * samples DPCM que usan, en base64. Son solo datos, nunca código: se validan enteros antes de
- * instalarse, con los mismos límites que aceptan el motor y el formato `.pulso8`.
+ * instalarse, con los mismos límites que aceptan el motor y el formato `.chipgrid`.
  * El formato está explicado en docs/paquetes-de-sonidos.md.
  */
 import { strings } from '../i18n';
@@ -9,13 +9,15 @@ import { base64ToBytes, contentHash } from './base64';
 import { BUILT_IN_PRESETS, CATEGORIES, type Preset, type PresetCategory } from './presets';
 import type { Instrument, Macro, TrackKind } from './types';
 
-export const PACK_EXTENSION = 'pulso8pack';
-export const PACK_FORMAT = 'pulso8pack';
+export const PACK_EXTENSION = 'chipgridpack';
+export const PACK_FORMAT = 'chipgridpack';
+/** `format` of packs made while the app was called Pulso8: still installable. */
+const LEGACY_PACK_FORMAT = 'pulso8pack';
 export const PACK_FORMAT_VERSION = 1;
 /** Id del paquete local de sonidos propios (Mis sonidos). Reservado: no se puede instalar. */
 export const USER_PACK_ID = 'mis-sonidos';
-/** Ids reservados: el de los sonidos que trae Pulso8 y el de Mis sonidos. */
-const RESERVED_IDS = new Set(['pulso8', USER_PACK_ID]);
+/** Ids reservados: el de los sonidos que trae ChipGRID y el de Mis sonidos. */
+const RESERVED_IDS = new Set(['chipgrid', 'pulso8', USER_PACK_ID]);
 
 export const PACK_LIMITS = {
   /** Bytes del archivo: de sobra para 64 sonidos y 16 samples del tamaño máximo. */
@@ -80,7 +82,7 @@ const E = strings.packs.errors;
 class Invalid extends Error {
   constructor(
     message: string,
-    /** `name` si el problema es el nombre del sonido (repetido o ya usado por Pulso8). */
+    /** `name` si el problema es el nombre del sonido (repetido o ya usado por ChipGRID). */
     readonly reason: 'name' | 'other' = 'other',
   ) {
     super(message);
@@ -313,7 +315,7 @@ export function parsePack(text: string): PackParse {
   } catch {
     return { ok: false, error: E.notJson };
   }
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw) || (raw as Raw).format !== PACK_FORMAT) {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw) || ((raw as Raw).format !== PACK_FORMAT && (raw as Raw).format !== LEGACY_PACK_FORMAT)) {
     return { ok: false, error: E.notPack };
   }
   const top = raw as Raw;

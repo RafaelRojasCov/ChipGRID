@@ -190,7 +190,7 @@ mod tests {
     fn folder() -> Folder {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "pulso8-folders-{}-{}",
+            "chipgrid-folders-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -213,14 +213,14 @@ mod tests {
         let dir = folder();
         fs::write(dir.join("b.wav"), b"x").unwrap();
         fs::create_dir(dir.join("A")).unwrap();
-        fs::write(dir.join("a.pulso8"), b"x").unwrap();
+        fs::write(dir.join("a.chipgrid"), b"x").unwrap();
         fs::create_dir(dir.join("c")).unwrap();
         assert_eq!(
             listed(&dir),
             vec![
                 ("A".into(), "dir"),
                 ("c".into(), "dir"),
-                ("a.pulso8".into(), "file"),
+                ("a.chipgrid".into(), "file"),
                 ("b.wav".into(), "file"),
             ]
         );
@@ -250,7 +250,7 @@ mod tests {
     #[test]
     fn los_paquetes_de_macos_se_listan_como_archivos() {
         let dir = folder();
-        for name in ["Pulso8.app", "Canción.band", "Mix.LOGICX", "Plug.plugin", "Mac.pkg"] {
+        for name in ["ChipGRID.app", "Canción.band", "Mix.LOGICX", "Plug.plugin", "Mac.pkg"] {
             fs::create_dir(dir.join(name)).unwrap();
         }
         fs::create_dir(dir.join("Carpeta")).unwrap();
@@ -258,7 +258,7 @@ mod tests {
         let kinds = listed(&dir);
         assert!(kinds.contains(&("Carpeta".into(), "dir")));
         assert!(kinds.contains(&("app".into(), "dir")));
-        for name in ["Pulso8.app", "Canción.band", "Mix.LOGICX", "Plug.plugin", "Mac.pkg"] {
+        for name in ["ChipGRID.app", "Canción.band", "Mix.LOGICX", "Plug.plugin", "Mac.pkg"] {
             assert!(kinds.contains(&(name.into(), "file")), "{name}");
         }
     }

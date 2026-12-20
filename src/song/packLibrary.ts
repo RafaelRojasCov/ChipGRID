@@ -5,7 +5,7 @@ import { packPresets, parsePack, serializePack, type SoundPack } from './pack';
 import { setPackPresets, type Preset } from './presets';
 
 /** Dónde se guardan los paquetes instalados, en el mismo almacén que el autoguardado (IndexedDB). */
-export const PACKS_KEY = 'pulso8:paquetes';
+export const PACKS_KEY = 'chipgrid:paquetes';
 
 /** Lo que se guarda: cada paquete como su archivo, para volver a validarlo al leerlo. */
 interface Stored {

@@ -37,7 +37,7 @@ impl SaveError {
 /// Solo se escriben canciones, paquetes de sonidos, WAV y MP3.
 pub fn allowed_extension(path: &Path) -> bool {
     path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
-        ["pulso8", "pulso8pack", "wav", "mp3"]
+        ["chipgrid", "chipgridpack", "pulso8", "pulso8pack", "wav", "mp3"]
             .iter()
             .any(|ok| e.eq_ignore_ascii_case(ok))
     })
@@ -170,7 +170,7 @@ mod tests {
     fn folder() -> Folder {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "pulso8-save-{}-{}",
+            "chipgrid-save-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -191,26 +191,26 @@ mod tests {
     #[test]
     fn writes_a_new_file_and_leaves_nothing_else() {
         let dir = folder();
-        let path = dir.join("Bosque.pulso8");
+        let path = dir.join("Bosque.chipgrid");
         write_atomic(&path, b"nueva").unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"nueva");
-        assert_eq!(names(&dir), vec!["Bosque.pulso8"]);
+        assert_eq!(names(&dir), vec!["Bosque.chipgrid"]);
     }
 
     #[test]
     fn replaces_an_existing_file() {
         let dir = folder();
-        let path = dir.join("Bosque.pulso8");
+        let path = dir.join("Bosque.chipgrid");
         fs::write(&path, b"vieja y mas larga").unwrap();
         write_atomic(&path, b"nueva").unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"nueva");
-        assert_eq!(names(&dir), vec!["Bosque.pulso8"]);
+        assert_eq!(names(&dir), vec!["Bosque.chipgrid"]);
     }
 
     #[test]
     fn a_write_that_fails_halfway_leaves_the_old_file_untouched_and_no_temp() {
         let dir = folder();
-        let path = dir.join("Bosque.pulso8");
+        let path = dir.join("Bosque.chipgrid");
         fs::write(&path, b"la cancion de antes").unwrap();
         let result = write_atomic_with(&path, |file| {
             file.write_all(b"la mit")?;
@@ -218,18 +218,18 @@ mod tests {
         });
         assert_eq!(result.unwrap_err().kind(), io::ErrorKind::StorageFull);
         assert_eq!(fs::read(&path).unwrap(), b"la cancion de antes");
-        assert_eq!(names(&dir), vec!["Bosque.pulso8"]);
+        assert_eq!(names(&dir), vec!["Bosque.chipgrid"]);
     }
 
     #[test]
     fn a_rename_that_fails_removes_the_temp() {
         // El destino es una carpeta con algo dentro: no se puede cambiar un archivo por ella.
         let dir = folder();
-        let target = dir.join("carpeta.pulso8");
+        let target = dir.join("carpeta.chipgrid");
         fs::create_dir(&target).unwrap();
         fs::write(target.join("dentro"), b"x").unwrap();
         assert!(write_atomic(&target, b"nueva").is_err());
-        assert_eq!(names(&dir), vec!["carpeta.pulso8"]);
+        assert_eq!(names(&dir), vec!["carpeta.chipgrid"]);
         assert_eq!(fs::read(target.join("dentro")).unwrap(), b"x");
     }
 
@@ -237,7 +237,7 @@ mod tests {
     fn a_missing_folder_is_an_error_without_leftovers() {
         let dir = folder();
         let err =
-            save_checked(&dir.join("no-existe").join("a.pulso8"), b"x", |_| true).unwrap_err();
+            save_checked(&dir.join("no-existe").join("a.chipgrid"), b"x", |_| true).unwrap_err();
         assert_eq!(err.kind, "notFound");
         assert_eq!(names(&dir), Vec::<String>::new());
     }
@@ -261,9 +261,9 @@ mod tests {
 
     #[test]
     fn a_relative_path_is_refused_even_if_the_scope_would_allow_it() {
-        let err = save_checked(Path::new("a.pulso8"), b"x", |_| true).unwrap_err();
+        let err = save_checked(Path::new("a.chipgrid"), b"x", |_| true).unwrap_err();
         assert_eq!(err.kind, "notAllowed");
-        assert!(!Path::new("a.pulso8").exists());
+        assert!(!Path::new("a.chipgrid").exists());
     }
 
     #[cfg(unix)]
@@ -271,7 +271,7 @@ mod tests {
     fn keeps_the_permissions_of_the_file_it_replaces() {
         use std::os::unix::fs::PermissionsExt;
         let dir = folder();
-        let path = dir.join("a.pulso8");
+        let path = dir.join("a.chipgrid");
         fs::write(&path, b"vieja").unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
         write_atomic(&path, b"nueva").unwrap();
@@ -285,8 +285,8 @@ mod tests {
     #[test]
     fn through_a_link_it_writes_the_real_file_and_keeps_the_link() {
         let dir = folder();
-        let real = dir.join("real.pulso8");
-        let link = dir.join("enlace.pulso8");
+        let real = dir.join("real.chipgrid");
+        let link = dir.join("enlace.chipgrid");
         fs::write(&real, b"vieja").unwrap();
         std::os::unix::fs::symlink(&real, &link).unwrap();
         write_atomic(&link, b"nueva").unwrap();
@@ -297,7 +297,7 @@ mod tests {
                 .is_symlink()
         );
         assert_eq!(fs::read(&real).unwrap(), b"nueva");
-        assert_eq!(names(&dir), vec!["enlace.pulso8", "real.pulso8"]);
+        assert_eq!(names(&dir), vec!["enlace.chipgrid", "real.chipgrid"]);
     }
 
     #[cfg(unix)]
@@ -315,7 +315,7 @@ mod tests {
 
     #[test]
     fn solo_extensiones_permitidas() {
-        for ok in ["x.pulso8", "x.PULSO8PACK", "x.wav", "x.Mp3"] {
+        for ok in ["x.chipgrid", "x.CHIPGRIDPACK", "x.pulso8", "x.wav", "x.Mp3"] {
             assert!(allowed_extension(Path::new(ok)), "{ok}");
         }
         for no in ["x.sh", "x", "x.wav.command"] {

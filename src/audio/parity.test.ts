@@ -15,7 +15,7 @@ import { createEngine } from './wasm';
  * con un sonido de la biblioteca a prueba) con las que prepara la exportación.
  */
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 const LIMIT_DB = -90;
 
 /** Las palabras que la reproducción carga en el motor, capturadas con un reproductor falso. */

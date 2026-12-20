@@ -123,7 +123,7 @@ mod tests {
 
     #[test]
     fn the_added_method_answers_and_without_an_app_lets_it_quit() {
-        let class = ClassBuilder::new(c"Pulso8PruebaDelegadoSalir", NSObject::class())
+        let class = ClassBuilder::new(c"ChipGRIDPruebaDelegadoSalir", NSObject::class())
             .unwrap()
             .register();
         let selector = sel!(applicationShouldTerminate:);
@@ -147,7 +147,7 @@ mod tests {
             42
         }
         let mut builder =
-            ClassBuilder::new(c"Pulso8PruebaDelegadoPropio", NSObject::class()).unwrap();
+            ClassBuilder::new(c"ChipGRIDPruebaDelegadoPropio", NSObject::class()).unwrap();
         unsafe {
             builder.add_method(
                 sel!(applicationShouldTerminate:),

@@ -7,7 +7,7 @@ import { type Song, patternTicks } from '../song/types';
 import { renderLoop, renderSong } from './renderLoop';
 import { createEngine } from './wasm';
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 const RATES = [44100, 48000];
 
 const lapLength = (ticks: number, bpm: number, rate: number) => Math.round(((ticks * 60) / (bpm * 96)) * rate);

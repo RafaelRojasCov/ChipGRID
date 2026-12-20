@@ -81,7 +81,7 @@ export const MAX_CLIPS = 256;
 export const DEFAULT_MASTER_VOLUME = 100;
 
 export interface Song {
-  format: 'pulso8';
+  format: 'chipgrid';
   /** 2: volumen de pista en % (en la 1 iba de 0 a 15). 3: la canción guarda sus samples propios. 4: línea de tiempo y volumen general. */
   version: 4;
   title: string;
@@ -92,7 +92,7 @@ export interface Song {
   tracks: Track[];
   patterns: Pattern[];
   /**
-   * Samples DPCM que no son de Pulso8 (los de los paquetes de sonidos), en base64 por id: la
+   * Samples DPCM que no son de ChipGRID (los de los paquetes de sonidos), en base64 por id: la
    * canción lleva consigo todo lo que suena y no depende de lo que haya instalado. Un `sampleId`
    * se busca primero aquí y luego en los incorporados (`SAMPLES`).
    */

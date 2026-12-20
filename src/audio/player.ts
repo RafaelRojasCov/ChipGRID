@@ -93,7 +93,7 @@ const browserDeps: PlayerDeps = {
     return openAudioContext(Ctor) as unknown as ContextLike | null;
   },
   createNode(context) {
-    return new AudioWorkletNode(context as unknown as AudioContext, 'pulso8-processor', {
+    return new AudioWorkletNode(context as unknown as AudioContext, 'chipgrid-processor', {
       numberOfInputs: 0,
       numberOfOutputs: 1,
       outputChannelCount: [2],
@@ -289,8 +289,8 @@ export class Player {
     this.context = context;
     try {
       const [bytes] = await Promise.all([
-        this.deps.fetchBytes(assetUrl('pulso8.wasm')),
-        context.audioWorklet.addModule(assetUrl('pulso8-worklet.js')),
+        this.deps.fetchBytes(assetUrl('chipgrid.wasm')),
+        context.audioWorklet.addModule(assetUrl('chipgrid-worklet.js')),
         // Si falla, `resumeContext` lo avisa al final con el estado real.
         context.resume().catch(() => {}),
       ]);

@@ -13,7 +13,7 @@ type Json = Record<string, unknown>;
 /** Un paquete válido y pequeño: un pulso, un ruido y un sample. */
 function good(): Json {
   return {
-    format: 'pulso8pack',
+    format: 'chipgridpack',
     formatVersion: 1,
     id: 'prueba',
     name: 'Prueba',
@@ -116,6 +116,13 @@ describe('un paquete válido', () => {
     expect(again).toEqual(result);
   });
 
+  test('a pack made as Pulso8 (format "pulso8pack") still installs', () => {
+    const result = parse(good());
+    const legacy = parse({ ...good(), format: 'pulso8pack' });
+    expect(legacy).toEqual(result);
+    expect(result.ok).toBe(true);
+  });
+
   test('admite "$schema" y una descripción ausente', () => {
     const pack = good();
     pack.$schema = './paquete.schema.json';
@@ -132,7 +139,7 @@ describe('un paquete válido', () => {
   });
 
   test('el paquete de ejemplo es válido y tiene de 4 a 6 sonidos variados, uno con sample', () => {
-    const text = readFileSync(new URL('../../examples/sonidos-extra.pulso8pack', import.meta.url), 'utf8');
+    const text = readFileSync(new URL('../../examples/sonidos-extra.chipgridpack', import.meta.url), 'utf8');
     const result = parsePack(text);
     if (!result.ok) throw new Error(result.error);
     const { pack } = result;
@@ -149,7 +156,7 @@ describe('un paquete inválido no se lee y dice por qué', () => {
     expect(parsePack('[]')).toEqual({ ok: false, error: E.notPack });
     expect(parsePack('null')).toEqual({ ok: false, error: E.notPack });
     expect(error((p) => delete p.format)).toBe(E.notPack);
-    expect(error((p) => (p.format = 'pulso8'))).toBe(E.notPack);
+    expect(error((p) => (p.format = 'chipgrid'))).toBe(E.notPack);
     expect(error((p) => (p.formatVersion = 2))).toBe(E.newer(2));
     expect(error((p) => (p.formatVersion = 0))).toBe(E.inPack(E.range('formatVersion', 0, 1, 1)));
     expect(error((p) => (p.formatVersion = '1'))).toBe(E.inPack(E.notInt('formatVersion')));
@@ -170,7 +177,7 @@ describe('un paquete inválido no se lee y dice por qué', () => {
     for (const id of ['Mayus', 'con espacio', 'ñandú', '-guion', 'guion-', 'a--b', '', 'a'.repeat(49)]) {
       expect(error((p) => (p.id = id))).toBe(E.inPack(E.slug('id')));
     }
-    expect(error((p) => (p.id = 'pulso8'))).toBe(E.reservedId('pulso8'));
+    expect(error((p) => (p.id = 'chipgrid'))).toBe(E.reservedId('chipgrid'));
     for (const version of ['', 'uno', '1.', 'v1', '1.2.3.4.5']) {
       expect(error((p) => (p.version = version))).toBe(E.inPack(E.version('version')));
     }
@@ -236,7 +243,7 @@ describe('un paquete inválido no se lee y dice por qué', () => {
     expect(error((p) => delete sounds(p)[2]!.pitch)).toBe(E.inSound(3, 'Pum', E.missing('pitch')));
   });
 
-  test('ids y nombres únicos, sin pisar los de Pulso8', () => {
+  test('ids y nombres únicos, sin pisar los de ChipGRID', () => {
     expect(error((p) => (inst(p, 1).id = 'silbido'))).toBe(E.inSound(2, 'Chas', E.duplicateId('silbido')));
     expect(error((p) => (inst(p, 1).name = 'silbido'))).toBe(E.inSound(2, 'silbido', E.duplicateName('silbido')));
     expect(error((p) => (inst(p, 1).name = 'bombo'))).toBe(E.inSound(2, 'bombo', E.builtInName('bombo')));
@@ -298,7 +305,7 @@ describe('el esquema JSON para quien hace paquetes', () => {
   });
 
   test('el paquete de ejemplo lo usa', () => {
-    const example = JSON.parse(readFileSync(new URL('../../examples/sonidos-extra.pulso8pack', import.meta.url), 'utf8'));
+    const example = JSON.parse(readFileSync(new URL('../../examples/sonidos-extra.chipgridpack', import.meta.url), 'utf8'));
     expect(new URL(example.$schema, new URL('../../examples/', import.meta.url)).href).toBe(
       new URL('../../docs/paquetes-de-sonidos.schema.json', import.meta.url).href,
     );

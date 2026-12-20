@@ -36,10 +36,10 @@ struct Labels {
 }
 
 const ES: Labels = Labels {
-    quit: "Salir de Pulso8",
-    about: "Acerca de Pulso8",
+    quit: "Salir de ChipGRID",
+    about: "Acerca de ChipGRID",
     services: "Servicios",
-    hide: "Ocultar Pulso8",
+    hide: "Ocultar ChipGRID",
     hide_others: "Ocultar otras",
     show_all: "Mostrar todo",
     edit: "Edición",
@@ -58,10 +58,10 @@ const ES: Labels = Labels {
 };
 
 const EN: Labels = Labels {
-    quit: "Quit Pulso8",
-    about: "About Pulso8",
+    quit: "Quit ChipGRID",
+    about: "About ChipGRID",
     services: "Services",
-    hide: "Hide Pulso8",
+    hide: "Hide ChipGRID",
     hide_others: "Hide Others",
     show_all: "Show All",
     edit: "Edit",
@@ -107,7 +107,7 @@ pub fn build(app: &AppHandle, locale: &str) -> tauri::Result<Menu<Wry>> {
     let quit = MenuItemBuilder::with_id(QUIT_ID, l.quit)
         .accelerator("CmdOrCtrl+Q")
         .build(app)?;
-    let app_menu = SubmenuBuilder::new(app, "Pulso8")
+    let app_menu = SubmenuBuilder::new(app, "ChipGRID")
         .item(&PredefinedMenuItem::about(app, Some(l.about), None)?)
         .separator()
         .item(&PredefinedMenuItem::services(app, Some(l.services))?)

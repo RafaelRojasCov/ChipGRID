@@ -1,14 +1,18 @@
-//! Archivos `.pulso8` que el sistema le pide abrir a la aplicación (doble clic).
+//! Archivos `.chipgrid` que el sistema le pide abrir a la aplicación (doble clic).
 
 use std::path::{Path, PathBuf};
 
-pub const EXTENSION: &str = "pulso8";
+pub const EXTENSION: &str = "chipgrid";
+/// Old extension (the app used to be called Pulso8): still opens.
+pub const LEGACY_EXTENSION: &str = "pulso8";
 
 /// Solo se abren canciones: cualquier otra ruta se ignora.
 pub fn is_song(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case(EXTENSION))
+        .is_some_and(|ext| {
+            ext.eq_ignore_ascii_case(EXTENSION) || ext.eq_ignore_ascii_case(LEGACY_EXTENSION)
+        })
 }
 
 /// El primer argumento de la línea de comandos (el 0 es el programa), si es una canción.
@@ -58,53 +62,54 @@ mod tests {
 
     #[test]
     fn only_song_extensions_count() {
-        assert!(is_song(Path::new("/a/b/Bosque.pulso8")));
-        assert!(is_song(Path::new("C:\\a\\Bosque.PULSO8")));
+        assert!(is_song(Path::new("/a/b/Bosque.chipgrid")));
+        assert!(is_song(Path::new("C:\\a\\Bosque.CHIPGRID")));
         assert!(!is_song(Path::new("/a/b/Bosque.wav")));
-        assert!(!is_song(Path::new("/a/b/pulso8")));
-        assert!(!is_song(Path::new("/a/b/Bosque.pulso8.exe")));
+        assert!(is_song(Path::new("/a/b/Viejo.pulso8")));
+        assert!(!is_song(Path::new("/a/b/chipgrid")));
+        assert!(!is_song(Path::new("/a/b/Bosque.chipgrid.exe")));
         assert!(!is_song(Path::new("")));
     }
 
     #[test]
     fn first_argument_after_the_program() {
         assert_eq!(
-            from_args(args(&["pulso8", "/x/a.pulso8"])),
-            Some(PathBuf::from("/x/a.pulso8"))
+            from_args(args(&["chipgrid", "/x/a.chipgrid"])),
+            Some(PathBuf::from("/x/a.chipgrid"))
         );
-        assert_eq!(from_args(args(&["pulso8"])), None);
+        assert_eq!(from_args(args(&["chipgrid"])), None);
         assert_eq!(from_args(args(&[])), None);
         // Solo el primero cuenta: el programa mismo o un segundo archivo no.
-        assert_eq!(from_args(args(&["/x/a.pulso8"])), None);
-        assert_eq!(from_args(args(&["pulso8", "--flag", "/x/a.pulso8"])), None);
-        assert_eq!(from_args(args(&["pulso8", "/x/a.txt"])), None);
+        assert_eq!(from_args(args(&["/x/a.chipgrid"])), None);
+        assert_eq!(from_args(args(&["chipgrid", "--flag", "/x/a.chipgrid"])), None);
+        assert_eq!(from_args(args(&["chipgrid", "/x/a.txt"])), None);
     }
 
     #[test]
     fn first_song_skips_other_files() {
-        let paths = vec![PathBuf::from("/x/a.txt"), PathBuf::from("/x/b.pulso8")];
-        assert_eq!(first_song(paths), Some(PathBuf::from("/x/b.pulso8")));
+        let paths = vec![PathBuf::from("/x/a.txt"), PathBuf::from("/x/b.chipgrid")];
+        assert_eq!(first_song(paths), Some(PathBuf::from("/x/b.chipgrid")));
         assert_eq!(first_song(Vec::new()), None);
     }
 
     #[test]
     fn waits_for_the_interface_and_then_delivers_directly() {
         let mut opened = Opened::default();
-        assert_eq!(opened.offer(PathBuf::from("/x/a.pulso8")), None);
-        assert_eq!(opened.ready(), Some(PathBuf::from("/x/a.pulso8")));
+        assert_eq!(opened.offer(PathBuf::from("/x/a.chipgrid")), None);
+        assert_eq!(opened.ready(), Some(PathBuf::from("/x/a.chipgrid")));
         // Ya entregado: no se entrega dos veces.
         assert_eq!(opened.ready(), None);
         assert_eq!(
-            opened.offer(PathBuf::from("/x/b.pulso8")),
-            Some(PathBuf::from("/x/b.pulso8"))
+            opened.offer(PathBuf::from("/x/b.chipgrid")),
+            Some(PathBuf::from("/x/b.chipgrid"))
         );
     }
 
     #[test]
     fn keeps_only_the_latest_request_before_ready() {
         let mut opened = Opened::default();
-        opened.offer(PathBuf::from("/x/a.pulso8"));
-        opened.offer(PathBuf::from("/x/b.pulso8"));
-        assert_eq!(opened.ready(), Some(PathBuf::from("/x/b.pulso8")));
+        opened.offer(PathBuf::from("/x/a.chipgrid"));
+        opened.offer(PathBuf::from("/x/b.chipgrid"));
+        assert_eq!(opened.ready(), Some(PathBuf::from("/x/b.chipgrid")));
     }
 }

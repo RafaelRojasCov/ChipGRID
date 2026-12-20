@@ -32,7 +32,7 @@ function failureOf(error: unknown): string {
 }
 
 /**
- * La ventana de guardado de Pulso8: un `<dialog>` modal que se abre con `saveUi.ask`. Va montada una
+ * La ventana de guardado de ChipGRID: un `<dialog>` modal que se abre con `saveUi.ask`. Va montada una
  * vez en la app, junto a `<UnsavedDialog />`.
  */
 export function SaveWindow() {

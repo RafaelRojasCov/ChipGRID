@@ -3,7 +3,7 @@ import { playback } from '../audio/playback';
 import { useStudio } from '../song/store';
 
 /**
- * MEDIDA, no función: solo entra en la construcción con `VITE_PULSO8_MEDIR=1`. Mide fotogramas
+ * MEDIDA, no función: solo entra en la construcción con `VITE_CHIPGRID_MEDIR=1`. Mide fotogramas
  * dentro de la app de verdad (también en Tauri, donde Playwright no llega): un botón «Medir» abre la
  * canción más pesada, la toca EN SILENCIO (ganancia 0 antes de los altavoces) y arrastra notas con
  * eventos de puntero sintéticos, que pasan por los mismos manejadores de React que el ratón.

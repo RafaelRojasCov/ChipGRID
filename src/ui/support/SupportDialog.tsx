@@ -2,12 +2,13 @@ import { isTauri } from '@tauri-apps/api/core';
 import { Bug, MessageSquare, Star, type LucideIcon } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { strings } from '../../i18n';
+import { getMigrated } from '../../platform/legacyStorage';
 import { Button } from '../components/Button';
 import { runSupportAction } from './actions';
 import type { SupportAction } from './links';
 
-export const DISMISSED_KEY = 'pulso8.supportDismissed';
-export const LAST_SHOWN_KEY = 'pulso8.supportLastShown';
+export const DISMISSED_KEY = 'chipgrid.supportDismissed';
+export const LAST_SHOWN_KEY = 'chipgrid.supportLastShown';
 /** The popup waits for 5 to 10 minutes of use, so it never interrupts the first minutes. */
 export const MIN_DELAY_MS = 5 * 60_000;
 export const MAX_DELAY_MS = 10 * 60_000;
@@ -16,7 +17,7 @@ const RETRY_MS = 30_000;
 
 const read = (key: string): string | null => {
   try {
-    return globalThis.localStorage?.getItem(key) ?? null;
+    return getMigrated(globalThis.localStorage, key);
   } catch {
     return null;
   }

@@ -13,7 +13,7 @@ import type { Song } from './types';
  * mismo en el almacén (al editar), en el archivo (al abrir) y en el motor (al reproducir).
  */
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 
 /** Un patrón de 16 compases con `count` notas repartidas por las cinco pistas, todas dentro. */
 function fullSong(count: number): Song {

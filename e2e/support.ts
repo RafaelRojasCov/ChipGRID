@@ -74,7 +74,7 @@ function prepare(): void {
   const w = window as unknown as Record<string, unknown>;
   delete w.showOpenFilePicker;
   // The support popup must never cover the app during a test.
-  localStorage.setItem('pulso8.supportDismissed', '1');
+  localStorage.setItem('chipgrid.supportDismissed', '1');
 
   let peak = 0;
   let outputs = 0;
@@ -155,7 +155,7 @@ export async function download(page: Page, action: () => Promise<void>): Promise
   return { file, bytes: await readFile(path) };
 }
 
-/** La ventana de guardado de Pulso8, abierta. */
+/** La ventana de guardado de ChipGRID, abierta. */
 export const saveWindow = (page: Page) => page.getByRole('dialog', { name: 'Guardar', exact: true });
 
 export interface SaveWith {
@@ -168,7 +168,7 @@ export interface SaveWith {
 }
 
 /**
- * Guarda con la ventana de Pulso8: la abre, elige el formato (y la frecuencia), escribe el nombre y
+ * Guarda con la ventana de ChipGRID: la abre, elige el formato (y la frecuencia), escribe el nombre y
  * pulsa Guardar. En el navegador se descarga: devuelve la descarga, con la ventana ya cerrada.
  */
 export async function saveWith(page: Page, { via = 'Guardar como…', format, name, rate }: SaveWith = {}) {
@@ -296,7 +296,7 @@ export function storedAutosave(page: Page): Promise<string | null> {
         open.onsuccess = () => {
           const db = open.result;
           if (!db.objectStoreNames.contains('keyval')) return resolve(null);
-          const get = db.transaction('keyval').objectStore('keyval').get('pulso8:autosave');
+          const get = db.transaction('keyval').objectStore('keyval').get('chipgrid:autosave');
           get.onsuccess = () => resolve((get.result as { text?: string } | undefined)?.text ?? null);
           get.onerror = () => reject(get.error);
         };

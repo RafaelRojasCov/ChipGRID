@@ -37,7 +37,7 @@ describe('instalar', () => {
   test('un paquete válido llega a la biblioteca, detrás de los incorporados, y se guarda', async () => {
     const mem = memory();
     const library = createPackLibrary({ kv: mem.kv });
-    const result = await library.install(examplePackText(), 'sonidos-extra.pulso8pack');
+    const result = await library.install(examplePackText(), 'sonidos-extra.chipgridpack');
     expect(result).toMatchObject({ ok: true, kind: 'installed', message: t.installed('Sonidos extra', '1.0', '6 sonidos') });
     expect(library.store.getState().packs.map((p) => p.id)).toEqual(['sonidos-extra']);
     expect(libraryPresets().slice(0, BUILT_IN_PRESETS.length)).toEqual(BUILT_IN_PRESETS);
@@ -57,10 +57,10 @@ describe('instalar', () => {
   test('un paquete inválido no se instala y dice por qué', async () => {
     const mem = memory();
     const library = createPackLibrary({ kv: mem.kv });
-    const result = await library.install(variant((p) => (p.version = 'uno')), 'malo.pulso8pack');
+    const result = await library.install(variant((p) => (p.version = 'uno')), 'malo.chipgridpack');
     expect(result).toEqual({
       ok: false,
-      message: t.invalid('malo.pulso8pack', t.errors.inPack(t.errors.version('version'))),
+      message: t.invalid('malo.chipgridpack', t.errors.inPack(t.errors.version('version'))),
     });
     expect(library.store.getState().packs).toEqual([]);
     expect(libraryPresets()).toBe(BUILT_IN_PRESETS);
@@ -69,8 +69,8 @@ describe('instalar', () => {
 
   test('el mismo id con otra versión lo actualiza en su sitio, y lo dice', async () => {
     const library = createPackLibrary({ kv: memory().kv });
-    await library.install(examplePackText(), 'a.pulso8pack');
-    await library.install(variant((p) => ((p.id = 'otro'), (p.name = 'Otro'))), 'otro.pulso8pack');
+    await library.install(examplePackText(), 'a.chipgridpack');
+    await library.install(variant((p) => ((p.id = 'otro'), (p.name = 'Otro'))), 'otro.chipgridpack');
     const newer = variant((p) => {
       p.version = '1.1';
       // La versión nueva quita un sonido y cambia otro.
@@ -78,7 +78,7 @@ describe('instalar', () => {
       p.sounds = sounds.filter((s) => s.instrument.id !== 'vida-extra');
       sounds[0]!.instrument.name = 'Campanilla clara';
     });
-    const result = await library.install(newer, 'b.pulso8pack');
+    const result = await library.install(newer, 'b.chipgridpack');
     expect(result).toMatchObject({ ok: true, kind: 'updated', message: t.updated('Sonidos extra', '1.0', '1.1', '5 sonidos') });
     expect(library.store.getState().packs.map((p) => [p.id, p.version])).toEqual([
       ['sonidos-extra', '1.1'],
@@ -91,8 +91,8 @@ describe('instalar', () => {
 
   test('la misma versión otra vez se reinstala sin duplicarse', async () => {
     const library = createPackLibrary({ kv: memory().kv });
-    await library.install(examplePackText(), 'a.pulso8pack');
-    const result = await library.install(examplePackText(), 'a.pulso8pack');
+    await library.install(examplePackText(), 'a.chipgridpack');
+    const result = await library.install(examplePackText(), 'a.chipgridpack');
     expect(result).toMatchObject({ ok: true, kind: 'reinstalled', message: t.reinstalled('Sonidos extra', '1.0') });
     expect(library.store.getState().packs).toHaveLength(1);
     expect(new Set(ids()).size).toBe(ids().length);
@@ -102,7 +102,7 @@ describe('instalar', () => {
     const mem = memory();
     mem.kv.set.mockRejectedValue(new Error('lleno'));
     const library = createPackLibrary({ kv: mem.kv });
-    const result = await library.install(examplePackText(), 'a.pulso8pack');
+    const result = await library.install(examplePackText(), 'a.chipgridpack');
     expect(result.ok).toBe(true);
     expect(result.message).toBe(`${t.installed('Sonidos extra', '1.0', '6 sonidos')} ${t.notStored}`);
     expect(findPreset('pack:sonidos-extra/bongo')).toBeDefined();
@@ -113,7 +113,7 @@ describe('desinstalar', () => {
   test('quita sus sonidos de la biblioteca y del equipo', async () => {
     const mem = memory();
     const library = createPackLibrary({ kv: mem.kv });
-    await library.install(examplePackText(), 'a.pulso8pack');
+    await library.install(examplePackText(), 'a.chipgridpack');
     expect(await library.uninstall('sonidos-extra')).toBe(t.uninstalled('Sonidos extra'));
     expect(library.store.getState().packs).toEqual([]);
     expect(libraryPresets()).toBe(BUILT_IN_PRESETS);
@@ -123,7 +123,7 @@ describe('desinstalar', () => {
 
   test('una canción que usa un sonido del paquete suena igual sin él, también al reabrirla', async () => {
     const library = createPackLibrary({ kv: memory().kv });
-    await library.install(examplePackText(), 'a.pulso8pack');
+    await library.install(examplePackText(), 'a.chipgridpack');
     const studio = createStudioStore(createSong());
     const dpcm = studio.getState().song.tracks[4]!.id;
     expect(applyPreset('pack:sonidos-extra/bongo', { trackId: dpcm }, studio)).toBe(true);
@@ -147,8 +147,8 @@ describe('guardar en el equipo', () => {
   test('los instalados siguen ahí al volver a abrir la aplicación', async () => {
     const mem = memory();
     const first = createPackLibrary({ kv: mem.kv });
-    await first.install(examplePackText(), 'a.pulso8pack');
-    await first.install(variant((p) => ((p.id = 'otro'), (p.name = 'Otro'))), 'otro.pulso8pack');
+    await first.install(examplePackText(), 'a.chipgridpack');
+    await first.install(variant((p) => ((p.id = 'otro'), (p.name = 'Otro'))), 'otro.chipgridpack');
     setPackPresets([]);
 
     const second = createPackLibrary({ kv: mem.kv });
@@ -182,7 +182,7 @@ describe('guardar en el equipo', () => {
       const loading = library.load();
       await vi.advanceTimersByTimeAsync(100);
       expect(await loading).toBe('unavailable');
-      const result = await library.install(variant((p) => ((p.id = 'otro'), (p.name = 'Otro'))), 'otro.pulso8pack');
+      const result = await library.install(variant((p) => ((p.id = 'otro'), (p.name = 'Otro'))), 'otro.chipgridpack');
       expect(result.ok && result.message.endsWith(t.notStored)).toBe(true);
       expect(mem.kv.set).not.toHaveBeenCalled();
     } finally {

@@ -4,7 +4,7 @@ export type SaveFormat = 'song' | 'wav' | 'mp3' | 'ogg' | 'pack';
 export type SaveScope = 'pattern' | 'song';
 export type SampleRate = 44100 | 48000;
 
-export const SAVE_EXTENSIONS: Record<SaveFormat, string> = { song: 'pulso8', wav: 'wav', mp3: 'mp3', ogg: 'ogg', pack: 'pulso8pack' };
+export const SAVE_EXTENSIONS: Record<SaveFormat, string> = { song: 'chipgrid', wav: 'wav', mp3: 'mp3', ogg: 'ogg', pack: 'chipgridpack' };
 
 /** Para recordar la última carpeta: canción y paquete aparte, WAV, MP3 y OGG juntos. */
 export type FolderMemory = 'song' | 'audio' | 'pack';

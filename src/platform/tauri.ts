@@ -8,11 +8,10 @@ import {
   BINARY_OPEN_TYPES,
   type BinaryKind,
   type FilePort,
-  hasExtension,
+  isPackFile,
   type Host,
   type HostHooks,
   type OpenedFile,
-  PACK_EXTENSION,
   TEXT_TYPES,
   type TextKind,
 } from './files';
@@ -20,7 +19,7 @@ import { FolderError } from './folders';
 import { describeError, inSpanish, toFolderError } from './tauriErrors';
 import { createTauriFolders } from './tauriFolders';
 
-const filterOf = (kind: TextKind) => ({ name: TEXT_TYPES[kind].description, extensions: [TEXT_TYPES[kind].extension] });
+const filterOf = (kind: TextKind) => ({ name: TEXT_TYPES[kind].description, extensions: TEXT_TYPES[kind].extensions });
 
 /** Nombre de archivo de una ruta, con `/` o `\`. */
 export function baseName(path: string): string {
@@ -123,7 +122,7 @@ function attach({ requestClose, beforeClose, openRequested, openFailed, packsDro
 
   // Los archivos que se sueltan en la ventana los recibe Tauri, no la página: llegan sus rutas,
   // que el plugin de archivos deja leer. Solo se toman los paquetes de sonidos.
-  const packs = (paths: string[]) => paths.filter((path) => hasExtension(path, PACK_EXTENSION));
+  const packs = (paths: string[]) => paths.filter((path) => isPackFile(path));
   const dropPacks = async (paths: string[]) => {
     const files: OpenedFile[] = [];
     for (const path of paths) {

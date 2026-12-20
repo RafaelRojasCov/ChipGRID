@@ -1,4 +1,4 @@
-// Renders one mono WAV per track of examples/Aventura.pulso8 plus pattern.json, for the landing page.
+// Renders one mono WAV per track of examples/Aventura.chipgrid plus pattern.json, for the landing page.
 // Run with `pnpm stems`; it uses the same engine, compile and loop render as the app's export.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
@@ -11,7 +11,7 @@ import { isDrumKind, patternTicks, TICKS_PER_STEP } from '../src/song/types';
 const RATE = 44100;
 const IDS = ['melodia', 'armonia', 'bajo', 'ruido', 'samples'];
 const out = new URL('../docs/assets/stems/', import.meta.url);
-const wasm = readFileSync(new URL('../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../public/chipgrid.wasm', import.meta.url));
 
 function monoWav(samples: Float32Array): Buffer {
   const buf = Buffer.alloc(44 + samples.length * 2);
@@ -33,8 +33,8 @@ function monoWav(samples: Float32Array): Buffer {
 }
 
 test('render stems', async () => {
-  const song = parseSong(readFileSync(new URL('../examples/Aventura.pulso8', import.meta.url), 'utf8'));
-  if (!song.ok) throw new Error('Aventura.pulso8 is damaged');
+  const song = parseSong(readFileSync(new URL('../examples/Aventura.chipgrid', import.meta.url), 'utf8'));
+  if (!song.ok) throw new Error('Aventura.chipgrid is damaged');
   const base = song.song;
   const pattern = base.patterns[0]!;
   const ticks = patternTicks(pattern, base.beatsPerBar);

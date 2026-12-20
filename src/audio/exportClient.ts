@@ -95,7 +95,7 @@ export function exportRequest(
 let wasmLoading: Promise<ArrayBuffer> | null = null;
 export function loadWasmBytes(): Promise<ArrayBuffer> {
   wasmLoading ??= (async () => {
-    const response = await fetch(assetUrl('pulso8.wasm'));
+    const response = await fetch(assetUrl('chipgrid.wasm'));
     if (!response.ok) throw new Error(strings.audio.engineFailed);
     return response.arrayBuffer();
   })();

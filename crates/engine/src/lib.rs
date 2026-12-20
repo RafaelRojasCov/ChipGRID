@@ -1,4 +1,4 @@
-//! Motor de audio de Pulso8: emula el chip 2A03 y reproduce canciones compiladas.
+//! Motor de audio de ChipGRID: emula el chip 2A03 y reproduce canciones compiladas.
 //! No reserva memoria al sonar y no depende del navegador ni de Tauri.
 
 pub mod blip;

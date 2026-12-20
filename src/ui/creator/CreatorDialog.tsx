@@ -68,7 +68,7 @@ export interface CreatorStart {
 
 const TYPE_OF_KIND: Record<TrackKind, SoundType> = { pulse: 'melodia', triangle: 'bajo', noise: 'ruido', dpcm: 'sample' };
 
-/** Los bytes de un sample: los de la canción, los que trae el sonido o los de Pulso8. */
+/** Los bytes de un sample: los de la canción, los que trae el sonido o los de ChipGRID. */
 function sampleBytes(sampleId: string | undefined, ...sources: Array<Record<string, string> | undefined>): Uint8Array | null {
   if (sampleId === undefined) return null;
   for (const source of sources) {

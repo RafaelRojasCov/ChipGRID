@@ -178,7 +178,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error al ejecutar Pulso8");
+        .expect("error al ejecutar ChipGRID");
 
     app.run(|app, event| {
         // macOS: el sistema avisa con un evento, al arrancar y con la aplicación abierta.

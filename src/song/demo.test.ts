@@ -6,7 +6,7 @@ import { demoSong } from './demo';
 import { BUILT_IN_PRESETS } from './presets';
 import { TICKS_PER_STEP } from './types';
 
-const wasm = readFileSync(new URL('../../public/pulso8.wasm', import.meta.url));
+const wasm = readFileSync(new URL('../../public/chipgrid.wasm', import.meta.url));
 const STEP = TICKS_PER_STEP;
 
 describe('demoSong «Bosque»', () => {

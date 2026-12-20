@@ -2,10 +2,10 @@ import type { Strings } from './index';
 
 export const en: Strings = {
   app: {
-    title: 'Pulso8',
+    title: 'ChipGRID',
   },
   audio: {
-    unsupported: 'This browser does not support the audio Pulso8 needs.',
+    unsupported: 'This browser does not support the audio ChipGRID needs.',
     engineFailed: 'The audio engine could not be loaded.',
     outputLost: 'Audio output was lost. Press play again.',
     songFailed: 'The song could not be played.',
@@ -39,16 +39,16 @@ export const en: Strings = {
   },
   file: {
     untitled: 'Untitled',
-    pickerDescription: 'Pulso8 song',
+    pickerDescription: 'ChipGRID song',
     damaged: (name: string) => `“${name}” is damaged and could not be opened. Your song is unchanged.`,
     newer: (name: string) =>
-      `“${name}” was made with a newer version of Pulso8 and this one cannot open it. Your song is unchanged.`,
+      `“${name}” was made with a newer version of ChipGRID and this one cannot open it. Your song is unchanged.`,
     openFailedAny: (reason: string) => `Could not open the file: ${reason}.`,
     saveFailed: (reason: string) => `Could not save: ${reason}. Your changes are still unsaved.`,
     unknownError: 'unknown error',
     systemError: (detail: string) => `the system responded “${detail}”`,
     writeErrors: {
-      notAllowed: 'Pulso8 does not have permission to write to that file',
+      notAllowed: 'ChipGRID does not have permission to write to that file',
       storageFull: 'the disk is full',
       permissionDenied: 'the system does not allow writing to that folder',
       notFound: 'the folder no longer exists',
@@ -58,7 +58,7 @@ export const en: Strings = {
     rescued:
       'The previous autosave was damaged and could not be recovered, so the example song was loaded instead. Songs you saved to files were not touched.',
     autosaveFailed:
-      'Autosave failed. If Pulso8 closes unexpectedly, changes since your last save to a file would be lost. Save the song to a file.',
+      'Autosave failed. If ChipGRID closes unexpectedly, changes since your last save to a file would be lost. Save the song to a file.',
     unavailable:
       'The autosave could not be read: this session will not be saved automatically. Save the song to a file.',
   },
@@ -107,7 +107,7 @@ export const en: Strings = {
     replace: (name: string, folder: string) => `“${name}” already exists in ${folder}. Replace it?`,
     replaceButton: 'Replace',
     noPermission:
-      'Pulso8 does not have permission to view this folder. You can grant it in System Settings › Privacy & Security › Files & Folders.',
+      'ChipGRID does not have permission to view this folder. You can grant it in System Settings › Privacy & Security › Files & Folders.',
     listFailed: (reason: string) => `Could not open the folder: ${reason}.`,
     newFolderFailed: (reason: string) => `Could not create the folder: ${reason}.`,
     failed: (reason: string) => `Could not save: ${reason}.`,
@@ -225,15 +225,15 @@ export const en: Strings = {
   },
   packs: {
     install: 'Install pack…',
-    dropHint: 'or drop a .pulso8pack file here',
+    dropHint: 'or drop a .chipgridpack file here',
     manage: 'Sound packs',
     manageHint: 'See the installed packs or uninstall them.',
-    pickerDescription: 'Pulso8 sound pack',
+    pickerDescription: 'ChipGRID sound pack',
     title: 'Sound packs',
     intro:
       'A pack adds sounds to the library. Songs keep a copy of the sounds they use: if you uninstall a pack, your songs still sound the same.',
     empty:
-      'No packs installed yet. Install one with the button below or drop a .pulso8pack file onto the library.',
+      'No packs installed yet. Install one with the button below or drop a .chipgridpack file onto the library.',
     list: 'Installed packs',
     by: (author: string) => `by ${author}`,
     version: (version: string) => `version ${version}`,
@@ -253,17 +253,17 @@ export const en: Strings = {
     reinstalled: (name: string, version: string) =>
       `Pack “${name}” ${version} was already installed; it has been reinstalled.`,
     uninstalled: (name: string) => `Pack “${name}” uninstalled. Your songs don’t change.`,
-    notStored: 'Could not save on this computer: the pack will only last until you close Pulso8.',
-    notAPackFile: (name: string) => `“${name}” is not a sound pack: it must end in .pulso8pack.`,
+    notStored: 'Could not save on this computer: the pack will only last until you close ChipGRID.',
+    notAPackFile: (name: string) => `“${name}” is not a sound pack: it must end in .chipgridpack.`,
     readFailed: (name: string, reason: string) => `Could not read “${name}”: ${reason}.`,
     invalid: (name: string, reason: string) => `“${name}” was not installed. ${reason}`,
     errors: {
       tooBig: (kb: number, max: number) => `The file is ${kb} KB and a pack can be at most ${max} KB.`,
       notJson: 'The file is not valid JSON.',
-      notPack: 'It is not a Pulso8 sound pack: "format": "pulso8pack" is missing.',
+      notPack: 'It is not a ChipGRID sound pack: "format": "chipgridpack" is missing.',
       newer: (version: number) =>
-        `It uses format version ${version}, newer than this version of Pulso8 understands. Update Pulso8 to install it.`,
-      reservedId: (id: string) => `The id “${id}” is reserved for the sounds that come with Pulso8.`,
+        `It uses format version ${version}, newer than this version of ChipGRID understands. Update ChipGRID to install it.`,
+      reservedId: (id: string) => `The id “${id}” is reserved for the sounds that come with ChipGRID.`,
       inPack: (problem: string) => `The pack: ${problem}.`,
       inSound: (n: number, name: string | null, problem: string) =>
         `Sound ${n}${name ? ` (“${name}”)` : ''}: ${problem}.`,
@@ -289,7 +289,7 @@ export const en: Strings = {
       kind: (value: string) => `the type “${value}” does not exist; use pulse, triangle, noise or dpcm`,
       duplicateId: (id: string) => `there is another sound with the id “${id}”`,
       duplicateName: (name: string) => `there is another sound named “${name}”`,
-      builtInName: (name: string) => `“${name}” is already the name of a Pulso8 sound; pick another`,
+      builtInName: (name: string) => `“${name}” is already the name of a ChipGRID sound; pick another`,
       needsSample: 'a dpcm sound needs “instrument.sampleId” with the name of one of the pack’s samples',
       noSample: 'only dpcm sounds use samples: remove “instrument.sampleId”',
       unknownSample: (id: string) => `it uses the sample “${id}”, which is not in “samples”`,
@@ -304,7 +304,7 @@ export const en: Strings = {
     button: 'Export pack…',
     empty: 'You haven’t created any sounds of your own yet. Create one and you can export it as a pack.',
     title: 'Export pack',
-    intro: 'Choose the sounds and give the pack a name. A .pulso8pack file is saved that can be installed in another Pulso8.',
+    intro: 'Choose the sounds and give the pack a name. A .chipgridpack file is saved that can be installed in another ChipGRID.',
     sounds: 'Pack sounds',
     name: 'Pack name',
     id: 'Id',
@@ -321,7 +321,7 @@ export const en: Strings = {
     name: 'My sounds',
     added: (name: string) => `“${name}” saved to My sounds.`,
     updated: (name: string) => `“${name}” updated in My sounds.`,
-    notStored: 'Could not save on this computer: the sound will only last until you close Pulso8.',
+    notStored: 'Could not save on this computer: the sound will only last until you close ChipGRID.',
     full: (max: number) =>
       `My sounds already has the maximum of ${max} sounds. Export a pack and delete some to make room.`,
     fullSamples: (max: number) =>
@@ -616,8 +616,8 @@ export const en: Strings = {
     languageCurrent: (name: string) => `${name} (current)`,
   },
   support: {
-    title: 'Enjoying Pulso8?',
-    intro: 'Pulso8 is free and open-source software. Your input makes it better.',
+    title: 'Enjoying ChipGRID?',
+    intro: 'ChipGRID is free and open-source software. Your input makes it better.',
     star: { label: 'Star on GitHub', hint: 'Helps more people find the project.' },
     feedback: { label: 'Send feedback', hint: 'Tell us what you like and what you miss.' },
     issue: { label: 'Report an issue', hint: 'Something is broken or doesn’t behave as you expect.' },

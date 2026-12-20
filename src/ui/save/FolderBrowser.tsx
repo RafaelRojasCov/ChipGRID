@@ -38,7 +38,7 @@ export type FolderView =
 const SEPARATOR = /[\\/]/;
 const COLLATOR = { compare: (a: string, b: string) => new Intl.Collator(getLocale(), { sensitivity: 'base', numeric: true }).compare(a, b) };
 
-/** «Pulso8» de «/Users/r/Music/Pulso8». */
+/** «ChipGRID» de «/Users/r/Music/ChipGRID». */
 export function folderName(path: string): string {
   return path.split(SEPARATOR).filter(Boolean).pop() ?? path;
 }
@@ -132,7 +132,7 @@ function isInside(path: string, base: string): boolean {
 
 /**
  * La ruta en migas: desde el lugar más alto que la contiene (Inicio, un disco) o, si ninguno, desde
- * la raíz. Las carpetas que son un lugar llevan su nombre: «Inicio › Música › Pulso8».
+ * la raíz. Las carpetas que son un lugar llevan su nombre: «Inicio › Música › ChipGRID».
  */
 function crumbsOf(path: string, places: readonly Place[], join: (dir: string, name: string) => string): Crumb[] {
   const named = new Map(places.map((place) => [place.path, place.name]));

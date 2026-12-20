@@ -7,7 +7,7 @@
 
 use core::cell::UnsafeCell;
 use core::ptr::addr_of_mut;
-use pulso8_engine::{Engine, MAX_WORDS, SongError};
+use chipgrid_engine::{Engine, MAX_WORDS, SongError};
 
 /// Máximo de muestras por llamada a `p8_render`.
 pub const MAX_FRAMES: usize = 1024;

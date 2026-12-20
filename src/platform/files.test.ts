@@ -3,31 +3,31 @@ import { AUDIO_EXTENSIONS, BINARY_OPEN_TYPES, exportFileName, safeFileName, song
 
 describe('songFileName', () => {
   test('añade la extensión', () => {
-    expect(songFileName('Bosque')).toBe('Bosque.pulso8');
+    expect(songFileName('Bosque')).toBe('Bosque.chipgrid');
   });
 
   test('quita lo que algún sistema no admite en un nombre', () => {
-    expect(songFileName('a<b>c:d"e/f\\g|h?i*j')).toBe('a-b-c-d-e-f-g-h-i-j.pulso8');
+    expect(songFileName('a<b>c:d"e/f\\g|h?i*j')).toBe('a-b-c-d-e-f-g-h-i-j.chipgrid');
     expect(songFileName('línea\nnueva\u0000')).not.toMatch(/[\u0000-\u001f]/);
   });
 
   test('no deja nombres vacíos, ocultos ni con punto o espacio al final', () => {
-    expect(songFileName('')).toBe('Sin título.pulso8');
-    expect(songFileName('   ')).toBe('Sin título.pulso8');
-    expect(songFileName('...')).toBe('Sin título.pulso8');
-    expect(songFileName('.oculto')).toBe('oculto.pulso8');
-    expect(songFileName('Hola. ')).toBe('Hola.pulso8');
+    expect(songFileName('')).toBe('Sin título.chipgrid');
+    expect(songFileName('   ')).toBe('Sin título.chipgrid');
+    expect(songFileName('...')).toBe('Sin título.chipgrid');
+    expect(songFileName('.oculto')).toBe('oculto.chipgrid');
+    expect(songFileName('Hola. ')).toBe('Hola.chipgrid');
   });
 
   test('evita los nombres reservados de Windows', () => {
     for (const reserved of ['CON', 'nul', 'COM1', 'lpt9', 'Aux.']) {
-      expect(songFileName(reserved)).toBe(`${reserved.replace(/\.$/, '')}_.pulso8`);
+      expect(songFileName(reserved)).toBe(`${reserved.replace(/\.$/, '')}_.chipgrid`);
     }
-    expect(songFileName('Consola')).toBe('Consola.pulso8');
+    expect(songFileName('Consola')).toBe('Consola.chipgrid');
   });
 
   test('limita el largo', () => {
-    expect(songFileName('x'.repeat(500)).length).toBeLessThanOrEqual(100 + '.pulso8'.length);
+    expect(songFileName('x'.repeat(500)).length).toBeLessThanOrEqual(100 + '.chipgrid'.length);
   });
 });
 
@@ -37,7 +37,7 @@ describe('safeFileName', () => {
     expect(safeFileName('a/b:c', 'wav')).toBe('a-b-c.wav');
     expect(safeFileName('', 'wav')).toBe('Sin título.wav');
     expect(safeFileName('CON', 'wav')).toBe('CON_.wav');
-    expect(songFileName('Bosque')).toBe(safeFileName('Bosque', 'pulso8'));
+    expect(songFileName('Bosque')).toBe(safeFileName('Bosque', 'chipgrid'));
   });
 });
 
@@ -50,7 +50,7 @@ describe('exportFileName', () => {
   test('no deja nada que algún sistema no admita, ni trae la extensión de canción', () => {
     const name = exportFileName('AC/DC: en vivo', 'Intro?*');
     expect(name).toBe('AC-DC- en vivo - Intro-.wav');
-    expect(name).not.toContain('pulso8');
+    expect(name).not.toContain('chipgrid');
   });
 
   test('con título o patrón vacíos sigue siendo un nombre válido y corto', () => {

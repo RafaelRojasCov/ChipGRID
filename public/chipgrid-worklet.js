@@ -1,4 +1,4 @@
-// AudioWorklet de Pulso8. Recibe los BYTES del .wasm por mensaje y los compila aquí dentro
+// AudioWorklet de ChipGRID. Recibe los BYTES del .wasm por mensaje y los compila aquí dentro
 // (enviar el módulo ya compilado no es fiable en todos los navegadores).
 //
 // Mensajes de entrada: init { bytes }, load { words }, play { tick }, pause, resume, seek { tick }, stop,
@@ -20,7 +20,7 @@ const SCOPE_POOL = 8;
 const MIN_RATE = 32000;
 const MAX_RATE = 192000;
 
-class Pulso8Processor extends AudioWorkletProcessor {
+class ChipGRIDProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this.x = null;
@@ -198,4 +198,4 @@ class Pulso8Processor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('pulso8-processor', Pulso8Processor);
+registerProcessor('chipgrid-processor', ChipGRIDProcessor);

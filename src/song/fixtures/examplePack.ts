@@ -5,7 +5,7 @@ import { type SoundPack, parsePack } from '../pack';
 /** Solo para las pruebas: el texto del paquete de ejemplo de examples/. */
 export function examplePackText(): string {
   // Desde la raíz del proyecto, donde corre vitest (con happy-dom, `import.meta.url` no es un archivo).
-  return readFileSync(resolve(process.cwd(), 'examples/sonidos-extra.pulso8pack'), 'utf8');
+  return readFileSync(resolve(process.cwd(), 'examples/sonidos-extra.chipgridpack'), 'utf8');
 }
 
 /** Solo para las pruebas: el paquete de ejemplo, ya leído. */

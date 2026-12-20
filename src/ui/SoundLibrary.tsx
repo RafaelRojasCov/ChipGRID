@@ -251,7 +251,7 @@ export function SoundLibrary() {
       className="relative flex min-h-0 flex-col border-r border-line bg-panel"
     >
       <div className="flex h-bar shrink-0 items-center gap-2 pr-2 pl-4">
-        <h2 className="flex-1 text-title font-medium">{strings.sounds.title}</h2>
+        <h2 className="silk flex-1 text-label font-medium text-ink">{strings.sounds.title}</h2>
         <IconButton
           icon={Plus}
           label={strings.creator.library.newSound}
@@ -264,7 +264,7 @@ export function SoundLibrary() {
       <div ref={listRef} role="group" aria-label={strings.sounds.list} className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {groups.map(({ category, sections }) => (
           <section key={category} aria-labelledby={`sounds-${category}`}>
-            <h3 id={`sounds-${category}`} className="px-2 pt-3 pb-1 text-label font-medium text-ink-soft">
+            <h3 id={`sounds-${category}`} className="silk px-2 pt-3 pb-1 text-label font-medium text-ink-soft">
               {strings.sounds.categories[category]}
             </h3>
             {sections.map(({ group, presets }) => (

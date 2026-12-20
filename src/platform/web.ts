@@ -31,7 +31,7 @@ type FsWindow = Window & {
 
 /** Lo que ofrece el selector para abrir cada tipo de archivo de texto. */
 const pickerTypes = (kind: TextKind) => [
-  { description: TEXT_TYPES[kind].description, accept: { 'application/json': [`.${TEXT_TYPES[kind].extension}`] } },
+  { description: TEXT_TYPES[kind].description, accept: { 'application/json': TEXT_TYPES[kind].extensions.map((e) => `.${e}`) } },
 ];
 
 /** El handle de lo que solo se pudo descargar: no hay dónde volver a escribir, se descarga otra vez. */
@@ -95,7 +95,7 @@ export function createWebHost(win: FsWindow = window): Host {
         const file = await handle.getFile();
         return { name: file.name, text: await file.text(), handle };
       }
-      const file = await pickWithInput(win, [TEXT_TYPES[kind].extension]);
+      const file = await pickWithInput(win, TEXT_TYPES[kind].extensions);
       return file ? { name: file.name, text: await file.text(), handle: DOWNLOAD } : null;
     },
 

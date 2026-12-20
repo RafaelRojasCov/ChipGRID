@@ -20,7 +20,7 @@ import { setUserPresets, type Preset, type PresetCategory } from './presets';
 import type { Instrument } from './types';
 
 /** Dónde se guarda Mis sonidos, en el mismo almacén que el autoguardado (IndexedDB). */
-export const USER_SOUNDS_KEY = 'pulso8:mis-sonidos';
+export const USER_SOUNDS_KEY = 'chipgrid:mis-sonidos';
 
 const STORED_VERSION = 1;
 
@@ -335,7 +335,7 @@ export function createUserSounds({ kv = idbKeyValue, publish = setUserPresets, r
       }
     },
 
-    /** El paquete `.pulso8pack` con los sonidos elegidos. Pasa por `parsePack` antes de devolverse. */
+    /** El paquete `.chipgridpack` con los sonidos elegidos. Pasa por `parsePack` antes de devolverse. */
     exportPack(ids: readonly string[], meta: PackMeta): ExportResult {
       const chosen = ids.map((id) => sounds().find((s) => s.id === id)).filter((s): s is UserSound => s !== undefined);
       if (chosen.length === 0) return { ok: false, error: t.exportNothing };

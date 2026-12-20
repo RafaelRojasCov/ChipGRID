@@ -87,7 +87,7 @@ function preset(
 /** Los samples están codificados a la velocidad 15 del DPCM, la más alta. */
 const DRUM_SAMPLE_PITCH = 15;
 
-/** Los sonidos que trae Pulso8, en orden: el de la lista es el de la biblioteca y el de «Añadir golpe». */
+/** Los sonidos que trae ChipGRID, en orden: el de la lista es el de la biblioteca y el de «Añadir golpe». */
 export const BUILT_IN_PRESETS: readonly Preset[] = [
   // Melodías: pulso. Timbre 0 a 3 = ciclo de 12,5, 25, 50 y 75 %.
   preset('melodias', 'heroe', 'Héroe', 'pulse', 72, {

@@ -6,7 +6,7 @@ export type CreatorSource =
   | { kind: 'new' }
   /** Uno de Mis sonidos: guardar lo actualiza. */
   | { kind: 'edit'; id: string }
-  /** Uno de Pulso8 o de un paquete: guardar crea uno nuevo en Mis sonidos. */
+  /** Uno de ChipGRID o de un paquete: guardar crea uno nuevo en Mis sonidos. */
   | { kind: 'copy'; presetId: string }
   /** Lo que suena en una pista en el patrón actual: aplicar lo vuelve a escribir ahí. */
   | { kind: 'track'; trackId: string };

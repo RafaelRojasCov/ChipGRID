@@ -69,7 +69,7 @@ function presetHit(name: string): DrumHit {
 /** Canción nueva: cinco pistas fijas, un patrón de un compás y los instrumentos de la biblioteca. */
 export function createSong(): Song {
   return {
-    format: 'pulso8',
+    format: 'chipgrid',
     version: 4,
     title: 'Sin título',
     bpm: 120,

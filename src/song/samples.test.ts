@@ -61,7 +61,7 @@ describe('samples', () => {
 });
 
 /**
- * SHA-256 y largo de cada sample de Pulso8, fijados antes de mover el codificador a
+ * SHA-256 y largo de cada sample de ChipGRID, fijados antes de mover el codificador a
  * `src/sound/dpcm.ts`. Las canciones guardan copias, pero los paquetes y las pruebas de oro
  * dependen de que estos bytes no cambien nunca.
  */
